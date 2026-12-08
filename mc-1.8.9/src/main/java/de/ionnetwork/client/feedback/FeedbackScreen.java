@@ -24,6 +24,7 @@ public class FeedbackScreen extends GuiScreen {
     private static final int LIST = 6;
     private static final int HELD = 7;
     private static final int REMOVE = 100;
+    private static final int HUD = 200;
 
     /** "Pick more" in the world: the Forge handler goes back to aiming once the screen is closed. */
     public static volatile boolean aimRequested;
@@ -66,8 +67,30 @@ public class FeedbackScreen extends GuiScreen {
             buttonList.add(new GuiButton(REMOVE + i, left + w - 14, y + i * 11 - 1, 14, 10, "x"));
         }
         y += Math.max(1, Math.min(targets.size(), 6)) * 11 + 2;
+        // What cannot be clicked: the held item in the world, and the HUD texts showing at F7.
+        int bx = left;
+        boolean row = false;
         if (parent == null && FeedbackGame.held() != null) {
-            buttonList.add(new GuiButton(HELD, left, y, 80, 14, "+ Held item"));
+            buttonList.add(new GuiButton(HELD, bx, y, 80, 14, "+ Held item"));
+            bx += 84;
+            row = true;
+        }
+        for (int i = 0; i < draft.hud.size(); i++) {
+            FeedbackTarget hud = draft.hud.get(i);
+            if (draft.picked(hud)) {
+                continue;
+            }
+            String label = "+ " + hud.label.replaceFirst(" \".*$", "");
+            int bw = fontRendererObj.getStringWidth(label) + 12;
+            if (bx + bw > left + w) {
+                bx = left;
+                y += 16;
+            }
+            buttonList.add(new GuiButton(HUD + i, bx, y, bw, 14, label));
+            bx += bw + 4;
+            row = true;
+        }
+        if (row) {
             y += 16;
         }
         y += 6;
@@ -125,6 +148,15 @@ public class FeedbackScreen extends GuiScreen {
     @Override
     protected void actionPerformed(GuiButton button) {
         if (sending) {
+            return;
+        }
+        if (button.id >= HUD) {
+            int index = button.id - HUD;
+            if (index < draft.hud.size()) {
+                draft.text = text.getText();
+                draft.toggle(draft.hud.get(index));
+                initGui();
+            }
             return;
         }
         if (button.id >= REMOVE) {

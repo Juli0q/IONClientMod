@@ -36,6 +36,11 @@ public final class Feedback {
     /** Everything a comment being written is about. */
     public static final class Draft {
         public final List<FeedbackTarget> targets = new ArrayList<>();
+        /**
+         * What the HUD showed when the key was pressed (action bar, title, subtitle, boss bar,
+         * sidebar): the composer offers each as "+ Action bar" and so on, since none can be clicked.
+         */
+        public final List<FeedbackTarget> hud = new ArrayList<>();
         public volatile String screenshot;
         public volatile boolean screenshotFailed;
         public JsonObject telemetry = new JsonObject();
@@ -57,14 +62,31 @@ public final class Feedback {
             return true;
         }
 
-        /** The first chat line picked, which a wording edit starts from. */
-        public FeedbackTarget chatLine() {
+        /**
+         * The first picked text a wording edit can start from: a chat line, the action bar, a
+         * title or subtitle, the boss bar.
+         */
+        public FeedbackTarget wordingLine() {
             for (FeedbackTarget t : targets) {
-                if (FeedbackTarget.CHAT.equals(t.kind)) {
+                if (t.plainText != null && !t.plainText.isEmpty()) {
                     return t;
                 }
             }
             return null;
+        }
+
+        /** Kept for callers from before wording edits covered the HUD. */
+        public FeedbackTarget chatLine() {
+            return wordingLine();
+        }
+
+        public boolean picked(FeedbackTarget target) {
+            for (FeedbackTarget t : targets) {
+                if (t.key.equals(target.key)) {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 
@@ -160,7 +182,7 @@ public final class Feedback {
                 body.addProperty("kind", "game");
                 body.addProperty("path", "/game/" + d.place.replaceAll("[^A-Za-z0-9._:-]", "_"));
                 String trimmed = text == null ? "" : text.trim();
-                FeedbackTarget line = d.chatLine();
+                FeedbackTarget line = d.wordingLine();
                 if (wording != null && line != null) {
                     JsonObject translations = new JsonObject();
                     translations.addProperty("en", wording[0]);

@@ -240,6 +240,7 @@ public abstract class DevAutoTestMixin {
                             "/fill ~-2 ~ ~3 ~2 ~3 ~3 stonebrick", "/give @p diamond_sword 1",
                             "/scoreboard objectives add side dummy Bowbash", "/scoreboard objectives setdisplay sidebar side",
                             "/scoreboard players set Kills: side 3",
+                            "/title @p subtitle {\"text\":\"Kampf beginnt in 3\"}", "/title @p title {\"text\":\"Runde 1\"}",
                             "/tellraw @p {\"text\":\"Du hast die Runde gewonnen! +25 Coins\",\"color\":\"gold\"}"}) {
                         thePlayer.sendChatMessage(command);
                     }
@@ -248,7 +249,8 @@ public abstract class DevAutoTestMixin {
                 break;
             case 2:
                 if (ionclient$glowTicks >= 40) {
-                    // Aim mode, as F7 in the world starts it: the crosshair picks.
+                    // Aim mode, as F7 in the world starts it: the crosshair picks. An action bar is up.
+                    Minecraft.getMinecraft().ingameGUI.setRecordPlaying("\u00a7aKit: Shot Bow \u00b7 3 Pfeile", false);
                     thePlayer.rotationYaw = 0.0F;
                     thePlayer.rotationPitch = 20.0F;
                     Feedback.Draft draft = FeedbackGame.begin();

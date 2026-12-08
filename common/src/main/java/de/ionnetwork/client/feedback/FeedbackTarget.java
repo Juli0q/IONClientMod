@@ -18,6 +18,12 @@ public final class FeedbackTarget {
     public static final String BUTTON = "button";
     public static final String SCREEN = "screen";
     public static final String HELD = "held";
+    /** HUD texts, snapshot when the Feedback key is pressed (they cannot be clicked). */
+    public static final String ACTIONBAR = "actionbar";
+    public static final String TITLE = "title";
+    public static final String SUBTITLE = "subtitle";
+    public static final String BOSSBAR = "bossbar";
+    public static final String SIDEBAR = "sidebar";
 
     public final String kind;
     public final String label;

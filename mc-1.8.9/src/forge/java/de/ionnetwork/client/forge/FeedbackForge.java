@@ -242,6 +242,9 @@ public final class FeedbackForge {
     @SubscribeEvent
     public void onInitScreen(GuiScreenEvent.InitGuiEvent.Post event) {
         // Esc while aiming opens the pause menu: that is the cancel; the menu goes again next tick.
+        if (event.gui instanceof FeedbackScreen) {
+            aiming = false; // writing now, however the composer was opened
+        }
         if (aiming && event.gui instanceof GuiIngameMenu) {
             aiming = false;
             Feedback.discard();

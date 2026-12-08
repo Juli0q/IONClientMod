@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.mixin.GuiContainerAccessor;
+import de.ionnetwork.client.mixin.GuiIngameAccessor;
 import de.ionnetwork.client.mixin.GuiNewChatAccessor;
 import de.ionnetwork.client.mixin.GuiPlayerTabOverlayAccessor;
 import de.ionnetwork.client.mixin.GuiScreenAccessor;
@@ -98,7 +99,46 @@ public final class FeedbackGame {
         } catch (Throwable e) {
             IonClient.LOGGER.warn("Feedback screenshot failed", e);
         }
-        return Feedback.begin(frame, telemetry(), place());
+        Feedback.Draft draft = Feedback.begin(frame, telemetry(), place());
+        draft.hud.addAll(hud());
+        return draft;
+    }
+
+    /** The HUD texts showing right now: they cannot be clicked, so the composer offers them. */
+    private static List<FeedbackTarget> hud() {
+        Minecraft mc = Minecraft.getMinecraft();
+        List<FeedbackTarget> out = new ArrayList<>();
+        if (mc.ingameGUI == null || mc.theWorld == null) {
+            return out;
+        }
+        GuiIngameAccessor gui = (GuiIngameAccessor) mc.ingameGUI;
+        if (gui.ionclient$actionBarTicks() > 0) {
+            out.add(text(FeedbackTarget.ACTIONBAR, "Action bar", gui.ionclient$actionBar()));
+        }
+        if (gui.ionclient$titleTicks() > 0) {
+            out.add(text(FeedbackTarget.TITLE, "Title", gui.ionclient$title()));
+            out.add(text(FeedbackTarget.SUBTITLE, "Subtitle", gui.ionclient$subtitle()));
+        }
+        if (BossStatus.bossName != null && BossStatus.statusBarTime > 0) {
+            out.add(text(FeedbackTarget.BOSSBAR, "Boss bar", BossStatus.bossName));
+        }
+        JsonObject sidebar = sidebar(mc.theWorld.getScoreboard());
+        if (sidebar.has("title")) {
+            out.add(new FeedbackTarget(FeedbackTarget.SIDEBAR, "Sidebar \"" + sidebar.get("title").getAsString() + "\"", sidebar, null, "hud:sidebar"));
+        }
+        out.removeIf(t -> t == null);
+        return out;
+    }
+
+    private static FeedbackTarget text(String kind, String name, String formatted) {
+        String plain = FeedbackText.plain(formatted == null ? "" : formatted).trim();
+        if (plain.isEmpty()) {
+            return null;
+        }
+        JsonObject data = new JsonObject();
+        data.addProperty("text", plain);
+        data.addProperty("formatted", formatted);
+        return new FeedbackTarget(kind, name + " \"" + FeedbackText.clip(plain, 60) + "\"", data, plain, "hud:" + kind);
     }
 
     /** The last frame, read the way vanilla's screenshot key reads it. */

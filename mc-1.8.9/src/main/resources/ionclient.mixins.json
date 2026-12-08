@@ -8,6 +8,7 @@
     "DevAutoTestMixin",
     "GuiChatMixin",
     "GuiContainerAccessor",
+    "GuiIngameAccessor",
     "GuiMainMenuMixin",
     "GuiMultiplayerMixin",
     "GuiNewChatAccessor",
