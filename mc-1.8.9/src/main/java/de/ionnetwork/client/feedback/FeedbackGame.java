@@ -351,7 +351,8 @@ public final class FeedbackGame {
             plain.append(lines.get(i).getChatComponent().getUnformattedText());
             formatted.append(lines.get(i).getChatComponent().getFormattedText());
         }
-        String text = FeedbackText.plain(plain.toString());
+        // A line that already has feedback ends in " ✎#3" (FeedbackMarks.markChat): match the line itself.
+        String text = FeedbackText.plain(plain.toString()).replaceFirst(" \u270e#\\d+(,#\\d+)*$", "");
         JsonObject data = new JsonObject();
         data.addProperty("text", text);
         data.addProperty("formatted", formatted.toString());
