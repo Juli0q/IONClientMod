@@ -248,6 +248,7 @@ public abstract class DevAutoTestMixin {
                 break;
             case 2:
                 if (ionclient$glowTicks >= 40) {
+                    // Aim mode, as F7 in the world starts it: the crosshair picks.
                     thePlayer.rotationYaw = 0.0F;
                     thePlayer.rotationPitch = 20.0F;
                     Feedback.Draft draft = FeedbackGame.begin();
@@ -255,7 +256,14 @@ public abstract class DevAutoTestMixin {
                     if (aim != null) {
                         draft.toggle(aim);
                     }
-                    displayGuiScreen(new FeedbackScreen(null, draft));
+                    FeedbackScreen.aimRequested = true;
+                    ionclient$glowStep(20);
+                }
+                break;
+            case 20:
+                if (ionclient$glowTicks >= 20) {
+                    ionclient$shoot("ionclient-feedback-aiming.png");
+                    displayGuiScreen(new FeedbackScreen(null, Feedback.draft()));
                     ionclient$glowStep(3);
                 }
                 break;

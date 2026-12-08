@@ -25,6 +25,9 @@ public class FeedbackScreen extends GuiScreen {
     private static final int HELD = 7;
     private static final int REMOVE = 100;
 
+    /** "Pick more" in the world: the Forge handler goes back to aiming once the screen is closed. */
+    public static volatile boolean aimRequested;
+
     private final GuiScreen parent;
     private final Feedback.Draft draft;
     private GuiTextField text;
@@ -34,7 +37,6 @@ public class FeedbackScreen extends GuiScreen {
     private boolean wording;
     private boolean sending;
     private String status = "";
-    private String typed = "";
 
     /** {@code parent}: the screen the picks came from (back to it after), null in the world. */
     public FeedbackScreen(GuiScreen parent, Feedback.Draft draft) {
@@ -64,7 +66,7 @@ public class FeedbackScreen extends GuiScreen {
             buttonList.add(new GuiButton(REMOVE + i, left + w - 14, y + i * 11 - 1, 14, 10, "x"));
         }
         y += Math.max(1, Math.min(targets.size(), 6)) * 11 + 8;
-        String keep = text == null ? typed : text.getText();
+        String keep = text == null ? draft.text : text.getText();
         text = new GuiTextField(0, fontRendererObj, left, y, w, 20);
         text.setMaxStringLength(1000);
         text.setText(keep);
@@ -84,12 +86,10 @@ public class FeedbackScreen extends GuiScreen {
         }
         int third = (w - 8) / 3;
         buttonList.add(new GuiButton(SHOT, left, y, third, 20, shotLabel()));
-        GuiButton pick = new GuiButton(PICK, left + third + 4, y, third, 20, parent == null ? "Add held item" : "Pick more");
-        if (parent == null) {
-            pick.id = HELD;
-            pick.enabled = FeedbackGame.held() != null;
+        buttonList.add(new GuiButton(PICK, left + third + 4, y, third, 20, "Pick more"));
+        if (parent == null && FeedbackGame.held() != null) {
+            buttonList.add(new GuiButton(HELD, left + w - 70, 26, 70, 12, "+ Held item"));
         }
-        buttonList.add(pick);
         GuiButton edit = new GuiButton(WORDING, left + 2 * (third + 4), y, w - 2 * (third + 4), 20, wording ? "No wording edit" : "Edit wording");
         edit.enabled = line != null;
         buttonList.add(edit);
@@ -145,8 +145,12 @@ public class FeedbackScreen extends GuiScreen {
                 button.displayString = shotLabel();
                 break;
             case PICK:
-                typed = text.getText();
-                Feedback.startPicking();
+                draft.text = text.getText();
+                if (parent == null) {
+                    aimRequested = true; // the crosshair picks in the world
+                } else {
+                    Feedback.startPicking();
+                }
                 mc.displayGuiScreen(parent);
                 break;
             case HELD:

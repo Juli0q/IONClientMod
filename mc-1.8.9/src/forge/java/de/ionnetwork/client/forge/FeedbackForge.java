@@ -16,6 +16,8 @@ import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.util.ChatComponentText;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.client.event.GuiScreenEvent;
+import net.minecraftforge.client.event.MouseEvent;
+import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -35,6 +37,13 @@ public final class FeedbackForge {
 
     private final KeyBinding key = new KeyBinding("Beta Feedback", Keyboard.KEY_F7, "ION Client");
     private int openWorldIn = -1;
+    /**
+     * Aim mode: in the world the cursor is captured, so the crosshair picks. Each left click adds
+     * (or takes out) the block or entity aimed at instead of attacking; the key or Enter writes,
+     * Esc cancels.
+     */
+    private boolean aiming;
+    private boolean closePauseMenu;
 
     public FeedbackForge() {
         ClientRegistry.registerKeyBinding(key);
@@ -45,23 +54,80 @@ public final class FeedbackForge {
         return screen instanceof FeedbackScreen || screen instanceof FeedbackListScreen;
     }
 
-    /** In the world: a comment about what the crosshair is on. */
+    /** In the world: the key starts aiming; while aiming it (or Enter) opens the composer. */
     @SubscribeEvent
     public void onKey(InputEvent.KeyInputEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
-        if (key.isPressed() && mc.currentScreen == null && mc.theWorld != null) {
-            openInWorld();
+        boolean pressed = key.isPressed();
+        if (mc.currentScreen != null || mc.theWorld == null) {
+            return;
+        }
+        boolean enter = Keyboard.getEventKeyState() && Keyboard.getEventKey() == Keyboard.KEY_RETURN;
+        if (aiming && (pressed || enter)) {
+            write();
+        } else if (pressed) {
+            startAiming();
         }
     }
 
-    private void openInWorld() {
-        Minecraft mc = Minecraft.getMinecraft();
-        Feedback.Draft draft = FeedbackGame.begin();
-        FeedbackTarget aim = FeedbackGame.crosshair();
-        if (aim != null) {
-            draft.toggle(aim);
+    private void startAiming() {
+        if (Feedback.draft() == null) {
+            FeedbackGame.begin();
         }
-        mc.displayGuiScreen(new FeedbackScreen(null, draft));
+        aiming = true;
+    }
+
+    private void write() {
+        aiming = false;
+        Feedback.Draft draft = Feedback.draft() != null ? Feedback.draft() : FeedbackGame.begin();
+        Minecraft.getMinecraft().displayGuiScreen(new FeedbackScreen(null, draft));
+    }
+
+    /** While aiming, a left click picks what the crosshair is on; no attacking, no using. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onWorldMouse(MouseEvent event) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (!aiming || mc.currentScreen != null || event.button < 0) {
+            return;
+        }
+        event.setCanceled(true);
+        if (event.button == 0 && event.buttonstate && Feedback.draft() != null) {
+            FeedbackTarget target = FeedbackGame.crosshair();
+            if (target != null) {
+                Feedback.draft().toggle(target);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void onHud(RenderGameOverlayEvent.Post event) {
+        if (!aiming || event.type != RenderGameOverlayEvent.ElementType.ALL || Feedback.draft() == null) {
+            return;
+        }
+        Minecraft mc = Minecraft.getMinecraft();
+        int width = event.resolution.getScaledWidth();
+        FeedbackTarget aim = FeedbackGame.crosshair();
+        String banner = "§lFeedback§r: aim and click to pick (" + Feedback.draft().targets.size() + ")  ·  "
+                + Keyboard.getKeyName(key.getKeyCode()) + "/Enter: write  ·  Esc: cancel";
+        int w = mc.fontRendererObj.getStringWidth(banner) + 12;
+        int left = (width - w) / 2;
+        Gui.drawRect(left, 2, left + w, 16, 0xE0F5A623);
+        mc.fontRendererObj.drawString(banner, left + 6, 5, 0x000000);
+        int y = 20;
+        for (FeedbackTarget target : Feedback.draft().targets) {
+            if (y > 20 + 5 * 10) {
+                break;
+            }
+            String line = mc.fontRendererObj.trimStringToWidth(target.label, 200);
+            Gui.drawRect(left, y - 1, left + mc.fontRendererObj.getStringWidth(line) + 4, y + 9, 0xB0000000);
+            mc.fontRendererObj.drawString(line, left + 2, y, 0xF5C542);
+            y += 10;
+        }
+        if (aim != null) {
+            String hint = "§7Aiming at: §f" + aim.label;
+            int hw = mc.fontRendererObj.getStringWidth(hint);
+            mc.fontRendererObj.drawStringWithShadow(hint, (width - hw) / 2, event.resolution.getScaledHeight() / 2 + 12, 0xFFFFFF);
+        }
     }
 
     /** In a screen: the key starts picking; while picking it (or Enter) opens the composer. */
@@ -148,6 +214,13 @@ public final class FeedbackForge {
 
     @SubscribeEvent
     public void onInitScreen(GuiScreenEvent.InitGuiEvent.Post event) {
+        // Esc while aiming opens the pause menu: that is the cancel; the menu goes again next tick.
+        if (aiming && event.gui instanceof GuiIngameMenu) {
+            aiming = false;
+            Feedback.discard();
+            closePauseMenu = true;
+            return;
+        }
         if (event.gui instanceof GuiIngameMenu) {
             ((GuiScreenAccessor) event.gui).ionclient$buttons().add(new GuiButton(PAUSE_BUTTON, 4, event.gui.height - 24, 90, 20, "Beta Feedback"));
         }
@@ -175,6 +248,25 @@ public final class FeedbackForge {
         }
         Minecraft mc = Minecraft.getMinecraft();
         Feedback.setInWorld(mc.theWorld != null);
+        if (closePauseMenu) {
+            closePauseMenu = false;
+            if (mc.currentScreen instanceof GuiIngameMenu) {
+                mc.displayGuiScreen(null);
+            }
+        }
+        if (mc.theWorld == null && aiming) {
+            aiming = false;
+            Feedback.discard();
+        }
+        // "Pick more" from the world's composer: back to aiming.
+        if (FeedbackScreen.aimRequested && mc.currentScreen == null) {
+            FeedbackScreen.aimRequested = false;
+            aiming = true;
+        }
+        // The screen being picked in was closed (E, or the server closed it): its picks go with it.
+        if (Feedback.picking() && mc.currentScreen == null) {
+            Feedback.discard();
+        }
         // "New feedback" in the list closed the menus; one rendered frame later the shot is clean.
         if (FeedbackListScreen.newRequested && mc.currentScreen == null) {
             FeedbackListScreen.newRequested = false;
@@ -182,7 +274,7 @@ public final class FeedbackForge {
         }
         if (openWorldIn > 0 && --openWorldIn == 0 && mc.currentScreen == null && mc.theWorld != null) {
             openWorldIn = -1;
-            openInWorld();
+            startAiming();
         }
         if (mc.thePlayer != null) {
             String notice;
