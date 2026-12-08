@@ -328,7 +328,30 @@ public abstract class DevAutoTestMixin {
                 }
                 break;
             case 10:
+                if (ionclient$glowTicks >= 60) {
+                    // The marks: the wall's tag and the note under the crosshair, the chat line's pen.
+                    thePlayer.rotationYaw = 0.0F;
+                    thePlayer.rotationPitch = 20.0F;
+                    thePlayer.sendChatMessage("/tellraw @p {\"text\":\"Du hast die Runde gewonnen! +25 Coins\",\"color\":\"gold\"}");
+                    ionclient$glowStep(11);
+                }
+                break;
+            case 11:
                 if (ionclient$glowTicks >= 40) {
+                    ionclient$shoot("ionclient-feedback-markers.png");
+                    thePlayer.rotationPitch = 0.0F;
+                    thePlayer.setPosition(thePlayer.posX - 6, thePlayer.posY, thePlayer.posZ - 4);
+                    ionclient$glowStep(12);
+                }
+                break;
+            case 12:
+                if (ionclient$glowTicks >= 30) {
+                    ionclient$shoot("ionclient-feedback-tag.png");
+                    ionclient$glowStep(13);
+                }
+                break;
+            case 13:
+                if (ionclient$glowTicks >= 5) {
                     ionclient$shoot("ionclient-feedback-chat.png");
                     IonClient.LOGGER.info("[autotest] done, quitting");
                     shutdown();

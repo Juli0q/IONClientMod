@@ -18,6 +18,10 @@ import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.client.event.MouseEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
+import de.ionnetwork.client.feedback.FeedbackMarkers;
+import de.ionnetwork.client.feedback.FeedbackMarks;
+import java.util.List;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -66,7 +70,13 @@ public final class FeedbackForge {
         if (aiming && (pressed || enter)) {
             write();
         } else if (pressed) {
-            startAiming();
+            // On something that already has feedback: open it (reply, mark done); else start aiming.
+            List<FeedbackMarkers.Marker> marked = FeedbackMarks.underCrosshair();
+            if (!marked.isEmpty()) {
+                mc.displayGuiScreen(new FeedbackListScreen(null, marked.get(0).id));
+            } else {
+                startAiming();
+            }
         }
     }
 
@@ -99,9 +109,21 @@ public final class FeedbackForge {
         }
     }
 
+    /** Tags over commented blocks and entities. */
+    @SubscribeEvent
+    public void onWorldDrawn(RenderWorldLastEvent event) {
+        FeedbackMarks.drawWorld(event.partialTicks);
+    }
+
     @SubscribeEvent
     public void onHud(RenderGameOverlayEvent.Post event) {
-        if (!aiming || event.type != RenderGameOverlayEvent.ElementType.ALL || Feedback.draft() == null) {
+        if (event.type != RenderGameOverlayEvent.ElementType.ALL) {
+            return;
+        }
+        if (!aiming && Minecraft.getMinecraft().currentScreen == null) {
+            FeedbackMarks.drawCrosshairNote(event.resolution.getScaledWidth(), event.resolution.getScaledHeight(), Keyboard.getKeyName(key.getKeyCode()));
+        }
+        if (!aiming || Feedback.draft() == null) {
             return;
         }
         Minecraft mc = Minecraft.getMinecraft();
@@ -126,7 +148,9 @@ public final class FeedbackForge {
         if (aim != null) {
             String hint = "§7Aiming at: §f" + aim.label;
             int hw = mc.fontRendererObj.getStringWidth(hint);
-            mc.fontRendererObj.drawStringWithShadow(hint, (width - hw) / 2, event.resolution.getScaledHeight() / 2 + 12, 0xFFFFFF);
+            int hy = event.resolution.getScaledHeight() / 2 + 12;
+            Gui.drawRect((width - hw) / 2 - 3, hy - 1, (width + hw) / 2 + 3, hy + 9, 0xB0000000);
+            mc.fontRendererObj.drawStringWithShadow(hint, (width - hw) / 2, hy, 0xFFFFFF);
         }
     }
 
@@ -177,6 +201,9 @@ public final class FeedbackForge {
 
     @SubscribeEvent
     public void onScreenDrawn(GuiScreenEvent.DrawScreenEvent.Post event) {
+        if (!ours(event.gui)) {
+            FeedbackMarks.drawScreen(event.gui, event.mouseX, event.mouseY);
+        }
         if (!Feedback.picking() || ours(event.gui) || Feedback.draft() == null) {
             return;
         }
@@ -238,6 +265,7 @@ public final class FeedbackForge {
     public void onChat(ClientChatReceivedEvent event) {
         if (event.type != 2 && event.message != null) {
             Feedback.recordChat(event.message.getUnformattedText());
+            event.message = FeedbackMarks.markChat(event.message);
         }
     }
 

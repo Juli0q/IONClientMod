@@ -36,8 +36,17 @@ public class FeedbackListScreen extends GuiScreen {
     private int scroll;
     private String status = "";
 
+    /** The comment to open once the list has it (F7 on a marked thing), or 0. */
+    private long pendingOpen;
+
     public FeedbackListScreen(GuiScreen parent) {
         this.parent = parent;
+    }
+
+    /** Opens straight on comment {@code id}. */
+    public FeedbackListScreen(GuiScreen parent, long id) {
+        this.parent = parent;
+        this.pendingOpen = id;
     }
 
     @Override
@@ -169,6 +178,16 @@ public class FeedbackListScreen extends GuiScreen {
         int w = Math.min(420, width - 20);
         int left = (width - w) / 2;
         drawCenteredString(fontRendererObj, "§lBeta feedback", width / 2, 10, 0xFFFFFF);
+        if (open == null && pendingOpen > 0) {
+            for (JsonObject row : Feedback.recent()) {
+                if (row.get("id").getAsLong() == pendingOpen) {
+                    pendingOpen = 0;
+                    open = row;
+                    initGui();
+                    break;
+                }
+            }
+        }
         if (open == null) {
             drawList(left, w, mouseX, mouseY);
         } else {

@@ -65,7 +65,12 @@ public class FeedbackScreen extends GuiScreen {
         for (int i = 0; i < Math.min(targets.size(), 6); i++) {
             buttonList.add(new GuiButton(REMOVE + i, left + w - 14, y + i * 11 - 1, 14, 10, "x"));
         }
-        y += Math.max(1, Math.min(targets.size(), 6)) * 11 + 8;
+        y += Math.max(1, Math.min(targets.size(), 6)) * 11 + 2;
+        if (parent == null && FeedbackGame.held() != null) {
+            buttonList.add(new GuiButton(HELD, left, y, 80, 14, "+ Held item"));
+            y += 16;
+        }
+        y += 6;
         String keep = text == null ? draft.text : text.getText();
         text = new GuiTextField(0, fontRendererObj, left, y, w, 20);
         text.setMaxStringLength(1000);
@@ -87,9 +92,7 @@ public class FeedbackScreen extends GuiScreen {
         int third = (w - 8) / 3;
         buttonList.add(new GuiButton(SHOT, left, y, third, 20, shotLabel()));
         buttonList.add(new GuiButton(PICK, left + third + 4, y, third, 20, "Pick more"));
-        if (parent == null && FeedbackGame.held() != null) {
-            buttonList.add(new GuiButton(HELD, left + w - 70, 26, 70, 12, "+ Held item"));
-        }
+
         GuiButton edit = new GuiButton(WORDING, left + 2 * (third + 4), y, w - 2 * (third + 4), 20, wording ? "No wording edit" : "Edit wording");
         edit.enabled = line != null;
         buttonList.add(edit);

@@ -193,6 +193,7 @@ public final class Feedback {
                 NOTICES.add("§aThanks! Your feedback #" + stored.get("id").getAsLong() + " is in.");
                 done.accept(null);
                 refreshList();
+                refreshMarkers();
             } catch (Exception e) {
                 done.accept(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
             }
@@ -252,6 +253,7 @@ public final class Feedback {
                 }
                 recent = Collections.unmodifiableList(next);
                 done.accept(null);
+                refreshMarkers();
             } catch (Exception e) {
                 done.accept(e.getMessage());
             }
@@ -272,8 +274,29 @@ public final class Feedback {
         return NOTICES.poll();
     }
 
+    /** Fetches the open comments for the markers now (after sending, after a status change). */
+    public static void refreshMarkers() {
+        if (api != null && IonSettings.feedbackMarkers()) {
+            WORKER.execute(Feedback::pollMarkers);
+        }
+    }
+
+    private static void pollMarkers() {
+        try {
+            FeedbackMarkers.update(api.openLite());
+        } catch (Exception ignored) {
+            // Offline: the markers stay as they were.
+        }
+    }
+
     private static void pollFeed() {
-        if (!inWorld || api == null || !IonSettings.feedbackNotices()) {
+        if (!inWorld || api == null) {
+            return;
+        }
+        if (IonSettings.feedbackMarkers()) {
+            pollMarkers();
+        }
+        if (!IonSettings.feedbackNotices()) {
             return;
         }
         try {

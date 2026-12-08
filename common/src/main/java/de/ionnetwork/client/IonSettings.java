@@ -44,6 +44,7 @@ public final class IonSettings {
     private static volatile String steamKeyboard = IonSteamKeyboard.AUTO;
     private static volatile int chatLift = 60;
     private static volatile boolean feedbackNotices = true;
+    private static volatile boolean feedbackMarkers = true;
 
     private IonSettings() {
     }
@@ -64,6 +65,15 @@ public final class IonSettings {
 
     public static void setFeedbackNotices(boolean value) {
         feedbackNotices = value;
+    }
+
+    /** Whether open feedback is drawn where it was made: tags in the world, marks in menus and chat. */
+    public static boolean feedbackMarkers() {
+        return feedbackMarkers;
+    }
+
+    public static void setFeedbackMarkers(boolean value) {
+        feedbackMarkers = value;
     }
 
     /** Whether the main menu shows the ION coin balance. */
@@ -154,6 +164,7 @@ public final class IonSettings {
         steamKeyboard = string(json, "steamKeyboard", steamKeyboard);
         chatLift = integer(json, "chatLift", chatLift);
         feedbackNotices = bool(json, "feedbackNotices", feedbackNotices);
+        feedbackMarkers = bool(json, "feedbackMarkers", feedbackMarkers);
     }
 
     /** Writes the settings back to the file {@link #load} read. Does nothing before that. */
@@ -171,6 +182,7 @@ public final class IonSettings {
         json.addProperty("steamKeyboard", steamKeyboard);
         json.addProperty("chatLift", chatLift);
         json.addProperty("feedbackNotices", feedbackNotices);
+        json.addProperty("feedbackMarkers", feedbackMarkers);
 
         File dir = target.getParentFile();
         if (dir != null && !dir.isDirectory() && !dir.mkdirs()) {

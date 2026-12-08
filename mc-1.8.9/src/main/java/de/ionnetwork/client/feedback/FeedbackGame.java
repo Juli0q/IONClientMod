@@ -183,6 +183,7 @@ public final class FeedbackGame {
         data.addProperty("state", state.toString());
         data.addProperty("name", block.getLocalizedName());
         data.add("pos", pos(pos.getX(), pos.getY(), pos.getZ()));
+        data.addProperty("dimension", FeedbackMarks.dimension());
         TileEntity tile = mc.theWorld.getTileEntity(pos);
         String label = block.getLocalizedName() + " at " + pos.getX() + " " + pos.getY() + " " + pos.getZ();
         if (tile instanceof TileEntitySign) {
@@ -206,6 +207,7 @@ public final class FeedbackGame {
         }
         data.addProperty("uuid", entity.getUniqueID().toString());
         data.add("pos", pos(entity.posX, entity.posY, entity.posZ));
+        data.addProperty("dimension", FeedbackMarks.dimension());
         if (entity instanceof EntityLivingBase) {
             EntityLivingBase living = (EntityLivingBase) entity;
             data.addProperty("health", living.getHealth() + " / " + living.getMaxHealth());

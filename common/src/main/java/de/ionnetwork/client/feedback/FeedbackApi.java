@@ -107,6 +107,16 @@ public final class FeedbackApi {
         return out;
     }
 
+    /** Every open game comment without its telemetry, for the in-game markers. */
+    public List<JsonObject> openLite() throws IOException {
+        JsonArray rows = authed("GET", base() + "?kind=game&status=open&lite=1", null).getAsJsonObject().getAsJsonArray("comments");
+        List<JsonObject> out = new ArrayList<>();
+        for (JsonElement row : rows) {
+            out.add(row.getAsJsonObject());
+        }
+        return out;
+    }
+
     public JsonObject reply(long id, String text) throws IOException {
         JsonObject body = new JsonObject();
         body.addProperty("body", text);

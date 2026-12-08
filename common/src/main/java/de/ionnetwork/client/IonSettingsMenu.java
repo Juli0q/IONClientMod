@@ -201,9 +201,29 @@ public final class IonSettingsMenu {
     }
 
     private static Choice feedbackNotices() {
-        return toggle("Feedback Notices", "Says in chat when another player leaves beta feedback, and when yours gets a reply "
-                + "or is marked done. Press the Feedback key (F7 by default, see Controls) to leave your own.",
-                true, false, IonSettings::feedbackNotices, IonSettings::setFeedbackNotices);
+        // One option for both switches, so the section stays one slot wide (see the layout's merge).
+        List<String> values = Collections.unmodifiableList(Arrays.asList("Marks + Chat", "Marks Only", "Chat Only", OFF));
+        return new Choice("Feedback", "Beta feedback from other players. Marks: comments drawn where they were made "
+                + "(tags over blocks and mobs, marks on menu slots, a pen after chat lines). Chat: a line when someone "
+                + "leaves feedback, or yours gets a reply. Press F7 (see Controls) to leave your own.", true, false) {
+            @Override
+            public List<String> values() {
+                return values;
+            }
+
+            @Override
+            public int selected() {
+                boolean marks = IonSettings.feedbackMarkers();
+                boolean chat = IonSettings.feedbackNotices();
+                return marks && chat ? 0 : marks ? 1 : chat ? 2 : 3;
+            }
+
+            @Override
+            public void select(int index) {
+                IonSettings.setFeedbackMarkers(index == 0 || index == 1);
+                IonSettings.setFeedbackNotices(index == 0 || index == 2);
+            }
+        };
     }
 
     private static Choice pin() {
