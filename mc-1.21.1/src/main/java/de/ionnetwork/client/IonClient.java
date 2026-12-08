@@ -14,10 +14,18 @@ public final class IonClient {
     public static final String VERSION = "1.2.0-beta.4";
     public static final Logger LOGGER = LoggerFactory.getLogger("IONClient");
 
+    private static volatile String loader = "unknown";
+
     private IonClient() {
     }
 
+    /** The loader this jar runs on ("Fabric", "NeoForge", "Forge"), set by its entrypoint. */
+    public static String loader() {
+        return loader;
+    }
+
     public static void init(String loader, File configDir) {
+        IonClient.loader = loader;
         try {
             IonSettings.load(configDir);
         } catch (IOException e) {

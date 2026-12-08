@@ -77,6 +77,21 @@ public abstract class DevAutoTestMixin {
     private int ionclient$ticksOnScreen;
 
     @Unique
+    private static final boolean ionclient$FEEDBACK_TEST = "feedback".equals(System.getenv("IONCLIENT_AUTOTEST"));
+
+    @Unique
+    private static volatile String ionclient$sent;
+
+    @Unique
+    private int ionclient$step;
+
+    @Unique
+    private int ionclient$stepTicks;
+
+    @Unique
+    private Screen ionclient$chat;
+
+    @Unique
     private int ionclient$ticksOnTitle;
 
     @Unique
@@ -228,6 +243,10 @@ public abstract class DevAutoTestMixin {
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void ionclient$autoTest(CallbackInfo ci) {
+        if (ionclient$FEEDBACK_TEST) {
+            ionclient$feedbackTest();
+            return;
+        }
         if (!ionclient$ENABLED) {
             return;
         }
@@ -253,6 +272,207 @@ public abstract class DevAutoTestMixin {
             ionclient$shoot("ionclient-autotest-settings.png");
             IonClient.LOGGER.info("[autotest] done, quitting");
             stop();
+        }
+    }
+
+    /**
+     * {@code IONCLIENT_AUTOTEST=feedback}: the beta feedback flow against the service named by
+     * {@code -Dionclient.api} (a local Strapi with {@code DEV_FEEDBACK_GAME_OFFLINE=true}, and
+     * {@code -Dionclient.feedback.offline=true} here), the same steps as 1.8.9's: a comment about the
+     * block under the crosshair, picking a slot in the inventory, a chat line's wording edit (the line
+     * found under a point in the open chat, as a click would), the pause menu's button, the list
+     * and one comment opened, then the settings.
+     */
+    @Unique
+    private void ionclient$feedbackTest() {
+        Minecraft mc = (Minecraft) (Object) this;
+        ionclient$stepTicks++;
+        switch (ionclient$step) {
+            case 0 -> {
+                if (screen instanceof TitleScreen && ionclient$stepTicks >= 80) {
+                    ionclient$deleteWorld(new File(gameDirectory, "saves/ionclient-feedback"));
+                    net.minecraft.world.level.GameRules rules = new net.minecraft.world.level.GameRules();
+                    rules.getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, null);
+                    rules.getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, null);
+                    rules.getRule(net.minecraft.world.level.GameRules.RULE_WEATHER_CYCLE).set(false, null);
+                    net.minecraft.world.level.LevelSettings settings = new net.minecraft.world.level.LevelSettings("ionclient-feedback",
+                            net.minecraft.world.level.GameType.CREATIVE, false, net.minecraft.world.Difficulty.PEACEFUL, true, rules,
+                            net.minecraft.world.level.WorldDataConfiguration.DEFAULT);
+                    mc.createWorldOpenFlows().createFreshLevel("ionclient-feedback", settings,
+                            new net.minecraft.world.level.levelgen.WorldOptions(0L, false, false),
+                            registries -> registries.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
+                                    .getHolderOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.FLAT).value().createWorldDimensions(),
+                            screen);
+                    ionclient$next(1);
+                }
+            }
+            case 1 -> {
+                if (player != null && screen == null && ionclient$stepTicks >= 60) {
+                    player.setYRot(0.0F);
+                    player.setXRot(20.0F);
+                    // The movement hints would cover the picking banner in the screenshots.
+                    mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+                    // Survival, or the inventory opens as the creative one and the picked slot is not on it.
+                    for (String command : new String[]{"gamemode survival",
+                            "time set 6000", "fill ~-2 ~ ~3 ~2 ~3 ~3 stone_bricks", "give @p diamond_sword 1",
+                            "scoreboard objectives add side dummy \"Bowbash\"", "scoreboard objectives setdisplay sidebar side",
+                            "scoreboard players set Kills: side 3",
+                            "tellraw @p {\"text\":\"Diese Nachricht ist absichtlich so lang, dass sie im Chat über mehrere Zeilen umbricht, damit die ganze Nachricht gewählt wird.\",\"color\":\"aqua\"}",
+                            "tellraw @p {\"text\":\"Du hast die Runde gewonnen! +25 Coins\",\"color\":\"gold\"}"}) {
+                        player.connection.sendCommand(command);
+                    }
+                    ionclient$next(2);
+                }
+            }
+            case 2 -> {
+                if (ionclient$stepTicks >= 40) {
+                    player.setYRot(0.0F);
+                    player.setXRot(20.0F);
+                    de.ionnetwork.client.feedback.FeedbackClient.openInWorld();
+                    ionclient$next(3);
+                }
+            }
+            case 3 -> {
+                if (ionclient$stepTicks >= 20) {
+                    ionclient$shoot("ionclient-feedback-composer.png");
+                    de.ionnetwork.client.feedback.Feedback.send(de.ionnetwork.client.feedback.Feedback.draft(),
+                            "Autotest (1.21.1): this stone brick wall reads too dark", true, null, e -> ionclient$sent = e == null ? "ok" : e);
+                    ionclient$next(4);
+                }
+            }
+            case 4 -> {
+                if (ionclient$sent != null) {
+                    IonClient.LOGGER.info("[autotest] first comment: {}", ionclient$sent);
+                    ionclient$sent = null;
+                    setScreen(null);
+                    net.minecraft.client.gui.screens.inventory.InventoryScreen inventory = new net.minecraft.client.gui.screens.inventory.InventoryScreen(player);
+                    setScreen(inventory);
+                    de.ionnetwork.client.feedback.Feedback.Draft draft = de.ionnetwork.client.feedback.FeedbackGame.begin();
+                    draft.toggle(de.ionnetwork.client.feedback.FeedbackGame.slot(inventory, player.inventoryMenu.slots.get(36)));
+                    de.ionnetwork.client.feedback.Feedback.startPicking();
+                    ionclient$next(5);
+                }
+            }
+            case 5 -> {
+                if (ionclient$stepTicks >= 20) {
+                    ionclient$shoot("ionclient-feedback-picking.png");
+                    de.ionnetwork.client.feedback.Feedback.stopPicking();
+                    setScreen(null);
+                    ionclient$next(6);
+                }
+            }
+            case 6 -> {
+                if (ionclient$stepTicks >= 10) {
+                    ionclient$chat = new net.minecraft.client.gui.screens.ChatScreen("");
+                    setScreen(ionclient$chat);
+                    ionclient$next(7);
+                }
+            }
+            case 7 -> {
+                if (ionclient$stepTicks >= 10) {
+                    // Walk up the open chat from its bottom line, as a click on each line would pick it.
+                    de.ionnetwork.client.feedback.FeedbackTarget won = null;
+                    String wrapped = null;
+                    int bottom = ionclient$chat.height - 44;
+                    for (int y = bottom; y > bottom - 200; y -= 3) {
+                        de.ionnetwork.client.feedback.FeedbackTarget t = de.ionnetwork.client.feedback.FeedbackGame.underMouse(ionclient$chat, 10, y);
+                        if (!de.ionnetwork.client.feedback.FeedbackTarget.CHAT.equals(t.kind)) {
+                            continue;
+                        }
+                        if (won == null && t.plainText.contains("gewonnen")) {
+                            won = t;
+                        }
+                        if (t.plainText.contains("absichtlich")) {
+                            wrapped = t.plainText;
+                        }
+                    }
+                    IonClient.LOGGER.info("[autotest] chat pick: {}", won == null ? "NOT FOUND" : won.label + " " + won.data);
+                    IonClient.LOGGER.info("[autotest] wrapped chat pick (whole message expected): {}", wrapped);
+                    de.ionnetwork.client.feedback.Feedback.Draft draft = de.ionnetwork.client.feedback.FeedbackGame.begin();
+                    if (won == null) {
+                        com.google.gson.JsonObject data = new com.google.gson.JsonObject();
+                        data.addProperty("text", "Du hast die Runde gewonnen! +25 Coins");
+                        won = new de.ionnetwork.client.feedback.FeedbackTarget(de.ionnetwork.client.feedback.FeedbackTarget.CHAT,
+                                "Chat \"Du hast die Runde gewonnen! +25 Coins\"", data, "Du hast die Runde gewonnen! +25 Coins", "chat:test");
+                    }
+                    draft.toggle(won);
+                    setScreen(new de.ionnetwork.client.feedback.FeedbackScreen(ionclient$chat, draft).withWording());
+                    ionclient$next(8);
+                }
+            }
+            case 8 -> {
+                if (ionclient$stepTicks >= 20) {
+                    ionclient$shoot("ionclient-feedback-wording.png");
+                    de.ionnetwork.client.feedback.Feedback.send(de.ionnetwork.client.feedback.Feedback.draft(), "", true,
+                            new String[]{"You won the round! +25 coins", "Runde gewonnen! +25 Coins"}, e -> ionclient$sent = e == null ? "ok" : e);
+                    ionclient$next(9);
+                }
+            }
+            case 9 -> {
+                if (ionclient$sent != null) {
+                    IonClient.LOGGER.info("[autotest] wording edit: {}", ionclient$sent);
+                    ionclient$sent = null;
+                    setScreen(new net.minecraft.client.gui.screens.PauseScreen(true));
+                    ionclient$next(10);
+                }
+            }
+            case 10 -> {
+                if (ionclient$stepTicks >= 20) {
+                    ionclient$shoot("ionclient-feedback-pause.png");
+                    de.ionnetwork.client.feedback.FeedbackTarget button = de.ionnetwork.client.feedback.FeedbackGame.underMouse(screen, 10, screen.height - 14);
+                    IonClient.LOGGER.info("[autotest] pause menu pick: {}", button.label);
+                    setScreen(new de.ionnetwork.client.feedback.FeedbackListScreen(screen));
+                    ionclient$next(11);
+                }
+            }
+            case 11 -> {
+                if (ionclient$stepTicks >= 80) {
+                    ionclient$shoot("ionclient-feedback-list.png");
+                    ((de.ionnetwork.client.feedback.FeedbackListScreen) screen).openRow(0);
+                    ionclient$next(12);
+                }
+            }
+            case 12 -> {
+                if (ionclient$stepTicks >= 20) {
+                    ionclient$shoot("ionclient-feedback-detail.png");
+                    setScreen(null);
+                    ionclient$next(13);
+                }
+            }
+            case 13 -> {
+                if (ionclient$stepTicks >= 40) {
+                    ionclient$shoot("ionclient-feedback-chat.png");
+                    setScreen(new IonSettingsScreen(null));
+                    ionclient$next(14);
+                }
+            }
+            case 14 -> {
+                if (ionclient$stepTicks >= 20) {
+                    ionclient$shoot("ionclient-feedback-settings.png");
+                    IonClient.LOGGER.info("[autotest] done, quitting");
+                    stop();
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    @Unique
+    private void ionclient$next(int step) {
+        ionclient$step = step;
+        ionclient$stepTicks = 0;
+    }
+
+    @Unique
+    private static void ionclient$deleteWorld(File dir) {
+        if (!dir.exists()) {
+            return;
+        }
+        try (java.util.stream.Stream<java.nio.file.Path> paths = java.nio.file.Files.walk(dir.toPath())) {
+            paths.sorted(java.util.Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
+        } catch (java.io.IOException e) {
+            IonClient.LOGGER.warn("[autotest] could not delete {}", dir, e);
         }
     }
 

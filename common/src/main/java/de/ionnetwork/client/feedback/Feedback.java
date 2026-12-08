@@ -41,6 +41,8 @@ public final class Feedback {
         public JsonObject telemetry = new JsonObject();
         /** Where it was written: the server address, or "menu"/"singleplayer". */
         public String place = "menu";
+        /** What the player has typed so far, kept across "Pick more" (each visit is a new composer). */
+        public volatile String text = "";
 
         public boolean toggle(FeedbackTarget target) {
             for (int i = 0; i < targets.size(); i++) {

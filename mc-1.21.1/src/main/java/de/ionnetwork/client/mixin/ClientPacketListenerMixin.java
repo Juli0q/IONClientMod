@@ -4,11 +4,9 @@ import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.IonClientHello;
 import de.ionnetwork.client.net.IonHelloPayload;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -21,11 +19,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
 
-    @Shadow
-    public abstract void send(Packet<?> packet);
-
     @Inject(method = "handleLogin", at = @At("TAIL"))
     private void ionclient$sendHello(ClientboundLoginPacket packet, CallbackInfo ci) {
-        send(new ServerboundCustomPayloadPacket(IonHelloPayload.of(IonClient.VERSION)));
+        // send() is declared on ClientCommonPacketListenerImpl, the superclass: a @Shadow cannot reach
+        // it (the mixin then fails to apply and every world join crashes), a call through the type can.
+        ((ClientPacketListener) (Object) this).send(new ServerboundCustomPayloadPacket(IonHelloPayload.of(IonClient.VERSION)));
     }
 }

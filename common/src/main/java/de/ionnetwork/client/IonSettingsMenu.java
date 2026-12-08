@@ -346,14 +346,12 @@ public final class IonSettingsMenu {
      * its top when they do not fit). A section's buttons fill left to right, top to bottom.
      */
     public static Layout layout(List<Section> sections, int screenWidth, int screenHeight) {
-        int contentHeight = 0;
-        for (Section section : sections) {
-            contentHeight += HEADING_HEIGHT + rows(section) * ROW_HEIGHT;
-        }
-        contentHeight += SECTION_GAP * (sections.size() - 1) - (ROW_HEIGHT - BUTTON_HEIGHT);
-
         int bandTop = HEADER_HEIGHT;
         int bandHeight = screenHeight - HEADER_HEIGHT - FOOTER_HEIGHT;
+        if (contentHeight(sections) > bandHeight) {
+            sections = folded(sections);
+        }
+        int contentHeight = contentHeight(sections);
         int y = bandTop + Math.max(SECTION_GAP, (bandHeight - contentHeight) / 2);
         int left = screenWidth / 2 - BUTTON_WIDTH - COLUMN_GAP / 2;
 
@@ -370,6 +368,42 @@ public final class IonSettingsMenu {
             y += rows(section) * ROW_HEIGHT + SECTION_GAP;
         }
         return layout;
+    }
+
+    private static int contentHeight(List<Section> sections) {
+        int height = 0;
+        for (Section section : sections) {
+            height += HEADING_HEIGHT + rows(section) * ROW_HEIGHT;
+        }
+        return height + SECTION_GAP * (sections.size() - 1) - (ROW_HEIGHT - BUTTON_HEIGHT);
+    }
+
+    /**
+     * For a short screen (a small window, or a large GUI scale): each one-option section moves into
+     * the free right-hand slot of an earlier section with an odd number of options, under both
+     * headings ("Menus · Beta Feedback"), saving its heading and row.
+     */
+    private static List<Section> folded(List<Section> sections) {
+        List<Section> out = new ArrayList<>();
+        for (Section section : sections) {
+            Section host = null;
+            if (section.items.size() == 1) {
+                for (Section earlier : out) {
+                    if (earlier.items.size() % 2 == 1) {
+                        host = earlier;
+                        break;
+                    }
+                }
+            }
+            if (host == null) {
+                out.add(section);
+                continue;
+            }
+            List<Item> items = new ArrayList<>(host.items);
+            items.add(section.items.get(0));
+            out.set(out.indexOf(host), new Section(host.title + " · " + section.title, items.toArray(new Item[0])));
+        }
+        return out;
     }
 
     private static int rows(Section section) {
