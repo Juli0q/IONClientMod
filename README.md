@@ -47,6 +47,16 @@ plus links to the website and Discord. Changes apply right away (the server list
 load) and are saved to `config/ionclient.json` when the screen closes. The wording and layout
 live in `common/` (`IonSettings`, `IonSettingsMenu`); each version only draws them.
 
+## OptiFine and other coremods (1.8.9)
+
+OptiFine replaces whole Minecraft classes at load time (the main menu, world and entity
+rendering, `Minecraft` itself), so a mixin target that exists in vanilla can be gone or renamed
+with it installed. The 1.8.9 mixins are therefore optional (`defaultRequire: 0` in
+`ionclient.mixins.json`): a hook that finds nothing is skipped and only that feature is missing,
+instead of Mixin stopping the game at start ("could not find any targets matching
+'func_183501_a'", seen with OptiFine HD U I7 and ReplayMod). Add `-Dmixin.debug.countInjections=true`
+to see which hooks applied.
+
 ## LWJGL3 on Linux (1.8.9)
 
 Minecraft 1.8.9 ships LWJGL 2, which only speaks X11. On a Wayland desktop it runs through XWayland,
