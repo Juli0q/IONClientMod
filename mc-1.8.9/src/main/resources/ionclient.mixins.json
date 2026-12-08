@@ -7,9 +7,13 @@
   "client": [
     "DevAutoTestMixin",
     "GuiChatMixin",
+    "GuiContainerAccessor",
     "GuiMainMenuMixin",
     "GuiMultiplayerMixin",
+    "GuiNewChatAccessor",
     "GuiOptionsMixin",
+    "GuiPlayerTabOverlayAccessor",
+    "GuiScreenAccessor",
     "GuiScreenBookMixin",
     "GuiTextFieldMixin",
     "GuiTypingScreenMixin",

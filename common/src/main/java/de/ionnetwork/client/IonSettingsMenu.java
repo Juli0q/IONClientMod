@@ -156,6 +156,7 @@ public final class IonSettingsMenu {
             sections.add(new Section("Display", display.toArray(new Item[0])));
         }
         sections.add(new Section("Steam Deck", steamKeyboard(), chatLift()));
+        sections.add(new Section("Beta Feedback", feedbackNotices()));
         sections.add(new Section(IonBrand.SERVER_NAME,
                 new Link("Website", IonBrand.WEBSITE),
                 new Link("Discord", IonBrand.DISCORD_INVITE)));
@@ -197,6 +198,12 @@ public final class IonSettingsMenu {
     private static Choice coins() {
         return toggle("ION Coins", "Shows your ION coin balance in the main menu's top-right corner.", true, false,
                 IonSettings::showCoins, IonSettings::setShowCoins);
+    }
+
+    private static Choice feedbackNotices() {
+        return toggle("Feedback Notices", "Says in chat when another player leaves beta feedback, and when yours gets a reply "
+                + "or is marked done. Press the Feedback key (F7 by default, see Controls) to leave your own.",
+                true, false, IonSettings::feedbackNotices, IonSettings::setFeedbackNotices);
     }
 
     private static Choice pin() {

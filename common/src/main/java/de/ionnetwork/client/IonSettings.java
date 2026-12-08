@@ -43,6 +43,7 @@ public final class IonSettings {
     private static volatile boolean modernTextures = true;
     private static volatile String steamKeyboard = IonSteamKeyboard.AUTO;
     private static volatile int chatLift = 60;
+    private static volatile boolean feedbackNotices = true;
 
     private IonSettings() {
     }
@@ -54,6 +55,15 @@ public final class IonSettings {
 
     public static void setPanorama(String value) {
         panorama = value;
+    }
+
+    /** Whether chat says when someone leaves beta feedback, or when yours is answered. */
+    public static boolean feedbackNotices() {
+        return feedbackNotices;
+    }
+
+    public static void setFeedbackNotices(boolean value) {
+        feedbackNotices = value;
     }
 
     /** Whether the main menu shows the ION coin balance. */
@@ -143,6 +153,7 @@ public final class IonSettings {
         modernTextures = bool(json, "modernTextures", modernTextures);
         steamKeyboard = string(json, "steamKeyboard", steamKeyboard);
         chatLift = integer(json, "chatLift", chatLift);
+        feedbackNotices = bool(json, "feedbackNotices", feedbackNotices);
     }
 
     /** Writes the settings back to the file {@link #load} read. Does nothing before that. */
@@ -159,6 +170,7 @@ public final class IonSettings {
         json.addProperty("modernTextures", modernTextures);
         json.addProperty("steamKeyboard", steamKeyboard);
         json.addProperty("chatLift", chatLift);
+        json.addProperty("feedbackNotices", feedbackNotices);
 
         File dir = target.getParentFile();
         if (dir != null && !dir.isDirectory() && !dir.mkdirs()) {

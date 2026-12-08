@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -19,6 +20,9 @@ public class IonClientForge {
     public void onInit(FMLInitializationEvent event) {
         IonClient.init("Forge", Loader.instance().getConfigDir());
         MinecraftForge.EVENT_BUS.register(this);
+        FeedbackForge feedback = new FeedbackForge();
+        MinecraftForge.EVENT_BUS.register(feedback);
+        FMLCommonHandler.instance().bus().register(feedback);
     }
 
     /** Moves the chat messages up with the chat input while Steam's keyboard is docked (see GuiChatMixin). */

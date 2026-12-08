@@ -4,7 +4,14 @@ import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.gui.IonSettingsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
+import de.ionnetwork.client.feedback.Feedback;
+import de.ionnetwork.client.feedback.FeedbackGame;
+import de.ionnetwork.client.feedback.FeedbackListScreen;
+import de.ionnetwork.client.feedback.FeedbackScreen;
+import de.ionnetwork.client.feedback.FeedbackTarget;
+import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.GuiMainMenu;
+import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.gui.GuiMultiplayer;
 import net.minecraft.client.gui.GuiOptions;
 import net.minecraft.client.gui.GuiScreen;
@@ -82,6 +89,12 @@ public abstract class DevAutoTestMixin {
     private static final boolean ionclient$GLOW_TEST = "glow".equals(System.getenv("IONCLIENT_AUTOTEST"));
 
     @Unique
+    private static final boolean ionclient$FEEDBACK_TEST = "feedback".equals(System.getenv("IONCLIENT_AUTOTEST"));
+
+    @Unique
+    private static volatile String ionclient$sent;
+
+    @Unique
     private int ionclient$glowStep;
 
     @Unique
@@ -100,6 +113,10 @@ public abstract class DevAutoTestMixin {
     private void ionclient$autoTest(CallbackInfo ci) {
         if (ionclient$GLOW_TEST) {
             ionclient$glowTest();
+            return;
+        }
+        if (ionclient$FEEDBACK_TEST) {
+            ionclient$feedbackTest();
             return;
         }
         if (!ionclient$ENABLED) {
@@ -188,6 +205,123 @@ public abstract class DevAutoTestMixin {
             case 4:
                 if (ionclient$glowTicks >= 10) {
                     ionclient$shoot("ionclient-autotest-glow-firstperson.png");
+                    IonClient.LOGGER.info("[autotest] done, quitting");
+                    shutdown();
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    /**
+     * {@code IONCLIENT_AUTOTEST=feedback}: the beta feedback flow against the service named by
+     * {@code -Dionclient.api} (a local Strapi with {@code DEV_FEEDBACK_GAME_OFFLINE=true}, and
+     * {@code -Dionclient.feedback.offline=true} here): a comment about the block under the
+     * crosshair, picking a slot in the inventory, a chat line's wording edit, the list.
+     */
+    @Unique
+    private void ionclient$feedbackTest() {
+        ionclient$glowTicks++;
+        switch (ionclient$glowStep) {
+            case 0:
+                if (currentScreen instanceof GuiMainMenu && ionclient$glowTicks >= 80) {
+                    launchIntegratedServer("ionclient-feedback", "ionclient-feedback",
+                            new WorldSettings(0L, WorldSettings.GameType.CREATIVE, false, false, WorldType.FLAT).enableCommands());
+                    ionclient$glowStep(1);
+                }
+                break;
+            case 1:
+                if (thePlayer != null && currentScreen == null && ionclient$glowTicks >= 60) {
+                    thePlayer.rotationYaw = 0.0F;
+                    thePlayer.rotationPitch = 20.0F;
+                    for (String command : new String[]{
+                            "/time set 6000", "/gamerule doDaylightCycle false", "/gamerule doMobSpawning false",
+                            "/fill ~-2 ~ ~3 ~2 ~3 ~3 stonebrick", "/give @p diamond_sword 1",
+                            "/scoreboard objectives add side dummy Bowbash", "/scoreboard objectives setdisplay sidebar side",
+                            "/scoreboard players set Kills: side 3",
+                            "/tellraw @p {\"text\":\"Du hast die Runde gewonnen! +25 Coins\",\"color\":\"gold\"}"}) {
+                        thePlayer.sendChatMessage(command);
+                    }
+                    ionclient$glowStep(2);
+                }
+                break;
+            case 2:
+                if (ionclient$glowTicks >= 40) {
+                    thePlayer.rotationYaw = 0.0F;
+                    thePlayer.rotationPitch = 20.0F;
+                    Feedback.Draft draft = FeedbackGame.begin();
+                    FeedbackTarget aim = FeedbackGame.crosshair();
+                    if (aim != null) {
+                        draft.toggle(aim);
+                    }
+                    displayGuiScreen(new FeedbackScreen(null, draft));
+                    ionclient$glowStep(3);
+                }
+                break;
+            case 3:
+                if (ionclient$glowTicks >= 20) {
+                    ionclient$shoot("ionclient-feedback-composer.png");
+                    Feedback.send(Feedback.draft(), "Autotest: this stone brick wall reads too dark", true, null, e -> ionclient$sent = e == null ? "ok" : e);
+                    ionclient$glowStep(4);
+                }
+                break;
+            case 4:
+                if (ionclient$sent != null) {
+                    IonClient.LOGGER.info("[autotest] first comment: {}", ionclient$sent);
+                    ionclient$sent = null;
+                    GuiInventory inventory = new GuiInventory(thePlayer);
+                    displayGuiScreen(inventory);
+                    Feedback.Draft draft = FeedbackGame.begin();
+                    draft.toggle(FeedbackGame.slot(thePlayer.inventoryContainer.inventorySlots.get(36)));
+                    Feedback.startPicking();
+                    ionclient$glowStep(5);
+                }
+                break;
+            case 5:
+                if (ionclient$glowTicks >= 20) {
+                    ionclient$shoot("ionclient-feedback-picking.png");
+                    Feedback.stopPicking();
+                    displayGuiScreen(null);
+                    ionclient$glowStep(6);
+                }
+                break;
+            case 6:
+                if (ionclient$glowTicks >= 10) {
+                    Feedback.Draft draft = FeedbackGame.begin();
+                    com.google.gson.JsonObject data = new com.google.gson.JsonObject();
+                    data.addProperty("text", "Du hast die Runde gewonnen! +25 Coins");
+                    draft.toggle(new FeedbackTarget(FeedbackTarget.CHAT, "Chat \"Du hast die Runde gewonnen! +25 Coins\"", data,
+                            "Du hast die Runde gewonnen! +25 Coins", "chat:test"));
+                    displayGuiScreen(new FeedbackScreen(new GuiChat(), draft).withWording());
+                    ionclient$glowStep(7);
+                }
+                break;
+            case 7:
+                if (ionclient$glowTicks >= 20) {
+                    ionclient$shoot("ionclient-feedback-wording.png");
+                    Feedback.send(Feedback.draft(), "", true, new String[]{"You won the round! +25 coins", "Runde gewonnen! +25 Coins"},
+                            e -> ionclient$sent = e == null ? "ok" : e);
+                    ionclient$glowStep(8);
+                }
+                break;
+            case 8:
+                if (ionclient$sent != null) {
+                    IonClient.LOGGER.info("[autotest] wording edit: {}", ionclient$sent);
+                    displayGuiScreen(new FeedbackListScreen(null));
+                    ionclient$glowStep(9);
+                }
+                break;
+            case 9:
+                if (ionclient$glowTicks >= 80) {
+                    ionclient$shoot("ionclient-feedback-list.png");
+                    displayGuiScreen(null);
+                    ionclient$glowStep(10);
+                }
+                break;
+            case 10:
+                if (ionclient$glowTicks >= 40) {
+                    ionclient$shoot("ionclient-feedback-chat.png");
                     IonClient.LOGGER.info("[autotest] done, quitting");
                     shutdown();
                 }
