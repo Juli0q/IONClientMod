@@ -26,6 +26,12 @@ public final class FeedbackClient {
     public static final KeyMapping KEY = new KeyMapping("Beta Feedback", GLFW.GLFW_KEY_F7, CATEGORY);
 
     private static boolean ready;
+    /**
+     * Aim mode: in the world the cursor is captured, so the crosshair picks. Each left click adds
+     * (or takes out) the block or entity aimed at instead of attacking; the key or Enter writes,
+     * Esc cancels. Separate from {@link Feedback#picking()}, which is picking in a screen.
+     */
+    private static boolean aiming;
     private static int openWorldIn = -1;
     /** Set while the feed's own lines go into chat, so they stay out of the chat log. */
     private static boolean printing;
@@ -58,28 +64,63 @@ public final class FeedbackClient {
         return screen instanceof KeyBindsScreen keys && keys.selectedKey != null;
     }
 
-    /** In the world: a comment about what the crosshair is on. */
-    public static void openInWorld() {
-        Feedback.Draft draft = FeedbackGame.begin();
-        FeedbackTarget aim = FeedbackGame.crosshair();
-        if (aim != null) {
-            draft.toggle(aim);
+    public static boolean aiming() {
+        return aiming;
+    }
+
+    /** In the world: a new draft (this frame, this moment) unless one is kept, and the crosshair picks. */
+    public static void startAiming() {
+        if (Feedback.draft() == null) {
+            FeedbackGame.begin();
         }
+        aiming = true;
+    }
+
+    /** Aiming done: the composer, about what was picked. */
+    public static void write() {
+        aiming = false;
+        Feedback.Draft draft = Feedback.draft() != null ? Feedback.draft() : FeedbackGame.begin();
         Minecraft.getInstance().setScreen(new FeedbackScreen(null, draft));
     }
 
     /**
-     * A key press while a screen is open (vanilla only hands keys to bindings in the world): the
-     * key starts picking; while picking it (or Enter) opens the composer and Esc cancels. Answers
-     * whether the press was used, so the screen does not see it.
+     * A key press. In the world the key starts aiming, and while aiming it (or Enter) writes and
+     * Esc cancels (instead of opening the pause menu). In a screen (vanilla only hands keys to
+     * bindings in the world) the key starts picking; while picking it (or Enter) opens the
+     * composer and Esc cancels. Answers whether the press was used, so the game does not see it.
      */
-    public static boolean onScreenKey(long window, int key, int scancode, int action) {
+    public static boolean onKey(long window, int key, int scancode, int action) {
         Minecraft mc = Minecraft.getInstance();
         Screen screen = mc.screen;
-        if (window != mc.getWindow().getWindow() || action != GLFW.GLFW_PRESS || screen == null || ours(screen) || binding(screen)) {
+        if (window != mc.getWindow().getWindow() || action != GLFW.GLFW_PRESS) {
             return false;
         }
         boolean ourKey = !KEY.isUnbound() && KEY.matches(key, scancode);
+        if (screen == null) {
+            if (mc.level == null) {
+                return false;
+            }
+            if (aiming) {
+                if (ourKey || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+                    write();
+                    return true;
+                }
+                if (key == GLFW.GLFW_KEY_ESCAPE) {
+                    aiming = false;
+                    Feedback.discard();
+                    return true;
+                }
+                return false;
+            }
+            if (ourKey) {
+                startAiming();
+                return true;
+            }
+            return false;
+        }
+        if (ours(screen) || binding(screen)) {
+            return false;
+        }
         if (Feedback.picking()) {
             if (ourKey || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
                 Feedback.stopPicking();
@@ -104,11 +145,29 @@ public final class FeedbackClient {
         return false;
     }
 
-    /** While picking, a left click picks (or un-picks) instead of acting; every button is swallowed. */
-    public static boolean onScreenMouse(long window, int button, int action) {
+    /**
+     * While aiming (no screen), a left click picks what the crosshair is on: no attacking, no
+     * using (presses are swallowed). While picking in a screen, a left click picks what is under
+     * the mouse instead of acting, and every button is swallowed.
+     */
+    public static boolean onMouse(long window, int button, int action) {
         Minecraft mc = Minecraft.getInstance();
         Screen screen = mc.screen;
-        if (!Feedback.picking() || window != mc.getWindow().getWindow() || screen == null || ours(screen)) {
+        if (window != mc.getWindow().getWindow()) {
+            return false;
+        }
+        if (screen == null && aiming) {
+            Feedback.Draft draft = Feedback.draft();
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && action == GLFW.GLFW_PRESS && draft != null) {
+                FeedbackTarget target = FeedbackGame.crosshair();
+                if (target != null) {
+                    draft.toggle(target);
+                }
+            }
+            // Releases go through, so a button held when aiming began is not left held down.
+            return action == GLFW.GLFW_PRESS;
+        }
+        if (!Feedback.picking() || screen == null || ours(screen)) {
             return false;
         }
         Feedback.Draft draft = Feedback.draft();
@@ -158,6 +217,46 @@ public final class FeedbackClient {
         graphics.pose().popPose();
     }
 
+    /** The aiming banner over the HUD: what to do, what is picked, and what the crosshair is on. */
+    public static void drawAiming(GuiGraphics graphics) {
+        Minecraft mc = Minecraft.getInstance();
+        Feedback.Draft draft = Feedback.draft();
+        if (!aiming || mc.screen != null || draft == null) {
+            return;
+        }
+        Font font = mc.font;
+        int width = graphics.guiWidth();
+        graphics.pose().pushPose();
+        // The HUD draws in layers, each 200 deeper than the last (the chat sits far up): above all of them.
+        graphics.pose().translate(0.0F, 0.0F, 9000.0F);
+        String banner = "§lFeedback§r: aim and click to pick (" + draft.targets.size() + ")  ·  "
+                + KEY.getTranslatedKeyMessage().getString() + "/Enter: write  ·  Esc: cancel";
+        int w = font.width(banner) + 12;
+        int left = (width - w) / 2;
+        graphics.fill(left, 2, left + w, 16, 0xE0F5A623);
+        graphics.drawString(font, banner, left + 6, 5, 0x000000, false);
+        int y = 20;
+        for (FeedbackTarget target : draft.targets) {
+            if (y > 20 + 5 * 10) {
+                break;
+            }
+            String line = font.plainSubstrByWidth(target.label, 200);
+            graphics.fill(left, y - 1, left + font.width(line) + 4, y + 9, 0xB0000000);
+            graphics.drawString(font, line, left + 2, y, 0xF5C542, false);
+            y += 10;
+        }
+        FeedbackTarget aim = FeedbackGame.crosshair();
+        if (aim != null) {
+            String hint = "§7Aiming at: §f" + aim.label;
+            int hx = (width - font.width(hint)) / 2;
+            int hy = graphics.guiHeight() / 2 + 12;
+            // Backed like the picks: fresh chat lines often run right under the crosshair.
+            graphics.fill(hx - 2, hy - 1, hx + font.width(hint) + 2, hy + 9, 0xE8000000);
+            graphics.drawString(font, hint, hx, hy, 0xFFFFFF, true);
+        }
+        graphics.pose().popPose();
+    }
+
     /** Every chat message as it arrives, so a comment carries the last forty. */
     public static void onChat(Component message) {
         if (!printing && message != null) {
@@ -173,9 +272,19 @@ public final class FeedbackClient {
             Feedback.init(FeedbackGame.session());
         }
         Feedback.setInWorld(mc.level != null);
+        // The key is handled where it is pressed (onKey); a click left from a press it let through is dropped.
         while (KEY.consumeClick()) {
-            if (mc.screen == null && mc.level != null) {
-                openInWorld();
+            continue;
+        }
+        if (mc.level == null && aiming) {
+            aiming = false;
+            Feedback.discard();
+        }
+        // "Pick more" from the world's composer: back to aiming.
+        if (FeedbackScreen.aimRequested && mc.screen == null) {
+            FeedbackScreen.aimRequested = false;
+            if (mc.level != null) {
+                aiming = true;
             }
         }
         // The screen being picked in was closed (E, or the server closed it): its picks go with it.
@@ -190,7 +299,7 @@ public final class FeedbackClient {
         if (openWorldIn > 0 && --openWorldIn == 0) {
             openWorldIn = -1;
             if (mc.screen == null && mc.level != null) {
-                openInWorld();
+                startAiming();
             }
         }
         if (mc.player != null) {

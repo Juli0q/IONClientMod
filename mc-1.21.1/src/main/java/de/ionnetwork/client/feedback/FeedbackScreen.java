@@ -18,6 +18,9 @@ import java.util.List;
  */
 public class FeedbackScreen extends Screen {
 
+    /** "Pick more" in the world: {@link FeedbackClient} goes back to aiming once the screen is closed. */
+    public static volatile boolean aimRequested;
+
     private final Screen parent;
     private final Feedback.Draft draft;
     private EditBox text;
@@ -59,7 +62,19 @@ public class FeedbackScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("x"), b -> remove(index))
                     .bounds(left + w - 14, y + i * 11 - 1, 14, 10).build());
         }
-        y += Math.max(1, Math.min(targets.size(), 6)) * 11 + 8;
+        int rows = Math.max(1, Math.min(targets.size(), 6)) + (targets.size() > 6 ? 1 : 0);
+        // "+ Held item" in the world: one more row under the picks, as if adding one.
+        if (parent == null && FeedbackGame.held() != null) {
+            addRenderableWidget(Button.builder(Component.literal("+ Held item"), b -> {
+                FeedbackTarget item = FeedbackGame.held();
+                if (item != null) {
+                    draft.toggle(item);
+                    rebuildWidgets();
+                }
+            }).bounds(left + w - 70, y + rows * 11 - 1, 70, 10).build());
+            rows++;
+        }
+        y += rows * 11 + 8;
         text = new EditBox(font, left, y, w, 20, Component.literal("What should change?"));
         text.setMaxLength(1000);
         text.setValue(draft.text);
@@ -96,21 +111,14 @@ public class FeedbackScreen extends Screen {
             withShot = !withShot;
             b.setMessage(shotLabel());
         }).bounds(left, y, third, 20).build());
-        if (parent == null) {
-            Button held = addRenderableWidget(Button.builder(Component.literal("Add held item"), b -> {
-                FeedbackTarget item = FeedbackGame.held();
-                if (item != null) {
-                    draft.toggle(item);
-                    rebuildWidgets();
-                }
-            }).bounds(left + third + 4, y, third, 20).build());
-            held.active = FeedbackGame.held() != null;
-        } else {
-            addRenderableWidget(Button.builder(Component.literal("Pick more"), b -> {
+        addRenderableWidget(Button.builder(Component.literal("Pick more"), b -> {
+            if (parent == null) {
+                aimRequested = true; // the crosshair picks in the world
+            } else {
                 Feedback.startPicking();
-                minecraft.setScreen(parent);
-            }).bounds(left + third + 4, y, third, 20).build());
-        }
+            }
+            minecraft.setScreen(parent);
+        }).bounds(left + third + 4, y, third, 20).build());
         Button edit = addRenderableWidget(Button.builder(Component.literal(wording ? "No wording edit" : "Edit wording"), b -> {
             wording = !wording;
             rebuildWidgets();

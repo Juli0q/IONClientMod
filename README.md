@@ -106,9 +106,12 @@ and the Minestom nodes into `ClientProfiles`.
 Players leave feedback from inside the game, into the same list as the website's beta feedback
 (Strapi `/api/dev-feedback`, kind `game`), where developers read and answer it.
 
-- **The key.** "Beta Feedback", F7 by default, rebindable in Controls under "ION Client". In the
-  world it opens the composer about the block or entity under the crosshair (a sign's text, an
-  entity's type, name, health and held item).
+- **The key.** "Beta Feedback", F7 by default, rebindable in Controls under "ION Client".
+- **Aiming (in the world).** The cursor is captured there, so the crosshair picks: the key takes the
+  screenshot and starts aiming, and each left click adds (or takes out) the block or entity under
+  the crosshair (a sign's text, an entity's type, name, health and held item) instead of attacking
+  or using. A banner at the top shows the picks, a line under the crosshair what is aimed at. The
+  key or Enter writes, Esc cancels (without the pause menu).
 - **Picking.** In any screen (inventory, chest, chat, menus) the key starts picking: an amber banner
   says so, and a left click adds what is under the mouse instead of acting on it (a container slot
   with its item and tooltip, the whole chat message under the pointer even when it wraps, a
@@ -116,14 +119,14 @@ Players leave feedback from inside the game, into the same list as the website's
   their number. Every mouse button is swallowed while picking, the wheel still scrolls. The key or
   Enter opens the composer, Esc cancels, and closing the screen drops the picks.
 - **The composer.** The picks (each with ✕), the text, Screenshot ON/OFF (the frame from the moment
-  the key was pressed, JPEG, at most 1280 px wide), "Pick more" back in the screen (the text is
-  kept), or "Add held item" in the world, and "All feedback...".
+  the key was pressed, JPEG, at most 1280 px wide), "Pick more" back in the screen or back to
+  aiming (the text is kept), "+ Held item" in the world, and "All feedback...".
 - **Wording edit.** With a chat line picked, "Edit wording" asks how the line should read in English
   and in German. The game does not change; the comment carries the original and both rewrites for
   a developer to apply to the language files.
 - **The list.** The pause menu's "Beta Feedback" button (bottom left) lists everyone's game
   feedback, newest first; a row opens it with its replies, a reply field and Mark done / Reopen.
-  "New feedback" closes the menus and starts a comment about the crosshair.
+  "New feedback" closes the menus and starts aiming.
 - **Notices.** While in a world the mod asks the service every 20 seconds what changed, and chat
   says when someone else leaves feedback, or when yours gets a reply or is marked done. "Feedback
   Notices" in the ION Client settings turns that off.
@@ -138,8 +141,9 @@ Players leave feedback from inside the game, into the same list as the website's
 
 The shared part (the draft, sending, the feed, the API, the screenshot encoding) is
 `common/.../feedback/`. 1.8.9 drives it from Forge events (`FeedbackForge`); 1.21.1 has no event
-bus in its shared sources, so mixins call `FeedbackClient`: `KeyboardHandler.keyPress` (the key in
-screens), `MouseHandler.onPress` (picking clicks), `Screen.renderWithTooltip` (banner and marks),
+bus in its shared sources, so mixins call `FeedbackClient`: `KeyboardHandler.keyPress` (the key,
+and Enter/Esc while aiming), `MouseHandler.onPress` (aiming and picking clicks), `Gui.render` (the
+aiming banner), `Screen.renderWithTooltip` (the picking banner and slot marks),
 `PauseScreen.init` (the button), `ChatComponent.addMessage` (the chat log), `Minecraft.tick`, and
 `Options`' constructor, which adds the key to the game's keys before `options.txt` is read, so
 Controls lists and saves it without Fabric API.
@@ -147,7 +151,7 @@ Controls lists and saves it without Fabric API.
 `IONCLIENT_AUTOTEST=feedback` runs the flow against a local Strapi started with
 `DEV_FEEDBACK_GAME_OFFLINE=true`, with `-Dionclient.api=http://127.0.0.1:<port>` and
 `-Dionclient.feedback.offline=true` (which skips Mojang's join) in `JAVA_TOOL_OPTIONS`. It creates a
-flat world, sends a comment about a wall, picks a hotbar slot in the inventory, sends a wording edit
+flat world, aims at a wall and sends a comment about it, picks a hotbar slot in the inventory, sends a wording edit
 of a chat line and shows the list, saving `screenshots/ionclient-feedback-*.png` along the way.
 1.21.1 also finds the chat line the way a click would (and logs it, with a long message that has
 to come back whole), and shows the pause menu, one comment opened and the settings.

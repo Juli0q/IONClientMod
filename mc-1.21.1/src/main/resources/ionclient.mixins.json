@@ -16,6 +16,7 @@
     "DiscardedPayloadMixin",
     "EditBoxMixin",
     "FeedbackTickMixin",
+    "GuiFeedbackMixin",
     "JoinMultiplayerScreenMixin",
     "KeyMappingAccessor",
     "KeyboardHandlerMixin",

@@ -278,8 +278,8 @@ public abstract class DevAutoTestMixin {
     /**
      * {@code IONCLIENT_AUTOTEST=feedback}: the beta feedback flow against the service named by
      * {@code -Dionclient.api} (a local Strapi with {@code DEV_FEEDBACK_GAME_OFFLINE=true}, and
-     * {@code -Dionclient.feedback.offline=true} here), the same steps as 1.8.9's: a comment about the
-     * block under the crosshair, picking a slot in the inventory, a chat line's wording edit (the line
+     * {@code -Dionclient.feedback.offline=true} here), the same steps as 1.8.9's: aiming at a wall
+     * and a comment about it, picking a slot in the inventory, a chat line's wording edit (the line
      * found under a point in the open chat, as a click would), the pause menu's button, the list
      * and one comment opened, then the settings.
      */
@@ -287,6 +287,11 @@ public abstract class DevAutoTestMixin {
     private void ionclient$feedbackTest() {
         Minecraft mc = (Minecraft) (Object) this;
         ionclient$stepTicks++;
+        // Unattended: a window that loses focus must not pause the game under the test's feet.
+        options.pauseOnLostFocus = false;
+        if (ionclient$step == 1 && screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
+            setScreen(null);
+        }
         switch (ionclient$step) {
             case 0 -> {
                 if (screen instanceof TitleScreen && ionclient$stepTicks >= 80) {
@@ -328,7 +333,19 @@ public abstract class DevAutoTestMixin {
                 if (ionclient$stepTicks >= 40) {
                     player.setYRot(0.0F);
                     player.setXRot(20.0F);
-                    de.ionnetwork.client.feedback.FeedbackClient.openInWorld();
+                    // Aim mode, as F7 in the world starts it: a click on the wall picks it.
+                    de.ionnetwork.client.feedback.FeedbackClient.startAiming();
+                    de.ionnetwork.client.feedback.FeedbackTarget aim = de.ionnetwork.client.feedback.FeedbackGame.crosshair();
+                    if (aim != null) {
+                        de.ionnetwork.client.feedback.Feedback.draft().toggle(aim);
+                    }
+                    ionclient$next(20);
+                }
+            }
+            case 20 -> {
+                if (ionclient$stepTicks >= 20) {
+                    ionclient$shoot("ionclient-feedback-aiming.png");
+                    de.ionnetwork.client.feedback.FeedbackClient.write();
                     ionclient$next(3);
                 }
             }
