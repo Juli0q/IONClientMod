@@ -53,6 +53,7 @@ public class FeedbackScreen extends Screen {
 
     @Override
     protected void init() {
+        FeedbackClient.endAiming();
         int w = fieldWidth();
         int left = (width - w) / 2;
         int y = 40;
@@ -63,7 +64,9 @@ public class FeedbackScreen extends Screen {
                     .bounds(left + w - 14, y + i * 11 - 1, 14, 10).build());
         }
         y += Math.max(1, Math.min(targets.size(), 6)) * 11 + 2;
-        // "+ Held item" in the world: under the picks, as if adding one (as on 1.8.9).
+        // What cannot be clicked: the held item in the world, and the HUD texts showing at F7 (one wrapping row).
+        int bx = left;
+        boolean row = false;
         if (parent == null && FeedbackGame.held() != null) {
             addRenderableWidget(Button.builder(Component.literal("+ Held item"), b -> {
                 FeedbackTarget item = FeedbackGame.held();
@@ -71,7 +74,28 @@ public class FeedbackScreen extends Screen {
                     draft.toggle(item);
                     rebuildWidgets();
                 }
-            }).bounds(left, y, 80, 14).build());
+            }).bounds(bx, y, 80, 14).build());
+            bx += 84;
+            row = true;
+        }
+        for (FeedbackTarget hud : draft.hud) {
+            if (draft.picked(hud)) {
+                continue;
+            }
+            String label = "+ " + hud.label.replaceFirst(" \".*$", "");
+            int bw = font.width(label) + 12;
+            if (bx + bw > left + w) {
+                bx = left;
+                y += 16;
+            }
+            addRenderableWidget(Button.builder(Component.literal(label), b -> {
+                draft.toggle(hud);
+                rebuildWidgets();
+            }).bounds(bx, y, bw, 14).build());
+            bx += bw + 4;
+            row = true;
+        }
+        if (row) {
             y += 16;
         }
         y += 6;
@@ -86,7 +110,7 @@ public class FeedbackScreen extends Screen {
         addRenderableWidget(text);
         setInitialFocus(text);
         y += 26;
-        FeedbackTarget line = draft.chatLine();
+        FeedbackTarget line = draft.wordingLine();
         english = null;
         german = null;
         if (wording && line != null) {

@@ -322,6 +322,7 @@ public abstract class DevAutoTestMixin {
                             "time set 6000", "fill ~-2 ~ ~3 ~2 ~3 ~3 stone_bricks", "give @p diamond_sword 1",
                             "scoreboard objectives add side dummy \"Bowbash\"", "scoreboard objectives setdisplay sidebar side",
                             "scoreboard players set Kills: side 3",
+                            "title @p subtitle {\"text\":\"Kampf beginnt in 3\"}", "title @p title {\"text\":\"Runde 1\"}",
                             "tellraw @p {\"text\":\"Diese Nachricht ist absichtlich so lang, dass sie im Chat über mehrere Zeilen umbricht, damit die ganze Nachricht gewählt wird.\",\"color\":\"aqua\"}",
                             "tellraw @p {\"text\":\"Du hast die Runde gewonnen! +25 Coins\",\"color\":\"gold\"}"}) {
                         player.connection.sendCommand(command);
@@ -333,7 +334,8 @@ public abstract class DevAutoTestMixin {
                 if (ionclient$stepTicks >= 40) {
                     player.setYRot(0.0F);
                     player.setXRot(20.0F);
-                    // Aim mode, as F7 in the world starts it: a click on the wall picks it.
+                    // Aim mode, as F7 in the world starts it: a click on the wall picks it. An action bar is up.
+                    mc.gui.setOverlayMessage(Component.literal("§aKit: Shot Bow · 3 Pfeile"), false);
                     de.ionnetwork.client.feedback.FeedbackClient.startAiming();
                     de.ionnetwork.client.feedback.FeedbackTarget aim = de.ionnetwork.client.feedback.FeedbackGame.crosshair();
                     if (aim != null) {

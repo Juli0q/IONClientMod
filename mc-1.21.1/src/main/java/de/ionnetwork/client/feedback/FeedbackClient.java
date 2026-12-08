@@ -77,6 +77,11 @@ public final class FeedbackClient {
         aiming = true;
     }
 
+    /** Writing now, however the composer was opened: the crosshair stops picking. */
+    static void endAiming() {
+        aiming = false;
+    }
+
     /** Aiming done: the composer, about what was picked. */
     public static void write() {
         aiming = false;

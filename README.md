@@ -120,10 +120,13 @@ Players leave feedback from inside the game, into the same list as the website's
   Enter opens the composer, Esc cancels, and closing the screen drops the picks.
 - **The composer.** The picks (each with ✕), the text, Screenshot ON/OFF (the frame from the moment
   the key was pressed, JPEG, at most 1280 px wide), "Pick more" back in the screen or back to
-  aiming (the text is kept), "+ Held item" in the world, and "All feedback...".
-- **Wording edit.** With a chat line picked, "Edit wording" asks how the line should read in English
-  and in German. The game does not change; the comment carries the original and both rewrites for
-  a developer to apply to the language files.
+  aiming (the text is kept), and "All feedback...". What cannot be clicked sits in one row of small
+  buttons under the picks: "+ Held item" in the world, and whatever the HUD showed when the key was
+  pressed: "+ Action bar", "+ Title", "+ Subtitle", "+ Boss bar" (each bar on 1.21.1), "+ Sidebar".
+- **Wording edit.** With a chat line, the action bar, a title or subtitle or a boss bar picked,
+  "Edit wording" asks how the line should read in English and in German. The game does not
+  change; the comment carries the original and both rewrites for a developer to apply to the
+  language files.
 - **The list.** The pause menu's "Beta Feedback" button (bottom left) lists everyone's game
   feedback, newest first; a row opens it with its replies, a reply field and Mark done / Reopen.
   "New feedback" closes the menus and starts aiming.

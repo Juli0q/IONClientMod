@@ -10,6 +10,7 @@ import de.ionnetwork.client.IonSteamKeyboard;
 import de.ionnetwork.client.mixin.AbstractContainerScreenAccessor;
 import de.ionnetwork.client.mixin.BossHealthOverlayAccessor;
 import de.ionnetwork.client.mixin.ChatComponentAccessor;
+import de.ionnetwork.client.mixin.GuiAccessor;
 import de.ionnetwork.client.mixin.PlayerTabOverlayAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.GuiMessage;
@@ -116,7 +117,54 @@ public final class FeedbackGame {
             IonClient.LOGGER.warn("Feedback telemetry failed", e);
             telemetry = FeedbackTelemetry.base(IonClient.VERSION, "1.21.1", IonClient.loader());
         }
-        return Feedback.begin(frame, telemetry, place());
+        Feedback.Draft draft = Feedback.begin(frame, telemetry, place());
+        try {
+            draft.hud.addAll(hud());
+        } catch (Throwable e) {
+            IonClient.LOGGER.warn("Feedback HUD snapshot failed", e);
+        }
+        return draft;
+    }
+
+    /** The HUD texts showing right now: they cannot be clicked, so the composer offers them. */
+    private static List<FeedbackTarget> hud() {
+        Minecraft mc = Minecraft.getInstance();
+        List<FeedbackTarget> out = new ArrayList<>();
+        if (mc.level == null) {
+            return out;
+        }
+        GuiAccessor gui = (GuiAccessor) mc.gui;
+        if (gui.ionclient$actionBarTicks() > 0) {
+            out.add(text(FeedbackTarget.ACTIONBAR, "Action bar", gui.ionclient$actionBar(), "hud:" + FeedbackTarget.ACTIONBAR));
+        }
+        if (gui.ionclient$titleTicks() > 0) {
+            out.add(text(FeedbackTarget.TITLE, "Title", gui.ionclient$title(), "hud:" + FeedbackTarget.TITLE));
+            out.add(text(FeedbackTarget.SUBTITLE, "Subtitle", gui.ionclient$subtitle(), "hud:" + FeedbackTarget.SUBTITLE));
+        }
+        int bar = 0;
+        for (LerpingBossEvent event : ((BossHealthOverlayAccessor) mc.gui.getBossOverlay()).ionclient$events().values()) {
+            // 1.21 can show several boss bars; the first keeps 1.8.9's key.
+            out.add(text(FeedbackTarget.BOSSBAR, "Boss bar", event.getName(), "hud:" + FeedbackTarget.BOSSBAR + (bar++ == 0 ? "" : ":" + bar)));
+        }
+        JsonObject sidebar = sidebar(mc.level.getScoreboard());
+        if (sidebar.has("title")) {
+            out.add(new FeedbackTarget(FeedbackTarget.SIDEBAR, "Sidebar \"" + sidebar.get("title").getAsString() + "\"", sidebar, null,
+                    "hud:" + FeedbackTarget.SIDEBAR));
+        }
+        out.removeIf(t -> t == null);
+        return out;
+    }
+
+    /** A HUD text as a target; null when it is empty. Its plain text can get a wording edit. */
+    private static FeedbackTarget text(String kind, String name, Component text, String key) {
+        String plain = text == null ? "" : FeedbackText.plain(text.getString()).trim();
+        if (plain.isEmpty()) {
+            return null;
+        }
+        JsonObject data = new JsonObject();
+        data.addProperty("text", plain);
+        data.addProperty("formatted", legacy(text));
+        return new FeedbackTarget(kind, name + " \"" + FeedbackText.clip(plain, 60) + "\"", data, plain, key);
     }
 
     /** The last frame, read the way vanilla's screenshot key reads it. */
