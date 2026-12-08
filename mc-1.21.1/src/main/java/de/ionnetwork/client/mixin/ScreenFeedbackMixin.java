@@ -8,12 +8,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Draws the picking banner and the picked slots over whatever screen is being picked in. */
+/** Draws feedback over every screen: marks on commented slots and buttons, and the picking banner. */
 @Mixin(Screen.class)
 public abstract class ScreenFeedbackMixin {
 
     @Inject(method = "renderWithTooltip", at = @At("TAIL"))
     private void ionclient$drawPicking(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        FeedbackClient.drawPicking((Screen) (Object) this, graphics);
+        FeedbackClient.drawScreen((Screen) (Object) this, graphics, mouseX, mouseY);
     }
 }

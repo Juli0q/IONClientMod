@@ -9,12 +9,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Draws the aiming banner over the HUD while feedback picks with the crosshair. */
+/** Draws over the HUD: the aiming banner, or the comments on what the crosshair rests on. */
 @Mixin(Gui.class)
 public abstract class GuiFeedbackMixin {
 
     @Inject(method = "render", at = @At("TAIL"))
-    private void ionclient$drawAiming(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        FeedbackClient.drawAiming(graphics);
+    private void ionclient$drawFeedback(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        FeedbackClient.drawHud(graphics);
     }
 }

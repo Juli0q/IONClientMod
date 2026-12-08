@@ -127,9 +127,18 @@ Players leave feedback from inside the game, into the same list as the website's
 - **The list.** The pause menu's "Beta Feedback" button (bottom left) lists everyone's game
   feedback, newest first; a row opens it with its replies, a reply field and Mark done / Reopen.
   "New feedback" closes the menus and starts aiming.
+- **Marks.** Open feedback is drawn where it was made, so players work on it together: a tag over
+  each commented block (only while the block there is still the same kind) and entity (the same
+  UUID, or the same name within four blocks, since server NPCs get new UUIDs) within 48 blocks,
+  faint through walls; the comments under the crosshair when it rests on one, with "F7: open the
+  feedback" (F7 there opens that comment's thread instead of aiming); a corner mark on commented
+  menu slots and buttons with the comments beside the mouse on hover; and a gold "✎#12" after a
+  chat message that has feedback, its comments on hover. Matching is shared
+  (`FeedbackMarkers`), refreshed with the notices poll and after every send or status change.
 - **Notices.** While in a world the mod asks the service every 20 seconds what changed, and chat
-  says when someone else leaves feedback, or when yours gets a reply or is marked done. "Feedback
-  Notices" in the ION Client settings turns that off.
+  says when someone else leaves feedback, or when yours gets a reply or is marked done.
+- **The setting.** "Feedback" in the ION Client settings: Marks + Chat (default), Marks Only, Chat
+  Only, or OFF.
 - **Telemetry.** Each comment carries the mod, Minecraft and loader, OS, Java, memory, GPU, FPS,
   window and GUI scale, language, render distance, server and ping, position, rotation, dimension,
   biome, game mode, health, food, effects, the held item, the open screen, the sidebar, the tab
@@ -144,7 +153,8 @@ The shared part (the draft, sending, the feed, the API, the screenshot encoding)
 bus in its shared sources, so mixins call `FeedbackClient`: `KeyboardHandler.keyPress` (the key,
 and Enter/Esc while aiming), `MouseHandler.onPress` (aiming and picking clicks), `Gui.render` (the
 aiming banner), `Screen.renderWithTooltip` (the picking banner and slot marks),
-`PauseScreen.init` (the button), `ChatComponent.addMessage` (the chat log), `Minecraft.tick`, and
+`PauseScreen.init` (the button), `ChatComponent.addMessage` (the chat log and the pen),
+`LevelRenderer.renderLevel` (the tags, drawn like name tags), `Minecraft.tick`, and
 `Options`' constructor, which adds the key to the game's keys before `options.txt` is read, so
 Controls lists and saves it without Fabric API.
 
@@ -153,8 +163,11 @@ Controls lists and saves it without Fabric API.
 `-Dionclient.feedback.offline=true` (which skips Mojang's join) in `JAVA_TOOL_OPTIONS`. It creates a
 flat world, aims at a wall and sends a comment about it, picks a hotbar slot in the inventory, sends a wording edit
 of a chat line and shows the list, saving `screenshots/ionclient-feedback-*.png` along the way.
-1.21.1 also finds the chat line the way a click would (and logs it, with a long message that has
-to come back whole), and shows the pause menu, one comment opened and the settings.
+Then it looks at the commented wall and resends the commented chat line (the tag, the crosshair
+note and the pen: `ionclient-feedback-markers.png`) and steps aside (`-tag.png`). 1.21.1 also finds
+the chat line the way a click would (and logs it, with a long message that has to come back
+whole), sends the picked slot and shows its mark (`-slotmark.png`), presses F7 on the commented
+wall (`-open.png`: its thread), and shows the pause menu, one comment opened and the settings.
 
 ## Modern textures (1.8.9)
 

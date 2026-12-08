@@ -20,6 +20,7 @@
     "JoinMultiplayerScreenMixin",
     "KeyMappingAccessor",
     "KeyboardHandlerMixin",
+    "LevelRendererFeedbackMixin",
     "MinecraftScreenMixin",
     "MouseHandlerMixin",
     "OptionsAccessor",

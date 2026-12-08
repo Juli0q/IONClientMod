@@ -373,6 +373,9 @@ public abstract class DevAutoTestMixin {
             case 5 -> {
                 if (ionclient$stepTicks >= 20) {
                     ionclient$shoot("ionclient-feedback-picking.png");
+                    // Sent, so the slot's mark can be checked later.
+                    de.ionnetwork.client.feedback.Feedback.send(de.ionnetwork.client.feedback.Feedback.draft(), "Autotest (1.21.1): this hotbar slot", false, null,
+                            e -> IonClient.LOGGER.info("[autotest] slot comment: {}", e == null ? "ok" : e));
                     de.ionnetwork.client.feedback.Feedback.stopPicking();
                     setScreen(null);
                     ionclient$next(6);
@@ -452,6 +455,52 @@ public abstract class DevAutoTestMixin {
             case 12 -> {
                 if (ionclient$stepTicks >= 20) {
                     ionclient$shoot("ionclient-feedback-detail.png");
+                    setScreen(null);
+                    ionclient$next(30);
+                }
+            }
+            case 30 -> {
+                if (ionclient$stepTicks >= 40) {
+                    // The marks: the wall's tag and the note under the crosshair, the chat line's pen.
+                    de.ionnetwork.client.feedback.Feedback.refreshMarkers();
+                    player.setYRot(0.0F);
+                    player.setXRot(20.0F);
+                    player.connection.sendCommand("tellraw @p {\"text\":\"Du hast die Runde gewonnen! +25 Coins\",\"color\":\"gold\"}");
+                    ionclient$next(31);
+                }
+            }
+            case 31 -> {
+                if (ionclient$stepTicks >= 40) {
+                    ionclient$shoot("ionclient-feedback-markers.png");
+                    java.util.List<de.ionnetwork.client.feedback.FeedbackMarkers.Marker> marked = de.ionnetwork.client.feedback.FeedbackMarks.underCrosshair();
+                    IonClient.LOGGER.info("[autotest] markers: {} in all, {} under the crosshair{}", de.ionnetwork.client.feedback.FeedbackMarkers.all().size(),
+                            marked.size(), marked.isEmpty() ? "" : " (" + marked.get(0).headline(60) + ")");
+                    // F7 on the marked wall, as a press would come in: the list opens on its comment.
+                    de.ionnetwork.client.feedback.FeedbackClient.onKey(getWindow().getWindow(), GLFW.GLFW_KEY_F7, 0, GLFW.GLFW_PRESS);
+                    IonClient.LOGGER.info("[autotest] F7 on the mark opened {}", screen == null ? "nothing" : screen.getClass().getSimpleName());
+                    ionclient$next(32);
+                }
+            }
+            case 32 -> {
+                if (ionclient$stepTicks >= 40) {
+                    ionclient$shoot("ionclient-feedback-open.png");
+                    setScreen(null);
+                    // Back and to the side, so the tag is seen as a tag.
+                    player.setXRot(0.0F);
+                    player.setPos(player.getX() - 6, player.getY(), player.getZ() - 4);
+                    ionclient$next(33);
+                }
+            }
+            case 33 -> {
+                if (ionclient$stepTicks >= 30) {
+                    ionclient$shoot("ionclient-feedback-tag.png");
+                    setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(player));
+                    ionclient$next(34);
+                }
+            }
+            case 34 -> {
+                if (ionclient$stepTicks >= 20) {
+                    ionclient$shoot("ionclient-feedback-slotmark.png");
                     setScreen(null);
                     ionclient$next(13);
                 }

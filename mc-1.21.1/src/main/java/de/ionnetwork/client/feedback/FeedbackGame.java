@@ -186,6 +186,7 @@ public final class FeedbackGame {
         data.addProperty("state", state.toString());
         data.addProperty("name", name);
         data.add("pos", pos(pos.getX(), pos.getY(), pos.getZ()));
+        data.addProperty("dimension", FeedbackMarks.dimension());
         String label = name + " at " + pos.getX() + " " + pos.getY() + " " + pos.getZ();
         BlockEntity tile = mc.level.getBlockEntity(pos);
         if (tile instanceof SignBlockEntity sign) {
@@ -215,6 +216,7 @@ public final class FeedbackGame {
         }
         data.addProperty("uuid", entity.getUUID().toString());
         data.add("pos", pos(entity.getX(), entity.getY(), entity.getZ()));
+        data.addProperty("dimension", FeedbackMarks.dimension());
         if (entity instanceof LivingEntity living) {
             data.addProperty("health", living.getHealth() + " / " + living.getMaxHealth());
             if (!living.getMainHandItem().isEmpty()) {
@@ -283,13 +285,23 @@ public final class FeedbackGame {
         return null;
     }
 
+    /**
+     * The name a slot's inventory goes by in a comment, and what a slot mark matches against:
+     * "Inventory" for the player's own, the screen's title for a chest, a furnace, a server menu.
+     */
+    public static String inventoryName(Screen screen, Slot slot) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean playerInventory = mc.player != null && slot.container == mc.player.getInventory();
+        return playerInventory || slot.container instanceof Inventory ? "Inventory" : FeedbackText.plain(screen.getTitle().getString());
+    }
+
     public static FeedbackTarget slot(Screen screen, Slot slot) {
         Minecraft mc = Minecraft.getInstance();
         boolean playerInventory = mc.player != null && slot.container == mc.player.getInventory();
         JsonObject data = new JsonObject();
         data.addProperty("slotNumber", slot.index);
         data.addProperty("containerSlot", slot.getContainerSlot());
-        data.addProperty("inventory", playerInventory || slot.container instanceof Inventory ? "Inventory" : FeedbackText.plain(screen.getTitle().getString()));
+        data.addProperty("inventory", inventoryName(screen, slot));
         data.addProperty("playerInventory", playerInventory);
         ItemStack stack = slot.getItem();
         String label;
@@ -336,7 +348,8 @@ public final class FeedbackGame {
             return null;
         }
         GuiMessage hit = messages.get(message);
-        String text = FeedbackText.plain(hit.content().getString());
+        // A line already carrying our " ✎#12" is about the line, not the mark.
+        String text = FeedbackText.plain(hit.content().getString()).replaceFirst(FeedbackMarks.PEN, "");
         JsonObject data = new JsonObject();
         data.addProperty("text", text);
         data.addProperty("formatted", legacy(hit.content()));

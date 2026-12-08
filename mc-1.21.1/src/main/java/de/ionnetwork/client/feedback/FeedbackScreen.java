@@ -62,8 +62,8 @@ public class FeedbackScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("x"), b -> remove(index))
                     .bounds(left + w - 14, y + i * 11 - 1, 14, 10).build());
         }
-        int rows = Math.max(1, Math.min(targets.size(), 6)) + (targets.size() > 6 ? 1 : 0);
-        // "+ Held item" in the world: one more row under the picks, as if adding one.
+        y += Math.max(1, Math.min(targets.size(), 6)) * 11 + 2;
+        // "+ Held item" in the world: under the picks, as if adding one (as on 1.8.9).
         if (parent == null && FeedbackGame.held() != null) {
             addRenderableWidget(Button.builder(Component.literal("+ Held item"), b -> {
                 FeedbackTarget item = FeedbackGame.held();
@@ -71,10 +71,10 @@ public class FeedbackScreen extends Screen {
                     draft.toggle(item);
                     rebuildWidgets();
                 }
-            }).bounds(left + w - 70, y + rows * 11 - 1, 70, 10).build());
-            rows++;
+            }).bounds(left, y, 80, 14).build());
+            y += 16;
         }
-        y += rows * 11 + 8;
+        y += 6;
         text = new EditBox(font, left, y, w, 20, Component.literal("What should change?"));
         text.setMaxLength(1000);
         text.setValue(draft.text);

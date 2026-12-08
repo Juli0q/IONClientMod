@@ -12,6 +12,7 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -113,7 +114,13 @@ public final class FeedbackClient {
                 return false;
             }
             if (ourKey) {
-                startAiming();
+                // On something that already has feedback: open it (reply, mark done); else start aiming.
+                List<FeedbackMarkers.Marker> marked = FeedbackMarks.underCrosshair();
+                if (!marked.isEmpty()) {
+                    mc.setScreen(new FeedbackListScreen(null, marked.get(0).id));
+                } else {
+                    startAiming();
+                }
                 return true;
             }
             return false;
@@ -179,8 +186,15 @@ public final class FeedbackClient {
         return true;
     }
 
-    /** The banner and the picked slots, drawn over the screen being picked in. */
-    public static void drawPicking(Screen screen, GuiGraphics graphics) {
+    /** The marks on commented slots and buttons, then (while picking) the banner and the picked slots. */
+    public static void drawScreen(Screen screen, GuiGraphics graphics, int mouseX, int mouseY) {
+        if (!ours(screen)) {
+            FeedbackMarks.drawScreen(screen, graphics, mouseX, mouseY);
+        }
+        drawPicking(screen, graphics);
+    }
+
+    private static void drawPicking(Screen screen, GuiGraphics graphics) {
         Feedback.Draft draft = Feedback.draft();
         if (!Feedback.picking() || ours(screen) || draft == null) {
             return;
@@ -217,18 +231,28 @@ public final class FeedbackClient {
         graphics.pose().popPose();
     }
 
-    /** The aiming banner over the HUD: what to do, what is picked, and what the crosshair is on. */
-    public static void drawAiming(GuiGraphics graphics) {
+    /**
+     * Over the HUD: while aiming, the banner, the picks and what the crosshair is on; otherwise
+     * the comments on what the crosshair rests on, if any.
+     */
+    public static void drawHud(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();
         Feedback.Draft draft = Feedback.draft();
-        if (!aiming || mc.screen != null || draft == null) {
+        if (mc.screen != null) {
+            return;
+        }
+        graphics.pose().pushPose();
+        // The HUD draws in layers, each 200 deeper than the last (the chat sits far up): above all of them.
+        graphics.pose().translate(0.0F, 0.0F, 9000.0F);
+        if (!aiming && !mc.options.hideGui) {
+            FeedbackMarks.drawCrosshairNote(graphics, KEY.getTranslatedKeyMessage().getString());
+        }
+        if (!aiming || draft == null) {
+            graphics.pose().popPose();
             return;
         }
         Font font = mc.font;
         int width = graphics.guiWidth();
-        graphics.pose().pushPose();
-        // The HUD draws in layers, each 200 deeper than the last (the chat sits far up): above all of them.
-        graphics.pose().translate(0.0F, 0.0F, 9000.0F);
         String banner = "§lFeedback§r: aim and click to pick (" + draft.targets.size() + ")  ·  "
                 + KEY.getTranslatedKeyMessage().getString() + "/Enter: write  ·  Esc: cancel";
         int w = font.width(banner) + 12;
@@ -257,11 +281,18 @@ public final class FeedbackClient {
         graphics.pose().popPose();
     }
 
-    /** Every chat message as it arrives, so a comment carries the last forty. */
-    public static void onChat(Component message) {
-        if (!printing && message != null) {
+    /**
+     * Every chat message as it arrives: kept for the chat log a comment carries (the last forty),
+     * and answered with the pen " ✎#id" appended when it has feedback.
+     */
+    public static Component onChat(Component message) {
+        if (message == null) {
+            return null;
+        }
+        if (!printing) {
             Feedback.recordChat(message.getString());
         }
+        return FeedbackMarks.markChat(message);
     }
 
     /** Once per client tick, after the game's own. */

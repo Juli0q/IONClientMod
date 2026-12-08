@@ -33,9 +33,18 @@ public class FeedbackListScreen extends Screen {
     private int scroll;
     private String status = "";
 
+    /** The comment to open once the list has it (F7 on a marked thing), or 0. */
+    private long pendingOpen;
+
     public FeedbackListScreen(Screen parent) {
         super(Component.literal("Beta feedback"));
         this.parent = parent;
+    }
+
+    /** Opens straight on comment {@code id}. */
+    public FeedbackListScreen(Screen parent, long id) {
+        this(parent);
+        this.pendingOpen = id;
     }
 
     private int listWidth() {
@@ -146,6 +155,20 @@ public class FeedbackListScreen extends Screen {
         }
         openRow((int) (mouseY - 34) / ROW_HEIGHT + scroll);
         return true;
+    }
+
+    @Override
+    public void tick() {
+        if (open == null && pendingOpen > 0) {
+            for (JsonObject row : Feedback.recent()) {
+                if (row.get("id").getAsLong() == pendingOpen) {
+                    pendingOpen = 0;
+                    open = row;
+                    rebuildWidgets();
+                    break;
+                }
+            }
+        }
     }
 
     @Override
