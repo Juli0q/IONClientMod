@@ -2,6 +2,7 @@
 plugins {
     java
     id("xyz.wagyourtail.unimined")
+    id("com.gradleup.shadow") version "8.3.6"
 }
 
 val modId: String by rootProject.extra { property("mod_id") as String }
@@ -68,7 +69,26 @@ val lwjgl3Bundle: Configuration by configurations.creating {
     isTransitive = false
 }
 
+// Brigadier (MIT, Java 8), the parser behind the 1.13+ command line, moved into our own package so
+// another mod's copy can never stand in for it on 1.8.9's single class loader. The code compiles
+// against the moved classes and the Forge jar bundles them.
+val brigadier: Configuration by configurations.creating {
+    isTransitive = false
+}
+
+val relocatedBrigadier by tasks.registering(com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar::class) {
+    configurations = listOf(brigadier)
+    relocate("com.mojang.brigadier", "de.ionnetwork.client.lib.brigadier")
+    exclude("META-INF/**")
+    destinationDirectory.set(layout.buildDirectory.dir("relocated"))
+    archiveFileName.set("brigadier-relocated.jar")
+}
+
 dependencies {
+    brigadier("com.mojang:brigadier:1.3.10")
+    implementation(files(relocatedBrigadier))
+    forgeShade(files(relocatedBrigadier))
+    testImplementation("junit:junit:4.13.2")
     implementation("org.spongepowered:mixin:0.8.5")
     forgeShade("org.spongepowered:mixin:0.7.11-SNAPSHOT")
     lwjgl3Bundle(project(":mc-1.8.9-lwjgl3"))
@@ -85,7 +105,8 @@ tasks.jar {
 
 tasks.named<Jar>("forgeJar") {
     archiveClassifier.set("forge-$mcVersion-dev")
-    from(forgeShade.map { zipTree(it) }) {
+    dependsOn(relocatedBrigadier)
+    from({ forgeShade.map { zipTree(it) } }) {
         exclude("META-INF/MANIFEST.MF", "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA", "module-info.class")
     }
     // Resolved lazily, so Gradle builds the bundle before this jar.
@@ -134,4 +155,9 @@ tasks.named("compileJava") {
         val expected = "VERSION = \"${project.version}\""
         check(source.contains(expected)) { "IonClient.VERSION does not match mod_version=${project.version} in gradle.properties" }
     }
+}
+
+// The shadow plugin is here only for relocatedBrigadier; its default all-in-one jar is not a mod jar.
+tasks.named("shadowJar") {
+    enabled = false
 }

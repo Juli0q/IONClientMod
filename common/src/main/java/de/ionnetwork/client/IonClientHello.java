@@ -36,6 +36,8 @@ public final class IonClientHello {
     public static final int CAPABILITY_GLOW_OUTLINES = 1;
     /** Plays sound events named the modern way ({@code entity.player.levelup}). */
     public static final int CAPABILITY_MODERN_SOUND_NAMES = 1 << 1;
+    /** Offers the 1.13+ command line when the server sends its commands on {@link IonCommandsProtocol#CHANNEL}. */
+    public static final int CAPABILITY_COMMANDS = 1 << 2;
 
     private IonClientHello() {
     }
