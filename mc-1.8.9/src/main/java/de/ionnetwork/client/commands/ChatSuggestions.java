@@ -513,28 +513,31 @@ public final class ChatSuggestions {
         }
 
         boolean keyPressed(int keyCode) {
-            switch (keyCode) {
-                case Keyboard.KEY_UP:
-                    cycle(-1);
-                    tabCycles = false;
-                    return true;
-                case Keyboard.KEY_DOWN:
-                    cycle(1);
-                    tabCycles = false;
-                    return true;
-                case Keyboard.KEY_TAB:
-                    if (tabCycles) {
-                        cycle(GuiScreen.isShiftKeyDown() ? -1 : 1);
-                    }
-                    use();
-                    return true;
-                case Keyboard.KEY_ESCAPE:
-                    list = null;
-                    ghost = null;
-                    return true;
-                default:
-                    return false;
+            // Not a switch: under LabyMod, LWJGL 2's Keyboard is a compatibility class whose key
+            // codes are plain fields, not compile-time constants.
+            if (keyCode == Keyboard.KEY_UP) {
+                cycle(-1);
+                tabCycles = false;
+                return true;
             }
+            if (keyCode == Keyboard.KEY_DOWN) {
+                cycle(1);
+                tabCycles = false;
+                return true;
+            }
+            if (keyCode == Keyboard.KEY_TAB) {
+                if (tabCycles) {
+                    cycle(GuiScreen.isShiftKeyDown() ? -1 : 1);
+                }
+                use();
+                return true;
+            }
+            if (keyCode == Keyboard.KEY_ESCAPE) {
+                list = null;
+                ghost = null;
+                return true;
+            }
+            return false;
         }
 
         void cycle(int step) {

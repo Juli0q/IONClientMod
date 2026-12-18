@@ -16,7 +16,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * ION Client's settings, opened from the "ION Client..." button in Options (or Forge's mod list).
@@ -145,8 +144,7 @@ public class IonSettingsScreen extends GuiScreen {
     /** Opens a web page in the system browser: xdg-open on Linux (AWT often cannot there), else AWT like vanilla. */
     private static void openLink(String url) {
         try {
-            if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("linux")) {
-                new ProcessBuilder("xdg-open", url).start();
+            if (de.ionnetwork.client.compat.LinkOpener.open(url)) {
                 return;
             }
             Class<?> desktop = Class.forName("java.awt.Desktop");

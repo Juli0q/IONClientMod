@@ -57,8 +57,10 @@ public class GLFWMouseImplementation implements MouseImplementation {
             // GLFW reports logical window units; LWJGL2 callers expect framebuffer pixels.
             int x = (int) (xpos * Display.getScaleX());
             int y = Display.getHeight() - 1 - (int) (ypos * Display.getScaleY()); // I don't know why but this un-inverts the y motion of mouse inputs
-            int dx = (int) xpos - (int) last_raw_x;
-            int dy = (int) last_raw_y - (int) ypos;
+            // floor, not a cast: the virtual cursor of a grabbed mouse goes negative, and a cast
+            // rounds towards zero there, which swallows movement around the origin.
+            int dx = (int) (Math.floor(xpos) - Math.floor(last_raw_x));
+            int dy = (int) (Math.floor(last_raw_y) - Math.floor(ypos));
             last_raw_x = xpos;
             last_raw_y = ypos;
             long nanos = System.nanoTime();
@@ -168,7 +170,21 @@ public class GLFWMouseImplementation implements MouseImplementation {
     public void grabMouse(boolean grab) {
         GLFW.glfwSetInputMode(this.windowHandle, GLFW.GLFW_CURSOR, grab ? GLFW.GLFW_CURSOR_DISABLED : GLFW.GLFW_CURSOR_NORMAL);
         this.grabbed = grab;
+        this.syncRawPosition();
         this.reset();
+    }
+
+    /**
+     * Takes the position GLFW really has as the base for the next delta. Wayland cannot move the
+     * cursor, so after a screen closes the cursor is not where setCursorPosition put it. Without
+     * this the first movement after grabbing turned the camera by that whole distance.
+     */
+    private void syncRawPosition() {
+        double[] px = new double[1];
+        double[] py = new double[1];
+        GLFW.glfwGetCursorPos(this.windowHandle, px, py);
+        this.last_raw_x = px[0];
+        this.last_raw_y = py[0];
     }
 
     private void setNativeCursorPosition(int x, int y) {
@@ -177,6 +193,8 @@ public class GLFWMouseImplementation implements MouseImplementation {
         this.last_raw_x = native_x;
         this.last_raw_y = native_y;
         GLFW.glfwSetCursorPos(this.windowHandle, native_x, native_y);
+        if (this.grabbed)
+            this.syncRawPosition();
     }
 
     @Override

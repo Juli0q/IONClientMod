@@ -10,6 +10,9 @@
       },
       "pinnedServer": {
         "name": "Pinned Server"
+      },
+      "modernTextures": {
+        "name": "Modern Textures (1.8.9)"
       }
     }
   }

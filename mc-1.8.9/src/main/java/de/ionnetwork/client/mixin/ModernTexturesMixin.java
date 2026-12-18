@@ -39,7 +39,7 @@ public abstract class ModernTexturesMixin {
         IonClient.loadSettings(new File(mcDataDir, "config"));
         // The default pack reads vanilla textures from the classpath, so that is where 1.8.9's are.
         ModernTextures.start(mcDataDir,
-                path -> DefaultResourcePack.class.getResource("/assets/minecraft/textures/" + path + ".png") != null,
+                path -> DefaultResourcePack.class.getResourceAsStream("/assets/minecraft/textures/" + path + ".png"),
                 () -> {
                     // First build: select it now if the setting wants it, rather than on the next start.
                     Minecraft mc = Minecraft.getMinecraft();

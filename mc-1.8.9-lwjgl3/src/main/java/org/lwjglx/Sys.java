@@ -73,15 +73,32 @@ public class Sys{
     }
 
     public static boolean openURL(String url) {
+        // AWT cannot open anything on most Linux desktops; xdg-open can. This is what the game falls back to
+        // for the resource pack folder.
+        if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("linux")) {
+            try {
+                ProcessBuilder builder = new ProcessBuilder("xdg-open", url);
+                builder.redirectErrorStream(true);
+                builder.redirectOutput(new java.io.File("/dev/null"));
+                builder.start();
+                return true;
+            } catch (Exception e) {
+                // try AWT below
+            }
+        }
         try{
             Desktop.getDesktop().browse(new URI(url));
             return true;
-        }catch(IOException | URISyntaxException e){
+        }catch(IOException | URISyntaxException | RuntimeException e){
             return false;
         }
     }
 
     public static String getClipboard() {
+        String text = com.lllllwjgl3.boot.ClipboardCompat.get();
+        if (text != null) {
+            return text;
+        }
         Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
         try{
             return (String)clipboard.getData(DataFlavor.stringFlavor);

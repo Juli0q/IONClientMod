@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8.2",
+  "package": "de.ionnetwork.client.mixin",
+  "client": [
+    "C01PacketChatMessageMixin",
+    "GuiChatMixin",
+    "GuiTextFieldMixin",
+    "ModernTexturesMixin",
+    "NetHandlerPlayClientMixin",
+    "RenderGlobalMixin",
+    "RendererLivingEntityMixin",
+    "ResourcePackRepositoryMixin",
+    "SoundHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

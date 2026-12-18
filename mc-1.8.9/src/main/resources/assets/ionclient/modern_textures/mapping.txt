@@ -1,15 +1,28 @@
-# Where each 1.8.9 block and item texture comes from in the modern client jar.
+# Where each 1.8.9 texture comes from in the modern client jar.
 #
-#   <1.8.9 path> = <modern path> [tint r,g,b]
+#   <1.8.9 path> = <modern path> [tint r,g,b] [mask] [flipv|fliph|rot90|rot180|rot270]
 #
-# Paths are below assets/minecraft/textures/, without ".png". A texture not listed here falls back
-# to the same name in the renamed folder (blocks/stone -> block/stone, items/apple -> item/apple)
-# when the modern jar has it. "-" marks a texture that is deliberately left vanilla, because its
-# modern counterpart has a different layout or no longer exists.
+# Paths are below assets/minecraft/textures/, without ".png". A block or item texture not listed
+# here falls back to the same name in the renamed folder (blocks/stone -> block/stone,
+# items/apple -> item/apple) when the modern jar has it; every other folder only takes what is
+# listed. "-" marks a texture that is deliberately left vanilla, because its modern counterpart has
+# a different layout or no longer exists.
 #
 # A target with a {00..63} range is a set of frames stitched into one vertical strip (the clock and
 # compass, which modern versions split into one file per frame). "tint" multiplies each channel,
-# for textures that modern versions colour at runtime but 1.8.9 expects coloured already.
+# for textures that modern versions colour at runtime but 1.8.9 expects coloured already. "mask"
+# turns white-on-transparent into the opaque grey masks 1.8.9 banners read. rot90 and rot270 turn
+# clockwise and counterclockwise.
+#
+# Atlases that modern versions split into sprites are put back together with "compose":
+#
+#   <1.8.9 path> = compose [empty]
+#   + <modern path>[@x,y,w,h] <x>,<y> [flip or turn] [over]
+#
+# Each "+" line pastes a sprite (or the @ part of it) at x,y of the 1.8.9 texture, which starts as
+# 1.8.9's own (or, with "empty", transparent), so anything not pasted keeps its vanilla look.
+# A paste replaces the pixels under it; "over" draws it on top instead. If a sprite is missing or
+# does not fit, the whole texture stays vanilla.
 
 # ---- blocks: renamed in 1.13 or later ----
 blocks/anvil_base = block/anvil
@@ -268,17 +281,22 @@ blocks/wool_colored_yellow = block/yellow_wool
 blocks/water_still = block/water_still tint 0.27,0.39,1.40
 blocks/water_flow = block/water_flow tint 0.27,0.39,1.40
 
-# 1.8.9 draws beds as blocks; modern beds are entities with one texture per colour.
-blocks/bed_feet_end = -
-blocks/bed_feet_side = -
-blocks/bed_feet_top = -
-blocks/bed_head_end = -
-blocks/bed_head_side = -
-blocks/bed_head_top = -
-# Modern redstone dust is a dot and two lines; 1.8.9 draws a cross and one line.
-blocks/redstone_dust_cross = -
+# Beds are blocks again since 26.1, one set per colour; 1.8.9 only has red. Its top faces lie
+# across the bed, the modern ones along it.
+blocks/bed_feet_end = block/red_bed_foot_south
+blocks/bed_feet_side = block/red_bed_foot_east
+blocks/bed_feet_top = block/red_bed_foot_up rot90
+blocks/bed_head_end = block/bed_head_north
+blocks/bed_head_side = block/red_bed_head_east
+blocks/bed_head_top = block/red_bed_head_up rot90
+# Modern redstone dust is a dot and two lines; 1.8.9 draws a cross and one line (east to west).
+blocks/redstone_dust_cross = compose empty
++ block/redstone_dust_line0 0,0
++ block/redstone_dust_line0 0,0 rot90 over
++ block/redstone_dust_dot 0,0 over
+blocks/redstone_dust_line = block/redstone_dust_line0 rot90
+# Both overlays are empty in 1.8.9 and modern versions alike.
 blocks/redstone_dust_cross_overlay = -
-blocks/redstone_dust_line = -
 blocks/redstone_dust_line_overlay = -
 
 # ---- items ----
@@ -406,3 +424,336 @@ items/spawn_egg_overlay = -
 # Unused in 1.8.9.
 items/quiver = -
 items/ruby = -
+
+# ---- entities ----
+# Only models whose texture layout is the same in both versions. Left vanilla: the armor stand,
+# arrow, bat, boat, cow, mooshroom, pig, rabbit, ghast, horses, villagers, zombie villager and
+# zombie pigman (remodelled or re-laid out), guardians and the dragon (the modern textures lack
+# parts 1.8.9's models draw), signs and magma cubes (re-laid out), and chests (the modern art is
+# 1.8.9's, only re-laid out).
+entity/alex = entity/player/slim/alex
+entity/steve = entity/player/wide/steve
+entity/beacon_beam = entity/beacon/beacon_beam
+entity/blaze = entity/blaze/blaze
+entity/cat/black = entity/cat/cat_black
+entity/cat/ocelot = entity/cat/ocelot
+entity/cat/red = entity/cat/cat_red
+entity/cat/siamese = entity/cat/cat_siamese
+entity/chicken = entity/chicken/chicken_temperate
+entity/creeper/creeper = entity/creeper/creeper
+entity/creeper/creeper_armor = entity/creeper/creeper_armor
+entity/enchanting_table_book = entity/enchantment/enchanting_table_book
+entity/endercrystal/endercrystal = entity/end_crystal/end_crystal
+entity/endercrystal/endercrystal_beam = entity/end_crystal/end_crystal_beam
+entity/enderman/enderman = entity/enderman/enderman
+entity/enderman/enderman_eyes = entity/enderman/enderman_eyes
+entity/endermite = entity/endermite/endermite
+entity/end_portal = entity/end_portal/end_portal
+entity/experience_orb = entity/experience/experience_orb
+entity/iron_golem = entity/iron_golem/iron_golem
+entity/lead_knot = entity/lead_knot/lead_knot
+entity/minecart = entity/minecart/minecart
+entity/sheep/sheep = entity/sheep/sheep
+entity/sheep/sheep_fur = entity/sheep/sheep_wool
+entity/silverfish = entity/silverfish/silverfish
+entity/skeleton/skeleton = entity/skeleton/skeleton
+entity/skeleton/wither_skeleton = entity/skeleton/wither_skeleton
+entity/slime/slime = entity/slime/slime
+entity/snowman = entity/snow_golem/snow_golem
+entity/spider/cave_spider = entity/spider/cave_spider
+entity/spider/spider = entity/spider/spider
+entity/spider_eyes = entity/spider/spider_eyes
+entity/squid = entity/squid/squid
+entity/witch = entity/witch/witch
+entity/wither/wither = entity/wither/wither
+entity/wither/wither_armor = entity/wither/wither_armor
+entity/wither/wither_invulnerable = entity/wither/wither_invulnerable
+entity/wolf/wolf = entity/wolf/wolf
+entity/wolf/wolf_angry = entity/wolf/wolf_angry
+entity/wolf/wolf_collar = entity/wolf/wolf_collar
+entity/wolf/wolf_tame = entity/wolf/wolf_tame
+entity/zombie/zombie = entity/zombie/zombie
+
+# Banners: the pole and cloth as they were; the patterns are the same shapes, white on transparent
+# instead of white on black.
+entity/banner_base = entity/banner/banner_base
+entity/banner/base = entity/banner/base mask
+entity/banner/border = entity/banner/border mask
+entity/banner/bricks = entity/banner/bricks mask
+entity/banner/circle = entity/banner/circle mask
+entity/banner/creeper = entity/banner/creeper mask
+entity/banner/cross = entity/banner/cross mask
+entity/banner/curly_border = entity/banner/curly_border mask
+entity/banner/diagonal_left = entity/banner/diagonal_left mask
+entity/banner/diagonal_right = entity/banner/diagonal_right mask
+entity/banner/diagonal_up_left = entity/banner/diagonal_up_left mask
+entity/banner/diagonal_up_right = entity/banner/diagonal_up_right mask
+entity/banner/flower = entity/banner/flower mask
+entity/banner/gradient = entity/banner/gradient mask
+entity/banner/gradient_up = entity/banner/gradient_up mask
+entity/banner/half_horizontal = entity/banner/half_horizontal mask
+entity/banner/half_horizontal_bottom = entity/banner/half_horizontal_bottom mask
+entity/banner/half_vertical = entity/banner/half_vertical mask
+entity/banner/half_vertical_right = entity/banner/half_vertical_right mask
+entity/banner/mojang = entity/banner/mojang mask
+entity/banner/rhombus = entity/banner/rhombus mask
+entity/banner/skull = entity/banner/skull mask
+entity/banner/small_stripes = entity/banner/small_stripes mask
+entity/banner/square_bottom_left = entity/banner/square_bottom_left mask
+entity/banner/square_bottom_right = entity/banner/square_bottom_right mask
+entity/banner/square_top_left = entity/banner/square_top_left mask
+entity/banner/square_top_right = entity/banner/square_top_right mask
+entity/banner/straight_cross = entity/banner/straight_cross mask
+entity/banner/stripe_bottom = entity/banner/stripe_bottom mask
+entity/banner/stripe_center = entity/banner/stripe_center mask
+entity/banner/stripe_downleft = entity/banner/stripe_downleft mask
+entity/banner/stripe_downright = entity/banner/stripe_downright mask
+entity/banner/stripe_left = entity/banner/stripe_left mask
+entity/banner/stripe_middle = entity/banner/stripe_middle mask
+entity/banner/stripe_right = entity/banner/stripe_right mask
+entity/banner/stripe_top = entity/banner/stripe_top mask
+entity/banner/triangle_bottom = entity/banner/triangle_bottom mask
+entity/banner/triangle_top = entity/banner/triangle_top mask
+entity/banner/triangles_bottom = entity/banner/triangles_bottom mask
+entity/banner/triangles_top = entity/banner/triangles_top mask
+
+# ---- armor: layer 1 is everything but the leggings ----
+models/armor/chainmail_layer_1 = entity/equipment/humanoid/chainmail
+models/armor/chainmail_layer_2 = entity/equipment/humanoid_leggings/chainmail
+models/armor/diamond_layer_1 = entity/equipment/humanoid/diamond
+models/armor/diamond_layer_2 = entity/equipment/humanoid_leggings/diamond
+models/armor/gold_layer_1 = entity/equipment/humanoid/gold
+models/armor/gold_layer_2 = entity/equipment/humanoid_leggings/gold
+models/armor/iron_layer_1 = entity/equipment/humanoid/iron
+models/armor/iron_layer_2 = entity/equipment/humanoid_leggings/iron
+models/armor/leather_layer_1 = entity/equipment/humanoid/leather
+models/armor/leather_layer_2 = entity/equipment/humanoid_leggings/leather
+models/armor/leather_layer_1_overlay = entity/equipment/humanoid/leather_overlay
+models/armor/leather_layer_2_overlay = entity/equipment/humanoid_leggings/leather_overlay
+
+# ---- sky, weather, colour maps ----
+colormap/foliage = colormap/foliage
+colormap/grass = colormap/grass
+environment/clouds = environment/clouds
+environment/end_sky = environment/end_sky
+environment/rain = environment/rain
+environment/snow = environment/snow
+environment/sun = environment/celestial/sun
+# One file per phase since 26.1; 1.8.9 reads them from a 4x2 grid, starting at the full moon.
+environment/moon_phases = compose
++ environment/celestial/moon/full_moon 0,0
++ environment/celestial/moon/waning_gibbous 32,0
++ environment/celestial/moon/third_quarter 64,0
++ environment/celestial/moon/waning_crescent 96,0
++ environment/celestial/moon/new_moon 0,32
++ environment/celestial/moon/waxing_crescent 32,32
++ environment/celestial/moon/first_quarter 64,32
++ environment/celestial/moon/waxing_gibbous 96,32
+
+# ---- misc ----
+# The enchantment glint stays vanilla: the modern one is purple already, 1.8.9 tints it again.
+map/map_background = map/map_background
+misc/forcefield = misc/forcefield
+misc/pumpkinblur = misc/pumpkinblur
+misc/shadow = misc/shadow
+misc/underwater = misc/underwater
+misc/unknown_pack = misc/unknown_pack
+misc/unknown_server = misc/unknown_server
+misc/vignette = misc/vignette
+# 1.8.9's map markers: player, item frame, red and blue marker, then the 1.9+ ones it never draws.
+map/map_icons = compose
++ map/decorations/player 0,0
++ map/decorations/frame 8,0
++ map/decorations/red_marker 16,0
++ map/decorations/blue_marker 24,0
+
+# ---- font: only the printable ASCII rows; modern versions moved the accented letters to their own
+# file, so 1.8.9's rows for them stay ----
+font/ascii = compose
++ font/ascii@0,16,128,48 0,16
+
+# ---- GUI ----
+# Menu backgrounds are the dirt texture in 1.8.9.
+gui/options_background = block/dirt
+# The container screens stay vanilla: modern ones look the same but have other slots (the off-hand,
+# the brewing stand's fuel, a fourth beacon power).
+gui/widgets = compose
++ gui/sprites/hud/hotbar 0,0
++ gui/sprites/hud/hotbar_selection 0,22
++ gui/sprites/widget/button_disabled 0,46
++ gui/sprites/widget/button 0,66
++ gui/sprites/widget/button_highlighted 0,86
++ gui/sprites/widget/locked_button 0,146
++ gui/sprites/widget/locked_button_highlighted 0,166
++ gui/sprites/widget/locked_button_disabled 0,186
++ gui/sprites/widget/unlocked_button 20,146
++ gui/sprites/widget/unlocked_button_highlighted 20,166
++ gui/sprites/widget/unlocked_button_disabled 20,186
+# The HUD: crosshair, hearts (y 0, hardcore y 45), armour, air, mount hearts, food, the experience,
+# boss and jump bars, and the player list's ping bars (y 176, still pinging at x 10).
+gui/icons = compose
++ gui/sprites/hud/crosshair 0,0
++ gui/sprites/hud/heart/container 16,0
++ gui/sprites/hud/heart/container_blinking 25,0
++ gui/sprites/hud/heart/full 52,0
++ gui/sprites/hud/heart/half 61,0
++ gui/sprites/hud/heart/full_blinking 70,0
++ gui/sprites/hud/heart/half_blinking 79,0
++ gui/sprites/hud/heart/poisoned_full 88,0
++ gui/sprites/hud/heart/poisoned_half 97,0
++ gui/sprites/hud/heart/poisoned_full_blinking 106,0
++ gui/sprites/hud/heart/poisoned_half_blinking 115,0
++ gui/sprites/hud/heart/withered_full 124,0
++ gui/sprites/hud/heart/withered_half 133,0
++ gui/sprites/hud/heart/withered_full_blinking 142,0
++ gui/sprites/hud/heart/withered_half_blinking 151,0
++ gui/sprites/hud/heart/absorbing_full 160,0
++ gui/sprites/hud/heart/absorbing_half 169,0
++ gui/sprites/hud/heart/container_hardcore 16,45
++ gui/sprites/hud/heart/container_hardcore_blinking 25,45
++ gui/sprites/hud/heart/hardcore_full 52,45
++ gui/sprites/hud/heart/hardcore_half 61,45
++ gui/sprites/hud/heart/hardcore_full_blinking 70,45
++ gui/sprites/hud/heart/hardcore_half_blinking 79,45
++ gui/sprites/hud/heart/poisoned_hardcore_full 88,45
++ gui/sprites/hud/heart/poisoned_hardcore_half 97,45
++ gui/sprites/hud/heart/poisoned_hardcore_full_blinking 106,45
++ gui/sprites/hud/heart/poisoned_hardcore_half_blinking 115,45
++ gui/sprites/hud/heart/withered_hardcore_full 124,45
++ gui/sprites/hud/heart/withered_hardcore_half 133,45
++ gui/sprites/hud/heart/withered_hardcore_full_blinking 142,45
++ gui/sprites/hud/heart/withered_hardcore_half_blinking 151,45
++ gui/sprites/hud/heart/absorbing_hardcore_full 160,45
++ gui/sprites/hud/heart/absorbing_hardcore_half 169,45
++ gui/sprites/hud/armor_empty 16,9
++ gui/sprites/hud/armor_half 25,9
++ gui/sprites/hud/armor_full 34,9
++ gui/sprites/hud/heart/vehicle_container 52,9
++ gui/sprites/hud/heart/vehicle_full 88,9
++ gui/sprites/hud/heart/vehicle_half 97,9
++ gui/sprites/hud/air 16,18
++ gui/sprites/hud/air_bursting 25,18
++ gui/sprites/hud/food_empty 16,27
++ gui/sprites/hud/food_full 52,27
++ gui/sprites/hud/food_half 61,27
++ gui/sprites/hud/food_full_hunger 88,27
++ gui/sprites/hud/food_half_hunger 97,27
++ gui/sprites/hud/food_empty_hunger 133,27
++ gui/sprites/hud/experience_bar_background 0,64
++ gui/sprites/hud/experience_bar_progress 0,69
++ gui/sprites/boss_bar/pink_background 0,74
++ gui/sprites/boss_bar/pink_progress 0,79
++ gui/sprites/hud/jump_bar_background 0,84
++ gui/sprites/hud/jump_bar_progress 0,89
++ gui/sprites/icon/ping_5 0,176
++ gui/sprites/server_list/pinging_1 10,176
++ gui/sprites/icon/ping_4 0,184
++ gui/sprites/server_list/pinging_2 10,184
++ gui/sprites/icon/ping_3 0,192
++ gui/sprites/server_list/pinging_3 10,192
++ gui/sprites/icon/ping_2 0,200
++ gui/sprites/server_list/pinging_4 10,200
++ gui/sprites/icon/ping_1 0,208
++ gui/sprites/server_list/pinging_5 10,208
++ gui/sprites/icon/ping_unknown 0,216
+# Status effect icons, 18x18 in rows of eight from y 198, where 1.8.9's potions look for them.
+gui/container/inventory = compose
++ mob_effect/speed 0,198
++ mob_effect/slowness 18,198
++ mob_effect/haste 36,198
++ mob_effect/mining_fatigue 54,198
++ mob_effect/strength 72,198
++ mob_effect/weakness 90,198
++ mob_effect/poison 108,198
++ mob_effect/regeneration 126,198
++ mob_effect/invisibility 0,216
++ mob_effect/hunger 18,216
++ mob_effect/jump_boost 36,216
++ mob_effect/nausea 54,216
++ mob_effect/night_vision 72,216
++ mob_effect/blindness 90,216
++ mob_effect/resistance 108,216
++ mob_effect/fire_resistance 126,216
++ mob_effect/water_breathing 0,234
++ mob_effect/wither 18,234
++ mob_effect/absorption 36,234
+
+# ---- particles: 8x8 cells, numbered left to right from the top ----
+particle/particles = compose
++ particle/generic_0 0,0
++ particle/generic_1 8,0
++ particle/generic_2 16,0
++ particle/generic_3 24,0
++ particle/generic_4 32,0
++ particle/generic_5 40,0
++ particle/generic_6 48,0
++ particle/generic_7 56,0
++ particle/splash_0 24,8
++ particle/splash_1 32,8
++ particle/splash_2 40,8
++ particle/splash_3 48,8
++ particle/bubble 0,16
++ particle/flame 0,24
++ particle/lava 8,24
++ particle/note 0,32
++ particle/critical_hit 8,32
++ particle/enchanted_hit 16,32
++ particle/heart 0,40
++ particle/angry 8,40
++ particle/glint 16,40
++ particle/drip_hang 0,56
++ particle/drip_fall 8,56
++ particle/drip_land 16,56
++ particle/effect_0 0,64
++ particle/effect_1 8,64
++ particle/effect_2 16,64
++ particle/effect_3 24,64
++ particle/effect_4 32,64
++ particle/effect_5 40,64
++ particle/effect_6 48,64
++ particle/effect_7 56,64
++ particle/spell_0 0,72
++ particle/spell_1 8,72
++ particle/spell_2 16,72
++ particle/spell_3 24,72
++ particle/spell_4 32,72
++ particle/spell_5 40,72
++ particle/spell_6 48,72
++ particle/spell_7 56,72
++ particle/spark_0 0,80
++ particle/spark_1 8,80
++ particle/spark_2 16,80
++ particle/spark_3 24,80
++ particle/spark_4 32,80
++ particle/spark_5 40,80
++ particle/spark_6 48,80
++ particle/spark_7 56,80
+# The firework flash, 32x32.
++ particle/flash 32,16
+# The enchanting table glyphs.
++ particle/sga_a 8,112
++ particle/sga_b 16,112
++ particle/sga_c 24,112
++ particle/sga_d 32,112
++ particle/sga_e 40,112
++ particle/sga_f 48,112
++ particle/sga_g 56,112
++ particle/sga_h 64,112
++ particle/sga_i 72,112
++ particle/sga_j 80,112
++ particle/sga_k 88,112
++ particle/sga_l 96,112
++ particle/sga_m 104,112
++ particle/sga_n 112,112
++ particle/sga_o 120,112
++ particle/sga_p 0,120
++ particle/sga_q 8,120
++ particle/sga_r 16,120
++ particle/sga_s 24,120
++ particle/sga_t 32,120
++ particle/sga_u 40,120
++ particle/sga_v 48,120
++ particle/sga_w 56,120
++ particle/sga_x 64,120
++ particle/sga_y 72,120
++ particle/sga_z 80,120

@@ -62,6 +62,10 @@ public abstract class RenderGlobalMixin {
     @Unique
     private boolean ionclient$outlinesDrawn;
 
+    /** Whether the outline framebuffer holds outlines of an earlier frame and has to be cleared. Starts true: its content is unknown. */
+    @Unique
+    private boolean ionclient$outlineBufferUsed = true;
+
     /** Forge calls {@code renderEntities} once more per frame for its translucent pass; the outlines are done by then. */
     @Unique
     private boolean ionclient$passDone;
@@ -96,9 +100,15 @@ public abstract class RenderGlobalMixin {
             }
         }
 
-        // Cleared every frame, as 1.9 does, so a spectator never composites last frame's glow.
+        if (outlined.isEmpty() && !ionclient$outlineBufferUsed) {
+            // Nothing glows now and the outline buffer has been clear since it was last used. Clearing it
+            // anyway cost two framebuffer switches and a full-screen clear every frame.
+            return false;
+        }
+        // Cleared whenever it may hold something, so a spectator never composites last frame's glow.
         entityOutlineFramebuffer.framebufferClear();
         ionclient$outlinesDrawn = !outlined.isEmpty();
+        ionclient$outlineBufferUsed = ionclient$outlinesDrawn;
         if (outlined.isEmpty()) {
             mc.getFramebuffer().bindFramebuffer(false);
             return false;

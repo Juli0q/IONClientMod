@@ -11,6 +11,7 @@ pluginManagement {
 
     plugins {
         id("net.labymod.labygradle.settings") version "0.11.0"
+        id("com.gradleup.shadow") version "9.6.1"
     }
 }
 

@@ -18,6 +18,10 @@ public class IonClientConfiguration extends AddonConfig {
   @SwitchSetting
   private final ConfigProperty<Boolean> pinnedServer = new ConfigProperty<>(true);
 
+  /** IONClient's Modern Textures pack (1.8.9); mirrors the setting in config/ionclient.json. */
+  @SwitchSetting
+  private final ConfigProperty<Boolean> modernTextures = new ConfigProperty<>(true);
+
   /** Whether ION was put into the server list; it is added once and then left to the player. */
   private final ConfigProperty<Boolean> pinnedServerAdded = new ConfigProperty<>(false);
 
@@ -32,6 +36,10 @@ public class IonClientConfiguration extends AddonConfig {
 
   public ConfigProperty<Boolean> pinnedServer() {
     return this.pinnedServer;
+  }
+
+  public ConfigProperty<Boolean> modernTextures() {
+    return this.modernTextures;
   }
 
   public ConfigProperty<Boolean> pinnedServerAdded() {

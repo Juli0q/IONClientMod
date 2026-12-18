@@ -184,8 +184,8 @@ wall (`-open.png`: its thread), and shows the pause menu, one comment opened and
 
 ## Modern textures (1.8.9)
 
-The 1.8.9 jar builds `resourcepacks/ION Modern Textures.zip`, the block and item textures of
-Minecraft 26.3 renamed to their 1.8.9 paths. It is selected by default, below the player's own
+The 1.8.9 jar builds `resourcepacks/ION Modern Textures.zip`, the textures of Minecraft 26.3
+moved to their 1.8.9 paths and layouts. It is selected by default, below the player's own
 packs; the "Modern Textures" setting and the vanilla Resource Packs screen both turn it on and off,
 and each shows what the other chose. No Mojang texture ships in the ION jar: they are taken from Mojang's own client jar on
 the player's machine. At the start of every launch a background thread checks the pack's stamp
@@ -199,8 +199,12 @@ against the pinned SHA-1. `-Dionclient.modernTextures=false` turns the feature o
 
 `mc-1.8.9/src/main/resources/assets/ionclient/modern_textures/mapping.txt` says where each 1.8.9
 texture comes from (renames since 1.13, the clock and compass frames stitched back into strips,
-water tinted blue). Textures it doesn't list are taken by the same name. Beds, banners, spawn eggs
-and redstone dust stay vanilla, as do the GUI, particles and entities.
+water tinted blue). Block and item textures it doesn't list are taken by the same name. It also
+covers the entities whose texture layout is unchanged, armor, banners, sky, weather, colour maps
+and the font, and it puts the atlases back together that modern versions split into sprites: HUD
+icons, widgets, particles, status effect icons, moon phases, map markers and redstone dust. What
+stays vanilla, and why, is noted in the table: among others the remodelled mobs (cows, pigs,
+horses, villagers, bats), signs, spawn eggs, the enchantment glint and the container screens.
 
 **Precaching from the ION Launcher.** Put the jar where the mod looks for it, before the game starts.
 Helios already does this for a `File` module in the server's `modules`, with no launcher changes

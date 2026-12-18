@@ -8,7 +8,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.util.function.Predicate;
 import java.util.zip.ZipFile;
 
 /**
@@ -41,7 +40,7 @@ public final class ModernTextures {
     /**
      * @param onBuilt run on the worker thread after a newly built pack was moved into place
      */
-    public static void start(File gameDir, Predicate<String> legacyExists, Runnable onBuilt) {
+    public static void start(File gameDir, ModernTexturePack.Legacy legacy, Runnable onBuilt) {
         if (!enabled()) {
             return;
         }
@@ -57,7 +56,7 @@ public final class ModernTextures {
 
         Thread worker = new Thread(() -> {
             try {
-                if (update(gameDir, pack, pending, legacyExists)) {
+                if (update(gameDir, pack, pending, legacy)) {
                     onBuilt.run();
                 }
             } catch (Throwable t) {
@@ -70,7 +69,7 @@ public final class ModernTextures {
     }
 
     /** Returns whether a newly built pack is now in place. */
-    private static boolean update(File gameDir, File pack, File pending, Predicate<String> legacyExists) throws IOException {
+    private static boolean update(File gameDir, File pack, File pending, ModernTexturePack.Legacy legacy) throws IOException {
         String stamp = ModernTexturePack.stamp();
         if (stamp.equals(stampOf(pack))) {
             return false;
@@ -80,7 +79,7 @@ public final class ModernTextures {
         File building = new File(ModernTextureSource.cacheDir(gameDir), "building.zip");
         int textures;
         try (ZipFile modern = new ZipFile(jar); OutputStream out = new FileOutputStream(building)) {
-            textures = ModernTexturePack.build(modern, legacyExists, out);
+            textures = ModernTexturePack.build(modern, legacy, out);
         }
         try {
             install(building, pack);

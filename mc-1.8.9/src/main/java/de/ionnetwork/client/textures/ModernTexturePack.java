@@ -21,7 +21,6 @@ import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
@@ -29,19 +28,28 @@ import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Builds a 1.8.9 resource pack from a modern client jar: block and item textures, renamed back to
- * their 1.8.9 paths by {@code assets/ionclient/modern_textures/mapping.txt}.
+ * Builds a 1.8.9 resource pack from a modern client jar, by the table in
+ * {@code assets/ionclient/modern_textures/mapping.txt}: block and item textures renamed back to
+ * their 1.8.9 paths, entity and other textures whose layout did not change, and the atlases 1.8.9
+ * still has (HUD icons, widgets, particles) put together from the sprites modern versions split
+ * them into.
  *
- * <p>Pure Java (no Minecraft classes): which textures 1.8.9 has is asked through a predicate, so
- * the game answers it from its own default pack and a test can answer it from a 1.8.9 jar.
+ * <p>Pure Java (no Minecraft classes): 1.8.9's own textures are read through {@link Legacy}, so
+ * the game answers from its default pack and a test can answer from a 1.8.9 jar.
  */
 public final class ModernTexturePack {
 
     /** Bump when the converter's output changes for the same jar and table. */
-    private static final int REVISION = 2;
+    private static final int REVISION = 4;
     private static final String MAPPING = "/assets/ionclient/modern_textures/mapping.txt";
     private static final String TEXTURES = "assets/minecraft/textures/";
     private static final Pattern FRAMES = Pattern.compile("(.*)\\{(\\d+)\\.\\.(\\d+)}");
+
+    /** 1.8.9's own textures. */
+    public interface Legacy {
+        /** The texture at {@code path} below textures/, without ".png", or null when 1.8.9 has none. */
+        InputStream open(String path) throws IOException;
+    }
 
     private ModernTexturePack() {
     }
@@ -56,11 +64,10 @@ public final class ModernTexturePack {
     /**
      * Writes the pack to {@code out}.
      *
-     * @param legacyExists whether 1.8.9 has a texture, given its path below textures/ without ".png"
      * @return the number of textures written
      */
-    public static int build(ZipFile modern, Predicate<String> legacyExists, OutputStream out) throws IOException {
-        Map<String, Rule> rules = rules(modern, legacyExists);
+    public static int build(ZipFile modern, Legacy legacy, OutputStream out) throws IOException {
+        Map<String, Rule> rules = rules(modern, legacy);
         int written = 0;
         try (ZipOutputStream zip = new ZipOutputStream(out)) {
             zip.setComment(stamp());
@@ -71,7 +78,7 @@ public final class ModernTexturePack {
                 put(zip, "pack.png", read(modern, icon));
             }
             for (Map.Entry<String, Rule> entry : rules.entrySet()) {
-                if (convert(modern, entry.getKey(), entry.getValue(), zip)) {
+                if (convert(modern, legacy, entry.getKey(), entry.getValue(), zip)) {
                     written++;
                 }
             }
@@ -79,21 +86,43 @@ public final class ModernTexturePack {
         return written;
     }
 
-    /** The table's rules, plus same-name rules for every 1.8.9 texture the table doesn't mention. */
-    static Map<String, Rule> rules(ZipFile modern, Predicate<String> legacyExists) throws IOException {
+    /** The table's rules, plus same-name rules for every 1.8.9 block and item texture the table doesn't mention. */
+    static Map<String, Rule> rules(ZipFile modern, Legacy legacy) throws IOException {
         Map<String, Rule> rules = new LinkedHashMap<>();
         List<String> listed = new ArrayList<>();
+        Rule composing = null;
         for (String raw : mappingText().split("\n")) {
             String line = raw.replaceFirst("#.*", "").trim();
             if (line.isEmpty()) {
                 continue;
             }
+            if (line.startsWith("+")) {
+                if (composing == null) {
+                    throw new IOException("mapping: a '+' line outside a compose rule: " + line);
+                }
+                composing.pastes.add(Paste.parse(line.substring(1).trim().split("\\s+")));
+                continue;
+            }
             int equals = line.indexOf('=');
-            String legacy = line.substring(0, equals).trim();
+            String path = line.substring(0, equals).trim();
             String[] target = line.substring(equals + 1).trim().split("\\s+");
-            listed.add(legacy);
-            if (!target[0].equals("-")) {
-                rules.put(legacy, new Rule(target[0], target.length == 3 && target[1].equals("tint") ? parseTint(target[2]) : null));
+            listed.add(path);
+            composing = null;
+            if (target[0].equals("compose")) {
+                composing = new Rule(null, target.length > 1 && target[1].equals("empty"));
+                rules.put(path, composing);
+            } else if (!target[0].equals("-")) {
+                Rule rule = new Rule(target[0], false);
+                for (int i = 1; i < target.length; i++) {
+                    if (target[i].equals("tint")) {
+                        rule.tint = parseFloats(target[++i]);
+                    } else if (target[i].equals("mask")) {
+                        rule.mask = true;
+                    } else {
+                        rule.transform = Transform.of(target[i]);
+                    }
+                }
+                rules.put(path, rule);
             }
         }
         Enumeration<? extends ZipEntry> entries = modern.entries();
@@ -103,9 +132,9 @@ public final class ModernTexturePack {
                 String prefix = TEXTURES + folder[0];
                 if (name.startsWith(prefix) && name.endsWith(".png") && name.indexOf('/', prefix.length()) < 0) {
                     String base = name.substring(prefix.length(), name.length() - ".png".length());
-                    String legacy = folder[1] + base;
-                    if (!listed.contains(legacy) && legacyExists.test(legacy)) {
-                        rules.put(legacy, new Rule(folder[0] + base, null));
+                    String path = folder[1] + base;
+                    if (!listed.contains(path) && exists(legacy, path)) {
+                        rules.put(path, new Rule(folder[0] + base, false));
                     }
                 }
             }
@@ -113,25 +142,144 @@ public final class ModernTexturePack {
         return rules;
     }
 
-    private static boolean convert(ZipFile modern, String legacy, Rule rule, ZipOutputStream zip) throws IOException {
-        List<String> frames = rule.frames();
-        BufferedImage image = frames.size() > 1 ? stitch(modern, frames) : readImage(modern, frames.get(0));
+    private static boolean exists(Legacy legacy, String path) throws IOException {
+        try (InputStream in = legacy.open(path)) {
+            return in != null;
+        }
+    }
+
+    private static boolean convert(ZipFile modern, Legacy legacy, String path, Rule rule, ZipOutputStream zip) throws IOException {
+        List<String> frames = rule.compose ? Collections.<String>emptyList() : rule.frames();
+        BufferedImage image;
+        if (rule.compose) {
+            image = compose(modern, legacy, path, rule);
+        } else {
+            image = frames.size() > 1 ? stitch(modern, frames) : readImage(modern, frames.get(0));
+        }
         if (image == null) {
             return false;
         }
         if (rule.tint != null) {
             tint(image, rule.tint);
         }
+        if (rule.mask) {
+            mask(image);
+        }
+        if (rule.transform != null) {
+            image = rule.transform.apply(image);
+        }
         // Always re-encoded: modern textures are often grey or palette PNGs, 1.8.9's are all RGBA.
         ByteArrayOutputStream png = new ByteArrayOutputStream();
         ImageIO.write(image, "png", png);
-        put(zip, TEXTURES + legacy + ".png", png.toByteArray());
+        put(zip, TEXTURES + path + ".png", png.toByteArray());
 
-        // A strip taller than wide is an animation; 1.8.9 needs the .mcmeta next to it to read it as one.
-        if (image.getHeight() > image.getWidth()) {
-            put(zip, TEXTURES + legacy + ".png.mcmeta", animation(modern, frames.size() > 1 ? null : frames.get(0)));
+        // A block or item strip taller than wide is an animation; 1.8.9 needs the .mcmeta next to it
+        // to read it as one. Elsewhere (rain, beams) a tall texture is just tall.
+        boolean atlas = path.startsWith("blocks/") || path.startsWith("items/");
+        if (atlas && image.getHeight() > image.getWidth()) {
+            put(zip, TEXTURES + path + ".png.mcmeta", animation(modern, frames.size() == 1 ? frames.get(0) : null));
+        }
+        // 1.8.9 reads a texture's settings from the pack the texture comes from, so the ones its own
+        // .mcmeta files carry have to be repeated here. Without clamp the entity shadow tiles across
+        // every block under the entity; without blur the vignette and pumpkin overlay turn blocky.
+        String settings = textureSettings(path);
+        if (settings != null) {
+            put(zip, TEXTURES + path + ".png.mcmeta", ("{\"texture\":{" + settings + "}}").getBytes(StandardCharsets.UTF_8));
         }
         return true;
+    }
+
+    /** The texture section of 1.8.9's own .mcmeta for {@code path}, or null when it has none. */
+    static String textureSettings(String path) {
+        if (path.equals("misc/shadow")) {
+            return "\"clamp\":true";
+        }
+        if (path.equals("misc/vignette") || path.equals("misc/pumpkinblur") || path.equals("misc/enchanted_item_glint")) {
+            return "\"blur\":true";
+        }
+        return null;
+    }
+
+    /**
+     * 1.8.9's own texture (or an empty one of its size) with modern sprites pasted over it, so
+     * whatever the table doesn't place keeps its vanilla look. Null when any sprite is missing or
+     * falls outside the texture: then the texture stays vanilla rather than half converted.
+     */
+    private static BufferedImage compose(ZipFile modern, Legacy legacy, String path, Rule rule) throws IOException {
+        BufferedImage base;
+        try (InputStream in = legacy.open(path)) {
+            if (in == null) {
+                return null;
+            }
+            base = toArgb(ImageIO.read(in));
+        }
+        if (base == null) {
+            return null;
+        }
+        if (rule.empty) {
+            base = new BufferedImage(base.getWidth(), base.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        }
+        for (Paste paste : rule.pastes) {
+            BufferedImage sprite = readImage(modern, paste.source);
+            if (sprite == null) {
+                return null;
+            }
+            if (paste.crop != null) {
+                int[] c = paste.crop;
+                if (c[0] + c[2] > sprite.getWidth() || c[1] + c[3] > sprite.getHeight()) {
+                    return null;
+                }
+                sprite = sprite.getSubimage(c[0], c[1], c[2], c[3]);
+            }
+            if (paste.transform != null) {
+                sprite = paste.transform.apply(sprite);
+            }
+            int w = sprite.getWidth();
+            int h = sprite.getHeight();
+            if (paste.x + w > base.getWidth() || paste.y + h > base.getHeight()) {
+                return null;
+            }
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int argb = sprite.getRGB(x, y);
+                    base.setRGB(paste.x + x, paste.y + y, paste.over ? over(argb, base.getRGB(paste.x + x, paste.y + y)) : argb);
+                }
+            }
+        }
+        return base;
+    }
+
+    /** {@code top} drawn over {@code bottom}, both straight (not premultiplied) ARGB. */
+    private static int over(int top, int bottom) {
+        int ta = top >>> 24;
+        if (ta == 255) {
+            return top;
+        }
+        if (ta == 0) {
+            return bottom;
+        }
+        int ba = bottom >>> 24;
+        int a = ta + ba * (255 - ta) / 255;
+        int out = a << 24;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            int t = (top >> shift) & 0xFF;
+            int b = (bottom >> shift) & 0xFF;
+            out |= ((t * ta + b * ba * (255 - ta) / 255) / a) << shift;
+        }
+        return out;
+    }
+
+    /**
+     * A banner pattern as 1.8.9 reads it: an opaque grey mask whose brightness is the coverage.
+     * Modern patterns are white with the coverage in their alpha.
+     */
+    private static void mask(BufferedImage image) {
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                int a = image.getRGB(x, y) >>> 24;
+                image.setRGB(x, y, 0xFF000000 | (a << 16) | (a << 8) | a);
+            }
+        }
     }
 
     /** The modern texture's animation section alone; its other sections are unknown to 1.8.9. */
@@ -267,7 +415,26 @@ public final class ModernTexturePack {
         return null;
     }
 
-    private static float[] parseTint(String value) {
+    private static BufferedImage toArgb(BufferedImage read) {
+        if (read == null) {
+            return null;
+        }
+        BufferedImage argb = new BufferedImage(read.getWidth(), read.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        int width = read.getWidth();
+        argb.setRGB(0, 0, width, read.getHeight(), read.getRGB(0, 0, width, read.getHeight(), null, 0, width), 0, width);
+        return argb;
+    }
+
+    private static int[] parseInts(String value) {
+        String[] parts = value.split(",");
+        int[] out = new int[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            out[i] = Integer.parseInt(parts[i]);
+        }
+        return out;
+    }
+
+    private static float[] parseFloats(String value) {
         String[] parts = value.split(",");
         return new float[]{Float.parseFloat(parts[0]), Float.parseFloat(parts[1]), Float.parseFloat(parts[2])};
     }
@@ -306,14 +473,24 @@ public final class ModernTexturePack {
         }
     }
 
-    /** One 1.8.9 texture's source: a modern path, or a {from..to} range of frames, and an optional tint. */
+    /**
+     * One 1.8.9 texture's source: a modern path, or a {from..to} range of frames, with an optional
+     * tint, mask conversion and transform; or a composition of pasted sprites.
+     */
     static final class Rule {
         final String target;
-        final float[] tint;
+        final boolean compose;
+        final boolean empty;
+        final List<Paste> pastes = new ArrayList<>();
+        float[] tint;
+        boolean mask;
+        Transform transform;
 
-        Rule(String target, float[] tint) {
+        /** @param target the modern path, or null for a composition */
+        Rule(String target, boolean empty) {
             this.target = target;
-            this.tint = tint;
+            this.compose = target == null;
+            this.empty = empty;
         }
 
         List<String> frames() {
@@ -327,6 +504,75 @@ public final class ModernTexturePack {
                 frames.add(range.group(1) + String.format("%0" + digits + "d", i));
             }
             return frames;
+        }
+    }
+
+    /** {@code <modern path>[@x,y,w,h] <x>,<y> [transform] [over]}: one sprite placed in a composition. */
+    static final class Paste {
+        String source;
+        int[] crop;
+        int x;
+        int y;
+        Transform transform;
+        boolean over;
+
+        static Paste parse(String[] tokens) throws IOException {
+            if (tokens.length < 2) {
+                throw new IOException("mapping: a '+' line needs a sprite and a position");
+            }
+            Paste paste = new Paste();
+            int at = tokens[0].indexOf('@');
+            paste.source = at < 0 ? tokens[0] : tokens[0].substring(0, at);
+            if (at >= 0) {
+                paste.crop = parseInts(tokens[0].substring(at + 1));
+            }
+            int[] position = parseInts(tokens[1]);
+            paste.x = position[0];
+            paste.y = position[1];
+            for (int i = 2; i < tokens.length; i++) {
+                if (tokens[i].equals("over")) {
+                    paste.over = true;
+                } else {
+                    paste.transform = Transform.of(tokens[i]);
+                }
+            }
+            return paste;
+        }
+    }
+
+    /** Flips and quarter turns (clockwise). */
+    enum Transform {
+        FLIPV, FLIPH, ROT90, ROT180, ROT270;
+
+        static Transform of(String name) throws IOException {
+            for (Transform transform : values()) {
+                if (transform.name().equalsIgnoreCase(name)) {
+                    return transform;
+                }
+            }
+            throw new IOException("mapping: unknown word '" + name + "'");
+        }
+
+        BufferedImage apply(BufferedImage in) {
+            int w = in.getWidth();
+            int h = in.getHeight();
+            boolean turned = this == ROT90 || this == ROT270;
+            BufferedImage out = new BufferedImage(turned ? h : w, turned ? w : h, BufferedImage.TYPE_INT_ARGB);
+            for (int y = 0; y < out.getHeight(); y++) {
+                for (int x = 0; x < out.getWidth(); x++) {
+                    int sx;
+                    int sy;
+                    switch (this) {
+                        case FLIPV: sx = x; sy = h - 1 - y; break;
+                        case FLIPH: sx = w - 1 - x; sy = y; break;
+                        case ROT90: sx = y; sy = h - 1 - x; break;
+                        case ROT180: sx = w - 1 - x; sy = h - 1 - y; break;
+                        default: sx = w - 1 - y; sy = x; break;
+                    }
+                    out.setRGB(x, y, in.getRGB(sx, sy));
+                }
+            }
+            return out;
         }
     }
 }
