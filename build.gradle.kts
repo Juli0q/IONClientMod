@@ -48,6 +48,8 @@ val collectJars by tasks.registering(Sync::class) {
     listOf("fabric", "neoforge", "forge").forEach { include("*-${project.version}-$it-*.jar") }
     exclude("*-dev.jar", "*-sources.jar")
     into(layout.buildDirectory.dir("libs"))
+    // The LabyMod addon is built separately (labymod/, Gradle 9) and copied in by its releaseJar task.
+    preserve { include("*-labymod.jar") }
 }
 
 tasks.register("buildAll") {

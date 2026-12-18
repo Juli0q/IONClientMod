@@ -1,0 +1,16 @@
+{
+  "ionclient": {
+    "settings": {
+      "name": "ION Client",
+      "enabled": {
+        "name": "Enabled"
+      },
+      "coins": {
+        "name": "ION Coins"
+      },
+      "pinnedServer": {
+        "name": "Pinned Server"
+      }
+    }
+  }
+}
