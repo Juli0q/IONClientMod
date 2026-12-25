@@ -1,6 +1,7 @@
 package de.ionnetwork.client.gui;
 
 import de.ionnetwork.client.IonClient;
+import de.ionnetwork.client.IonBlocks;
 import de.ionnetwork.client.IonSettings;
 import de.ionnetwork.client.IonSettingsMenu;
 import de.ionnetwork.client.game.IonGame;
@@ -208,6 +209,7 @@ public class IonSettingsScreen extends GuiScreen {
 
     @Override
     public void onGuiClosed() {
+        IonBlocks.settingsChanged();
         try {
             IonSettings.save();
         } catch (IOException e) {

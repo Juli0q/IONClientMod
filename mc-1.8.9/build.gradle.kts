@@ -93,6 +93,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // The settings classes read and write JSON; the tests get the Gson that Minecraft 1.8.9 ships.
     testImplementation("com.google.code.gson:gson:2.2.4")
+    // The modern block models log what they cannot read.
+    testImplementation("org.apache.logging.log4j:log4j-api:2.0-beta9")
     implementation("org.spongepowered:mixin:0.8.5")
     forgeShade("org.spongepowered:mixin:0.7.11-SNAPSHOT")
     lwjgl3Bundle(project(":mc-1.8.9-lwjgl3"))
@@ -101,6 +103,8 @@ dependencies {
     "forgeRuntimeOnly"("org.spongepowered:mixin:0.7.11-SNAPSHOT") {
         isTransitive = false
     }
+    // Without it the dev run is thrown off every server and world while joining.
+    "forgeRuntimeOnly"(files(relocatedBrigadier))
 }
 
 tasks.jar {

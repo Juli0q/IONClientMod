@@ -42,6 +42,7 @@ options screens, with "ION" in the logo gradient and a gradient line under the h
 | Pinned Server | ON / OFF (off leaves the server list vanilla)  | ON      |
 | Desktop Scale | ON / OFF, 1.8.9 only; active under LWJGL3 on a scaled desktop | ON |
 | Modern Textures | ON / OFF, 1.8.9 only; selects the "ION Modern Textures" resource pack | ON |
+| Modern Blocks | ON / OFF, 1.8.9 only; draws blocks newer than 1.8 where the server names them | ON |
 
 plus buttons under "Game" that open pages of their own (HUD, Gameplay, Chat & Tab List, see
 [HUD, zoom and chat](#hud-zoom-and-chat-both-versions); Capes, see [Capes](#capes-both-versions)),
@@ -196,7 +197,7 @@ minute in the world, it saves `ionclient-autotest-hud-failed.png` and quits.
 
 Right after every Join Game the mod sends a plugin message on `ionclient:hello`: the format version,
 the mod version and a bit set of what the client renders beyond its Minecraft version (glow outlines,
-modern sound names, the 1.13 command line, boss bars, RGB text, long scoreboard text). ION's servers decide per player what to send from the client's protocol version,
+modern sound names, the 1.13 command line, modern blocks, boss bars, RGB text, long scoreboard text). ION's servers decide per player what to send from the client's protocol version,
 which says "1.8" for the 1.8.9 mod, so the hello is what lets IONCore send the glowing flag and modern
 sound names to it. Join Game is sent again on every server switch behind the proxy, so each backend
 hears its own; the channel name is a valid 1.13 identifier within 1.8's 20-character limit, so Velocity
@@ -382,6 +383,47 @@ Helios already does this for a `File` module in the server's `modules`, with no 
 
 When the pinned version changes (`ModernTextureSource`), this entry has to change with it,
 otherwise the mod ignores the precached jar and downloads the new one itself.
+
+## Modern blocks (1.8.9)
+
+On a server that runs a newer Minecraft, ViaVersion sends a 1.8 client the closest 1.8 block for
+everything newer: cherry planks arrive as acacia planks. ION's build server also names the real block,
+and the mod draws it with the models and textures of the 26.3 client jar that Modern Textures fetches
+anyway. This is looks only. The world keeps the 1.8 block, so what you walk into, the outline, the
+sounds and the breaking are that block's.
+
+- **The setting** Modern Blocks turns the drawing off. Then everything is as in plain 1.8.
+- **The lever** beside the creative inventory picks what it lists: every block of the server's version, or
+  1.8's only. It does not change how the world looks, and it is only there on servers that take modern blocks.
+- **The server** can move the lever. The build server does so when you arrive on a map and when the map's
+  profile is changed: up on modern maps, down on 1.8 maps. After that it is yours until the server's next word.
+  Off the maps your own last choice counts (`creativeModernBlocks` in `config/ionclient.json`).
+- **Pick block** gives the modern block you look at, wherever the lever is.
+
+- **Placing and opening.** The game puts the 1.8 block into the world itself and the server answers a moment
+  later. `ModernPlacing` shows the modern block at once, in the state its stand-in suggests, and the server's
+  answer corrects it.
+- **Names.** ViaVersion calls such items "1.19.4 Cherry Planks". They get the game's own (English) name back,
+  items that are no blocks included; names given by a player or a server stay.
+
+Decorated pots, heads, banners, conduits and copper golem statues have no block model in the modern game
+and keep the 1.8 look. The LabyMod addon does not draw modern blocks and does not claim to
+(`IonBlocks` in `labymod/`).
+
+The channel is `ionclient:blocks`, described in `common/.../IonBlocksProtocol.java`; the server side is
+`IonBlocksContract` in IONPlugins' `core/utilities`. The code is in `mc-1.8.9/.../client/blocks/`: `ModernOverlay`
+holds what the server named, the `ModernBlocks*Mixin`s hand it to the renderer (vanilla's, OptiFine's and
+Ionium's), `BlockView` knows the setting and the lever. The lists of items and of
+block states are generated:
+
+```bash
+python3 mc-1.8.9/tools/generate_modern_block_items.py <IONPlugins checkout> <26.3 client jar> <minestom data jar>
+```
+
+`IONCLIENT_AUTOTEST=modernblocks` checks all of it against IONPlugins' `ModernBlocksTestServer` (Minestom behind
+ViaProxy, port with `-Dionclient.autotest.server=127.0.0.1:25599`) and saves
+`screenshots/ionclient-modernblocks-*.png`. It works with the built jar as well, which is how to try it next to
+OptiFine or Ionium.
 
 ## The coins API
 

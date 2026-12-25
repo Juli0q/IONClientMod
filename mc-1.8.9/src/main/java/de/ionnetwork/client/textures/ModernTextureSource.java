@@ -50,6 +50,21 @@ public final class ModernTextureSource {
         return new File(cacheDir(gameDir), "client-" + VERSION + ".jar");
     }
 
+    /**
+     * The jar if a copy is on the disk, or null. Only looks at the size: this runs while the game
+     * starts, and a damaged copy is found and replaced by {@link #resolve} on the worker thread.
+     */
+    public static File find(File gameDir) {
+        String override = System.getProperty("ionclient.modernTextures.jar");
+        File vanilla = new File(new File(new File(gameDir, "versions"), VERSION), VERSION + ".jar");
+        for (File candidate : new File[]{override == null ? null : new File(override), cachedJar(gameDir), vanilla}) {
+            if (candidate != null && candidate.isFile() && candidate.length() == SIZE) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
     /** Returns a verified copy of the jar, downloading it into the cache when there is none. */
     static File resolve(File gameDir) throws IOException {
         String override = System.getProperty("ionclient.modernTextures.jar");

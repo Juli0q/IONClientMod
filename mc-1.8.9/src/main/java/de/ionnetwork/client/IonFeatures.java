@@ -59,6 +59,9 @@ public final class IonFeatures {
     /** The capability bits for the hello. */
     public static int capabilities() {
         int bits = IonClientHello.CAPABILITY_GLOW_OUTLINES | IonClientHello.CAPABILITY_MODERN_SOUND_NAMES | IonClientHello.CAPABILITY_COMMANDS;
+        if (IonBlocks.ready()) {
+            bits |= IonClientHello.CAPABILITY_MODERN_BLOCKS;
+        }
         if (bossBars()) {
             bits |= IonClientHello.CAPABILITY_BOSS_BARS;
         }
@@ -75,6 +78,9 @@ public final class IonFeatures {
     public static List<String> channels() {
         List<String> channels = new ArrayList<String>();
         channels.add(IonCommandsProtocol.CHANNEL);
+        if (IonBlocks.ready()) {
+            channels.add(IonBlocksProtocol.CHANNEL);
+        }
         if (bossBars()) {
             channels.add(IonBossBarProtocol.CHANNEL);
         }

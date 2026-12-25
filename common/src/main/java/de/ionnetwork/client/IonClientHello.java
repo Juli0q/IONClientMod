@@ -38,7 +38,8 @@ public final class IonClientHello {
     public static final int CAPABILITY_MODERN_SOUND_NAMES = 1 << 1;
     /** Offers the 1.13+ command line when the server sends its commands on {@link IonCommandsProtocol#CHANNEL}. */
     public static final int CAPABILITY_COMMANDS = 1 << 2;
-    // 1 << 3 is modern blocks.
+    /** Draws blocks newer than 1.8 when the server names them on {@link IonBlocksProtocol#CHANNEL}. */
+    public static final int CAPABILITY_MODERN_BLOCKS = 1 << 3;
     /** Draws the 1.9+ boss bars the server sends on {@link IonBossBarProtocol#CHANNEL}. */
     public static final int CAPABILITY_BOSS_BARS = 1 << 4;
     /** Draws 1.16 RGB colours: {@code "color":"#rrggbb"} in components and {@link IonRgbText}'s code in plain text. */

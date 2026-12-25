@@ -16,6 +16,7 @@ import net.minecraft.network.play.server.S3EPacketTeams;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
 import java.util.UUID;
+import de.ionnetwork.client.blocks.ModernBlocksAutoTest;
 import de.ionnetwork.client.gui.IonSettingsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -73,6 +74,8 @@ import java.io.File;
  * text, one line long enough to wrap), a title, and a sidebar whose packets are read from bytes
  * with strings past 1.8's limits, one team's text arriving on the board channel. It logs the
  * capability bits and saves {@code ionclient-autotest-hud.png}.
+ *
+ * <p>{@code IONCLIENT_AUTOTEST=modernblocks} is {@link ModernBlocksAutoTest}.
  */
 @Mixin(Minecraft.class)
 public abstract class DevAutoTestMixin {
@@ -126,6 +129,12 @@ public abstract class DevAutoTestMixin {
     private static final boolean ionclient$CAPES_TEST = "capes".equals(System.getenv("IONCLIENT_AUTOTEST"));
 
     @Unique
+    private static final boolean ionclient$BLOCKS_TEST = "modernblocks".equals(System.getenv("IONCLIENT_AUTOTEST"));
+
+    @Unique
+    private ModernBlocksAutoTest ionclient$blocksTest;
+
+    @Unique
     private static volatile String ionclient$sent;
 
     @Unique
@@ -145,6 +154,15 @@ public abstract class DevAutoTestMixin {
 
     @Inject(method = "runTick", at = @At("TAIL"))
     private void ionclient$autoTest(CallbackInfo ci) {
+        if (ionclient$BLOCKS_TEST) {
+            if (ionclient$blocksTest == null) {
+                ionclient$blocksTest = new ModernBlocksAutoTest((Minecraft) (Object) this);
+            }
+            if (ionclient$blocksTest.tick()) {
+                shutdown();
+            }
+            return;
+        }
         if (ionclient$GLOW_TEST) {
             ionclient$glowTest();
             return;

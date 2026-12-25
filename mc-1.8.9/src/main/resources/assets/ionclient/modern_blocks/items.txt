@@ -1,0 +1,779 @@
+# tools/generate_modern_block_items.py: item, creative tab, 1.8 item id and data held in its place,
+# and the protocol version a server needs for it when that is newer than 26.2
+deepslate buildingBlocks 112 0
+cobbled_deepslate buildingBlocks 112 0
+polished_deepslate buildingBlocks 112 0
+calcite buildingBlocks 1 4
+tuff buildingBlocks 4 0
+tuff_slab buildingBlocks 44 3
+tuff_stairs buildingBlocks 67 0
+tuff_wall decorations 139 0
+chiseled_tuff buildingBlocks 98 3
+polished_tuff buildingBlocks 4 0
+polished_tuff_slab buildingBlocks 44 3
+polished_tuff_stairs buildingBlocks 67 0
+polished_tuff_wall decorations 139 0
+tuff_bricks buildingBlocks 4 0
+tuff_brick_slab buildingBlocks 44 4
+tuff_brick_stairs buildingBlocks 108 0
+tuff_brick_wall decorations 139 0
+chiseled_tuff_bricks buildingBlocks 4 0
+sulfur buildingBlocks 24 0
+potent_sulfur buildingBlocks 121 0
+sulfur_slab buildingBlocks 44 1
+sulfur_stairs buildingBlocks 128 0
+sulfur_wall decorations 139 0
+polished_sulfur buildingBlocks 44 1
+polished_sulfur_slab buildingBlocks 44 1
+polished_sulfur_stairs buildingBlocks 128 0
+polished_sulfur_wall decorations 139 0
+sulfur_bricks buildingBlocks 121 0
+sulfur_brick_slab buildingBlocks 44 1
+sulfur_brick_stairs buildingBlocks 128 0
+sulfur_brick_wall decorations 139 0
+chiseled_sulfur buildingBlocks 24 1
+cinnabar buildingBlocks 1 1
+cinnabar_slab buildingBlocks 182 0
+cinnabar_stairs buildingBlocks 180 0
+cinnabar_wall decorations 139 0
+polished_cinnabar buildingBlocks 1 2
+polished_cinnabar_slab buildingBlocks 182 0
+polished_cinnabar_stairs buildingBlocks 180 0
+polished_cinnabar_wall decorations 139 0
+cinnabar_bricks buildingBlocks 45 0
+cinnabar_brick_slab buildingBlocks 44 4
+cinnabar_brick_stairs buildingBlocks 108 0
+cinnabar_brick_wall decorations 139 0
+chiseled_cinnabar buildingBlocks 45 0
+dripstone_block buildingBlocks 1 1
+rooted_dirt buildingBlocks 3 1
+mud buildingBlocks 3 1
+crimson_nylium buildingBlocks 110 0
+warped_nylium buildingBlocks 110 0
+cherry_planks buildingBlocks 5 4
+pale_oak_planks buildingBlocks 5 2
+mangrove_planks buildingBlocks 5 4
+bamboo_planks buildingBlocks 5 2
+crimson_planks buildingBlocks 5 4
+warped_planks buildingBlocks 5 5
+bamboo_mosaic buildingBlocks 5 2
+cherry_sapling decorations 6 4
+pale_oak_sapling decorations 6 2
+mangrove_propagule decorations 31 2
+suspicious_sand decorations 12 0
+suspicious_gravel decorations 12 0
+deepslate_coal_ore buildingBlocks 16 0
+deepslate_iron_ore buildingBlocks 15 0
+copper_ore buildingBlocks 15 0
+deepslate_copper_ore buildingBlocks 15 0
+deepslate_gold_ore buildingBlocks 14 0
+deepslate_redstone_ore buildingBlocks 73 0
+deepslate_emerald_ore buildingBlocks 129 0
+deepslate_lapis_ore buildingBlocks 21 0
+deepslate_diamond_ore buildingBlocks 56 0
+nether_gold_ore buildingBlocks 14 0
+ancient_debris buildingBlocks 49 0
+raw_iron_block buildingBlocks 42 0
+raw_copper_block buildingBlocks 42 0
+raw_gold_block buildingBlocks 41 0
+heavy_core decorations 397 0
+amethyst_block buildingBlocks 155 0
+budding_amethyst buildingBlocks 155 2
+copper_block buildingBlocks 45 0
+exposed_copper buildingBlocks 45 0
+weathered_copper buildingBlocks 45 0
+oxidized_copper buildingBlocks 45 0
+waxed_copper_block buildingBlocks 45 0
+waxed_exposed_copper buildingBlocks 45 0
+waxed_weathered_copper buildingBlocks 45 0
+waxed_oxidized_copper buildingBlocks 45 0
+netherite_block buildingBlocks 49 0
+chiseled_copper buildingBlocks 45 0
+exposed_chiseled_copper buildingBlocks 45 0
+weathered_chiseled_copper buildingBlocks 45 0
+oxidized_chiseled_copper buildingBlocks 45 0
+waxed_chiseled_copper buildingBlocks 45 0
+waxed_exposed_chiseled_copper buildingBlocks 45 0
+waxed_weathered_chiseled_copper buildingBlocks 45 0
+waxed_oxidized_chiseled_copper buildingBlocks 45 0
+cut_copper buildingBlocks 45 0
+exposed_cut_copper buildingBlocks 45 0
+weathered_cut_copper buildingBlocks 45 0
+oxidized_cut_copper buildingBlocks 45 0
+waxed_cut_copper buildingBlocks 45 0
+waxed_exposed_cut_copper buildingBlocks 45 0
+waxed_weathered_cut_copper buildingBlocks 45 0
+waxed_oxidized_cut_copper buildingBlocks 45 0
+cut_copper_stairs buildingBlocks 108 0
+exposed_cut_copper_stairs buildingBlocks 108 0
+weathered_cut_copper_stairs buildingBlocks 108 0
+oxidized_cut_copper_stairs buildingBlocks 108 0
+waxed_cut_copper_stairs buildingBlocks 108 0
+waxed_exposed_cut_copper_stairs buildingBlocks 108 0
+waxed_weathered_cut_copper_stairs buildingBlocks 108 0
+waxed_oxidized_cut_copper_stairs buildingBlocks 108 0
+cut_copper_slab buildingBlocks 44 4
+exposed_cut_copper_slab buildingBlocks 44 4
+weathered_cut_copper_slab buildingBlocks 44 4
+oxidized_cut_copper_slab buildingBlocks 44 4
+waxed_cut_copper_slab buildingBlocks 44 4
+waxed_exposed_cut_copper_slab buildingBlocks 44 4
+waxed_weathered_cut_copper_slab buildingBlocks 44 4
+waxed_oxidized_cut_copper_slab buildingBlocks 44 4
+cherry_log buildingBlocks 162 0
+pale_oak_log buildingBlocks 17 2
+mangrove_log buildingBlocks 162 0
+mangrove_roots decorations 17 0
+muddy_mangrove_roots decorations 3 1
+crimson_stem buildingBlocks 162 0
+warped_stem buildingBlocks 162 1
+bamboo_block buildingBlocks 17 2
+stripped_oak_log buildingBlocks 17 0
+stripped_spruce_log buildingBlocks 17 1
+stripped_birch_log buildingBlocks 17 2
+stripped_jungle_log buildingBlocks 17 3
+stripped_acacia_log buildingBlocks 162 0
+stripped_cherry_log buildingBlocks 162 0
+stripped_dark_oak_log buildingBlocks 162 1
+stripped_pale_oak_log buildingBlocks 17 2
+stripped_mangrove_log buildingBlocks 162 0
+stripped_crimson_stem buildingBlocks 162 0
+stripped_warped_stem buildingBlocks 162 1
+stripped_oak_wood buildingBlocks 17 0
+stripped_spruce_wood buildingBlocks 17 1
+stripped_birch_wood buildingBlocks 17 2
+stripped_jungle_wood buildingBlocks 17 3
+stripped_acacia_wood buildingBlocks 162 0
+stripped_cherry_wood buildingBlocks 162 0
+stripped_dark_oak_wood buildingBlocks 162 1
+stripped_pale_oak_wood buildingBlocks 17 2
+stripped_mangrove_wood buildingBlocks 162 0
+stripped_crimson_hyphae buildingBlocks 162 0
+stripped_warped_hyphae buildingBlocks 162 1
+stripped_bamboo_block buildingBlocks 17 2
+oak_wood buildingBlocks 17 0
+spruce_wood buildingBlocks 17 1
+birch_wood buildingBlocks 17 2
+jungle_wood buildingBlocks 17 3
+acacia_wood buildingBlocks 162 0
+cherry_wood buildingBlocks 162 0
+pale_oak_wood buildingBlocks 17 2
+dark_oak_wood buildingBlocks 162 1
+mangrove_wood buildingBlocks 162 0
+crimson_hyphae buildingBlocks 162 0
+warped_hyphae buildingBlocks 162 1
+cherry_leaves decorations 18 0
+pale_oak_leaves decorations 18 2
+mangrove_leaves decorations 161 0
+azalea_leaves decorations 18 0
+flowering_azalea_leaves decorations 18 0
+tinted_glass buildingBlocks 95 15
+bush decorations 31 1
+azalea decorations 18 0
+flowering_azalea decorations 18 0
+firefly_bush decorations 31 1
+short_dry_grass decorations 31 1
+tall_dry_grass decorations 31 1
+seagrass decorations 31 1
+sea_pickle decorations 351 0
+golden_dandelion buildingBlocks 37 0
+open_eyeblossom decorations 38 4
+closed_eyeblossom decorations 38 1
+cornflower decorations 38 1
+lily_of_the_valley decorations 38 6
+wither_rose decorations 39 0
+torchflower decorations 38 4
+pitcher_plant decorations 175 1
+spore_blossom decorations 175 0
+crimson_fungus decorations 40 0
+warped_fungus decorations 39 0
+crimson_roots decorations 372 0
+warped_roots decorations 372 0
+nether_sprouts decorations 31 1
+weeping_vines decorations 106 0
+twisting_vines decorations 106 0
+kelp decorations 175 3
+pink_petals decorations 31 2
+wildflowers decorations 31 2
+leaf_litter decorations 31 2
+moss_carpet decorations 171 13
+moss_block buildingBlocks 2 0
+pale_moss_carpet decorations 1 0
+pale_hanging_moss decorations 31 2
+pale_moss_block buildingBlocks 2 0
+hanging_roots decorations 31 2
+big_dripleaf decorations 18 0
+small_dripleaf decorations 31 2
+bamboo decorations 160 5
+cherry_slab buildingBlocks 126 4
+pale_oak_slab buildingBlocks 126 2
+mangrove_slab buildingBlocks 126 4
+bamboo_slab buildingBlocks 126 2
+bamboo_mosaic_slab buildingBlocks 126 2
+crimson_slab buildingBlocks 126 4
+warped_slab buildingBlocks 126 5
+stone_slab buildingBlocks 44 0
+cut_sandstone_slab buildingBlocks 44 1
+mud_brick_slab buildingBlocks 44 4
+cut_red_sandstone_slab buildingBlocks 182 0
+purpur_slab buildingBlocks 44 7
+prismarine_slab buildingBlocks 44 3
+prismarine_brick_slab buildingBlocks 44 4
+dark_prismarine_slab buildingBlocks 44 5
+smooth_quartz buildingBlocks 44 7
+smooth_red_sandstone buildingBlocks 182 0
+smooth_sandstone buildingBlocks 44 1
+smooth_stone buildingBlocks 44 0
+acacia_shelf decorations 5 4
+bamboo_shelf decorations 5 2
+birch_shelf decorations 5 2
+cherry_shelf decorations 5 4
+crimson_shelf decorations 5 4
+dark_oak_shelf decorations 5 5
+jungle_shelf decorations 5 3
+mangrove_shelf decorations 5 4
+oak_shelf decorations 5 0
+pale_oak_shelf decorations 5 2
+spruce_shelf decorations 5 1
+warped_shelf decorations 5 5
+chiseled_bookshelf buildingBlocks 47 0
+decorated_pot decorations 45 0
+end_rod decorations 160 0
+chorus_plant decorations 35 10
+chorus_flower decorations 35 2
+purpur_block buildingBlocks 155 0
+purpur_pillar buildingBlocks 155 2
+purpur_stairs buildingBlocks 156 0
+creaking_heart decorations 17 0
+cactus_flower decorations 31 2
+cherry_fence decorations 192 0
+pale_oak_fence decorations 189 0
+mangrove_fence decorations 192 0
+bamboo_fence decorations 189 0
+crimson_fence decorations 192 0
+warped_fence decorations 191 0
+pumpkin buildingBlocks 86 0
+soul_soil buildingBlocks 3 0
+basalt buildingBlocks 159 7
+polished_basalt buildingBlocks 159 7
+smooth_basalt buildingBlocks 159 7
+soul_torch decorations 50 0
+copper_torch decorations 50 0
+infested_deepslate buildingBlocks 16 0
+packed_mud buildingBlocks 45 0
+mud_bricks buildingBlocks 45 0
+deepslate_bricks buildingBlocks 112 0
+cracked_deepslate_bricks buildingBlocks 112 0
+deepslate_tiles buildingBlocks 112 0
+cracked_deepslate_tiles buildingBlocks 112 0
+chiseled_deepslate buildingBlocks 112 0
+reinforced_deepslate buildingBlocks 49 0
+mushroom_stem buildingBlocks 99 0
+copper_bars decorations 101 0
+exposed_copper_bars decorations 101 0
+weathered_copper_bars decorations 101 0
+oxidized_copper_bars decorations 101 0
+waxed_copper_bars decorations 101 0
+waxed_exposed_copper_bars decorations 101 0
+waxed_weathered_copper_bars decorations 101 0
+waxed_oxidized_copper_bars decorations 101 0
+iron_chain decorations 101 0
+copper_chain decorations 101 0
+exposed_copper_chain decorations 101 0
+weathered_copper_chain decorations 101 0
+oxidized_copper_chain decorations 101 0
+waxed_copper_chain decorations 101 0
+waxed_exposed_copper_chain decorations 101 0
+waxed_weathered_copper_chain decorations 101 0
+waxed_oxidized_copper_chain decorations 101 0
+glow_lichen decorations 1 0
+resin_clump decorations 1 0
+resin_block buildingBlocks 45 0
+resin_bricks buildingBlocks 45 0
+resin_brick_stairs buildingBlocks 108 0
+resin_brick_slab buildingBlocks 44 4
+resin_brick_wall decorations 139 0
+chiseled_resin_bricks buildingBlocks 45 0
+mud_brick_stairs buildingBlocks 108 0
+cracked_nether_bricks buildingBlocks 112 0
+chiseled_nether_bricks buildingBlocks 112 0
+sculk buildingBlocks 35 15
+sculk_vein decorations 1 0
+sculk_catalyst buildingBlocks 121 0
+sculk_shrieker buildingBlocks 120 0
+end_stone_bricks buildingBlocks 121 0
+cherry_stairs buildingBlocks 163 0
+pale_oak_stairs buildingBlocks 135 0
+mangrove_stairs buildingBlocks 163 0
+bamboo_stairs buildingBlocks 135 0
+bamboo_mosaic_stairs buildingBlocks 135 0
+crimson_stairs buildingBlocks 163 0
+warped_stairs buildingBlocks 164 0
+brick_wall decorations 139 0
+prismarine_wall decorations 139 0
+red_sandstone_wall decorations 139 0
+mossy_stone_brick_wall decorations 139 1
+granite_wall decorations 139 0
+stone_brick_wall decorations 139 0
+mud_brick_wall decorations 139 0
+nether_brick_wall decorations 139 0
+andesite_wall decorations 139 0
+red_nether_brick_wall decorations 139 0
+sandstone_wall decorations 139 0
+end_stone_brick_wall decorations 139 0
+diorite_wall decorations 139 0
+blackstone_wall decorations 139 0
+polished_blackstone_wall decorations 139 0
+polished_blackstone_brick_wall decorations 139 0
+cobbled_deepslate_wall decorations 139 0
+polished_deepslate_wall decorations 139 0
+deepslate_brick_wall decorations 139 0
+deepslate_tile_wall decorations 139 0
+quartz_bricks buildingBlocks 155 0
+light buildingBlocks 1 0
+dirt_path buildingBlocks 2 0
+prismarine_stairs buildingBlocks 67 0
+prismarine_brick_stairs buildingBlocks 108 0
+dark_prismarine_stairs buildingBlocks 109 0
+repeating_command_block buildingBlocks 137 0
+chain_command_block buildingBlocks 137 0
+magma_block buildingBlocks 159 1
+nether_wart_block buildingBlocks 159 14
+warped_wart_block buildingBlocks 35 9
+red_nether_bricks buildingBlocks 112 0
+bone_block buildingBlocks 155 0
+structure_void buildingBlocks 1 0
+shulker_box decorations 158 0
+white_shulker_box decorations 158 0
+orange_shulker_box decorations 158 0
+magenta_shulker_box decorations 158 0
+light_blue_shulker_box decorations 158 0
+yellow_shulker_box decorations 158 0
+lime_shulker_box decorations 158 0
+pink_shulker_box decorations 158 0
+gray_shulker_box decorations 158 0
+light_gray_shulker_box decorations 158 0
+cyan_shulker_box decorations 158 0
+purple_shulker_box decorations 158 0
+blue_shulker_box decorations 158 0
+brown_shulker_box decorations 158 0
+green_shulker_box decorations 158 0
+red_shulker_box decorations 158 0
+black_shulker_box decorations 158 0
+white_glazed_terracotta buildingBlocks 159 0
+orange_glazed_terracotta buildingBlocks 159 1
+magenta_glazed_terracotta buildingBlocks 159 2
+light_blue_glazed_terracotta buildingBlocks 159 3
+yellow_glazed_terracotta buildingBlocks 159 4
+lime_glazed_terracotta buildingBlocks 159 5
+pink_glazed_terracotta buildingBlocks 159 6
+gray_glazed_terracotta buildingBlocks 159 7
+light_gray_glazed_terracotta buildingBlocks 159 8
+cyan_glazed_terracotta buildingBlocks 159 9
+purple_glazed_terracotta buildingBlocks 159 10
+blue_glazed_terracotta buildingBlocks 159 11
+brown_glazed_terracotta buildingBlocks 159 12
+green_glazed_terracotta buildingBlocks 159 13
+red_glazed_terracotta buildingBlocks 159 14
+black_glazed_terracotta buildingBlocks 159 15
+white_concrete buildingBlocks 159 0
+orange_concrete buildingBlocks 159 1
+magenta_concrete buildingBlocks 159 2
+light_blue_concrete buildingBlocks 159 3
+yellow_concrete buildingBlocks 159 4
+lime_concrete buildingBlocks 159 5
+pink_concrete buildingBlocks 159 6
+gray_concrete buildingBlocks 159 7
+light_gray_concrete buildingBlocks 159 8
+cyan_concrete buildingBlocks 159 9
+purple_concrete buildingBlocks 159 10
+blue_concrete buildingBlocks 159 11
+brown_concrete buildingBlocks 159 12
+green_concrete buildingBlocks 159 13
+red_concrete buildingBlocks 159 14
+black_concrete buildingBlocks 159 15
+white_concrete_powder buildingBlocks 35 0
+orange_concrete_powder buildingBlocks 35 1
+magenta_concrete_powder buildingBlocks 35 2
+light_blue_concrete_powder buildingBlocks 35 3
+yellow_concrete_powder buildingBlocks 35 4
+lime_concrete_powder buildingBlocks 35 5
+pink_concrete_powder buildingBlocks 35 6
+gray_concrete_powder buildingBlocks 35 7
+light_gray_concrete_powder buildingBlocks 35 8
+cyan_concrete_powder buildingBlocks 35 9
+purple_concrete_powder buildingBlocks 35 10
+blue_concrete_powder buildingBlocks 35 11
+brown_concrete_powder buildingBlocks 35 12
+green_concrete_powder buildingBlocks 35 13
+red_concrete_powder buildingBlocks 35 14
+black_concrete_powder buildingBlocks 35 15
+turtle_egg decorations 351 0
+sniffer_egg decorations 159 14
+dried_ghast decorations 35 10
+dead_tube_coral_block buildingBlocks 35 8
+dead_brain_coral_block buildingBlocks 35 8
+dead_bubble_coral_block buildingBlocks 35 8
+dead_fire_coral_block buildingBlocks 35 8
+dead_horn_coral_block buildingBlocks 35 8
+tube_coral_block buildingBlocks 35 11
+brain_coral_block buildingBlocks 35 6
+bubble_coral_block buildingBlocks 35 10
+fire_coral_block buildingBlocks 35 14
+horn_coral_block buildingBlocks 35 4
+tube_coral decorations 31 1
+brain_coral decorations 31 1
+bubble_coral decorations 31 1
+fire_coral decorations 31 1
+horn_coral decorations 31 1
+dead_brain_coral decorations 31 1
+dead_bubble_coral decorations 31 1
+dead_fire_coral decorations 31 1
+dead_horn_coral decorations 31 1
+dead_tube_coral decorations 31 1
+tube_coral_fan decorations 31 2
+brain_coral_fan decorations 31 2
+bubble_coral_fan decorations 31 2
+fire_coral_fan decorations 31 2
+horn_coral_fan decorations 31 2
+dead_tube_coral_fan decorations 31 0
+dead_brain_coral_fan decorations 31 0
+dead_bubble_coral_fan decorations 31 0
+dead_fire_coral_fan decorations 31 0
+dead_horn_coral_fan decorations 31 0
+blue_ice buildingBlocks 174 0
+conduit decorations 138 0
+polished_granite_stairs buildingBlocks 109 0
+smooth_red_sandstone_stairs buildingBlocks 180 0
+mossy_stone_brick_stairs buildingBlocks 109 0
+polished_diorite_stairs buildingBlocks 156 0
+mossy_cobblestone_stairs buildingBlocks 67 0
+end_stone_brick_stairs buildingBlocks 128 0
+stone_stairs buildingBlocks 109 0
+smooth_sandstone_stairs buildingBlocks 128 0
+smooth_quartz_stairs buildingBlocks 156 0
+granite_stairs buildingBlocks 180 0
+andesite_stairs buildingBlocks 67 0
+red_nether_brick_stairs buildingBlocks 108 0
+polished_andesite_stairs buildingBlocks 109 0
+diorite_stairs buildingBlocks 156 0
+cobbled_deepslate_stairs buildingBlocks 108 0
+polished_deepslate_stairs buildingBlocks 108 0
+deepslate_brick_stairs buildingBlocks 108 0
+deepslate_tile_stairs buildingBlocks 114 0
+polished_granite_slab buildingBlocks 44 4
+smooth_red_sandstone_slab buildingBlocks 182 0
+mossy_stone_brick_slab buildingBlocks 44 5
+polished_diorite_slab buildingBlocks 44 7
+mossy_cobblestone_slab buildingBlocks 44 3
+end_stone_brick_slab buildingBlocks 44 1
+smooth_sandstone_slab buildingBlocks 44 1
+smooth_quartz_slab buildingBlocks 44 7
+granite_slab buildingBlocks 182 0
+andesite_slab buildingBlocks 44 3
+red_nether_brick_slab buildingBlocks 44 4
+polished_andesite_slab buildingBlocks 44 5
+diorite_slab buildingBlocks 44 7
+cobbled_deepslate_slab buildingBlocks 44 4
+polished_deepslate_slab buildingBlocks 44 4
+deepslate_brick_slab buildingBlocks 44 4
+deepslate_tile_slab buildingBlocks 44 6
+scaffolding decorations 170 0
+honey_block buildingBlocks 165 0
+observer redstone 23 0
+lectern decorations 47 0
+target redstone 170 0
+lightning_rod redstone 160 0
+exposed_lightning_rod redstone 160 0
+weathered_lightning_rod redstone 160 0
+oxidized_lightning_rod redstone 160 0
+waxed_lightning_rod redstone 160 0
+waxed_exposed_lightning_rod redstone 160 0
+waxed_weathered_lightning_rod redstone 160 0
+waxed_oxidized_lightning_rod redstone 160 0
+sculk_sensor redstone 44 5
+calibrated_sculk_sensor redstone 44 5
+polished_blackstone_button redstone 77 0
+spruce_button redstone 143 0
+birch_button redstone 143 0
+jungle_button redstone 143 0
+acacia_button redstone 143 0
+cherry_button redstone 143 0
+dark_oak_button redstone 143 0
+pale_oak_button redstone 143 0
+mangrove_button redstone 143 0
+bamboo_button redstone 143 0
+crimson_button redstone 143 0
+warped_button redstone 143 0
+polished_blackstone_pressure_plate redstone 70 0
+spruce_pressure_plate redstone 72 0
+birch_pressure_plate redstone 72 0
+jungle_pressure_plate redstone 72 0
+acacia_pressure_plate redstone 72 0
+cherry_pressure_plate redstone 72 0
+dark_oak_pressure_plate redstone 72 0
+pale_oak_pressure_plate redstone 72 0
+mangrove_pressure_plate redstone 72 0
+bamboo_pressure_plate redstone 72 0
+crimson_pressure_plate redstone 72 0
+warped_pressure_plate redstone 72 0
+cherry_door redstone 430 0
+pale_oak_door redstone 428 0
+mangrove_door redstone 430 0
+bamboo_door redstone 428 0
+crimson_door redstone 430 0
+warped_door redstone 431 0
+copper_door redstone 330 0
+exposed_copper_door redstone 330 0
+weathered_copper_door redstone 330 0
+oxidized_copper_door redstone 330 0
+waxed_copper_door redstone 330 0
+waxed_exposed_copper_door redstone 330 0
+waxed_weathered_copper_door redstone 330 0
+waxed_oxidized_copper_door redstone 330 0
+spruce_trapdoor redstone 96 0
+birch_trapdoor redstone 96 0
+jungle_trapdoor redstone 96 0
+acacia_trapdoor redstone 96 0
+cherry_trapdoor redstone 96 0
+dark_oak_trapdoor redstone 96 0
+pale_oak_trapdoor redstone 96 0
+mangrove_trapdoor redstone 96 0
+bamboo_trapdoor redstone 96 0
+crimson_trapdoor redstone 96 0
+warped_trapdoor redstone 96 0
+copper_trapdoor redstone 167 0
+exposed_copper_trapdoor redstone 167 0
+weathered_copper_trapdoor redstone 167 0
+oxidized_copper_trapdoor redstone 167 0
+waxed_copper_trapdoor redstone 167 0
+waxed_exposed_copper_trapdoor redstone 167 0
+waxed_weathered_copper_trapdoor redstone 167 0
+waxed_oxidized_copper_trapdoor redstone 167 0
+cherry_fence_gate redstone 187 0
+pale_oak_fence_gate redstone 184 0
+mangrove_fence_gate redstone 187 0
+bamboo_fence_gate redstone 184 0
+crimson_fence_gate redstone 187 0
+warped_fence_gate redstone 186 0
+structure_block buildingBlocks 137 0
+jigsaw buildingBlocks 137 0
+test_block buildingBlocks 137 0
+test_instance_block buildingBlocks 137 0
+spruce_sign decorations 323 0
+birch_sign decorations 323 0
+jungle_sign decorations 323 0
+acacia_sign decorations 323 0
+cherry_sign decorations 323 0
+dark_oak_sign decorations 323 0
+pale_oak_sign decorations 323 0
+mangrove_sign decorations 323 0
+bamboo_sign decorations 323 0
+crimson_sign decorations 323 0
+warped_sign decorations 323 0
+oak_hanging_sign decorations 323 0
+spruce_hanging_sign decorations 323 0
+birch_hanging_sign decorations 323 0
+jungle_hanging_sign decorations 323 0
+acacia_hanging_sign decorations 323 0
+cherry_hanging_sign decorations 323 0
+dark_oak_hanging_sign decorations 323 0
+pale_oak_hanging_sign decorations 323 0
+mangrove_hanging_sign decorations 323 0
+bamboo_hanging_sign decorations 323 0
+crimson_hanging_sign decorations 323 0
+warped_hanging_sign decorations 323 0
+dried_kelp_block buildingBlocks 170 0
+crafter redstone 58 0
+dragon_head decorations 397 0
+piglin_head decorations 397 0
+loom decorations 58 0
+composter decorations 380 0
+barrel decorations 23 0
+smoker decorations 61 0
+blast_furnace decorations 61 0
+cartography_table decorations 58 0
+fletching_table decorations 58 0
+grindstone buildingBlocks 145 0
+smithing_table decorations 58 0
+stonecutter decorations 58 0
+bell decorations 41 0
+lantern decorations 123 0
+soul_lantern decorations 123 0
+copper_lantern decorations 123 0
+exposed_copper_lantern decorations 123 0
+weathered_copper_lantern decorations 123 0
+oxidized_copper_lantern decorations 123 0
+waxed_copper_lantern decorations 123 0
+waxed_exposed_copper_lantern decorations 123 0
+waxed_weathered_copper_lantern decorations 123 0
+waxed_oxidized_copper_lantern decorations 123 0
+campfire decorations 1 0
+soul_campfire decorations 1 0
+shroomlight buildingBlocks 91 0
+bee_nest decorations 158 0
+beehive decorations 23 0
+honeycomb_block buildingBlocks 35 4
+lodestone decorations 155 1
+crying_obsidian buildingBlocks 49 0
+blackstone buildingBlocks 112 0
+blackstone_slab buildingBlocks 44 6
+blackstone_stairs buildingBlocks 114 0
+gilded_blackstone buildingBlocks 112 0
+polished_blackstone buildingBlocks 112 0
+polished_blackstone_slab buildingBlocks 44 4
+polished_blackstone_stairs buildingBlocks 108 0
+chiseled_polished_blackstone buildingBlocks 112 0
+polished_blackstone_bricks buildingBlocks 112 0
+polished_blackstone_brick_slab buildingBlocks 44 4
+polished_blackstone_brick_stairs buildingBlocks 108 0
+cracked_polished_blackstone_bricks buildingBlocks 112 0
+respawn_anchor decorations 49 0
+candle decorations 351 0
+white_candle decorations 351 0
+orange_candle decorations 351 0
+magenta_candle decorations 351 0
+light_blue_candle decorations 351 0
+yellow_candle decorations 351 0
+lime_candle decorations 351 0
+pink_candle decorations 351 0
+gray_candle decorations 351 0
+light_gray_candle decorations 351 0
+cyan_candle decorations 351 0
+purple_candle decorations 351 0
+blue_candle decorations 351 0
+brown_candle decorations 351 0
+green_candle decorations 351 0
+red_candle decorations 351 0
+black_candle decorations 351 0
+small_amethyst_bud decorations 31 2
+medium_amethyst_bud decorations 31 2
+large_amethyst_bud decorations 31 2
+amethyst_cluster decorations 31 2
+pointed_dripstone decorations 139 0
+sulfur_spike buildingBlocks 139 0
+ochre_froglight decorations 169 0
+verdant_froglight decorations 169 0
+pearlescent_froglight decorations 169 0
+frogspawn decorations 1 0
+copper_grate decorations 52 0
+exposed_copper_grate decorations 52 0
+weathered_copper_grate decorations 52 0
+oxidized_copper_grate decorations 52 0
+waxed_copper_grate decorations 52 0
+waxed_exposed_copper_grate decorations 52 0
+waxed_weathered_copper_grate decorations 52 0
+waxed_oxidized_copper_grate decorations 52 0
+copper_bulb redstone 123 0
+exposed_copper_bulb redstone 123 0
+weathered_copper_bulb redstone 123 0
+oxidized_copper_bulb redstone 123 0
+waxed_copper_bulb redstone 123 0
+waxed_exposed_copper_bulb redstone 123 0
+waxed_weathered_copper_bulb redstone 123 0
+waxed_oxidized_copper_bulb redstone 123 0
+copper_chest decorations 54 0
+exposed_copper_chest decorations 54 0
+weathered_copper_chest decorations 54 0
+oxidized_copper_chest decorations 54 0
+waxed_copper_chest decorations 54 0
+waxed_exposed_copper_chest decorations 54 0
+waxed_weathered_copper_chest decorations 54 0
+waxed_oxidized_copper_chest decorations 54 0
+copper_golem_statue decorations 45 0
+exposed_copper_golem_statue decorations 45 0
+weathered_copper_golem_statue decorations 45 0
+oxidized_copper_golem_statue decorations 45 0
+waxed_copper_golem_statue decorations 45 0
+waxed_exposed_copper_golem_statue decorations 45 0
+waxed_weathered_copper_golem_statue decorations 45 0
+waxed_oxidized_copper_golem_statue decorations 45 0
+trial_spawner decorations 52 0
+vault decorations 52 0
+black_concrete_slab buildingBlocks 44 6 777
+black_concrete_stairs buildingBlocks 114 0 777
+black_wool_slab buildingBlocks 44 6 777
+black_wool_stairs buildingBlocks 114 0 777
+blue_concrete_slab buildingBlocks 126 5 777
+blue_concrete_stairs buildingBlocks 164 0 777
+blue_wool_slab buildingBlocks 126 5 777
+blue_wool_stairs buildingBlocks 164 0 777
+brown_concrete_slab buildingBlocks 126 1 777
+brown_concrete_stairs buildingBlocks 134 0 777
+brown_wool_slab buildingBlocks 126 1 777
+brown_wool_stairs buildingBlocks 134 0 777
+cyan_concrete_slab buildingBlocks 44 4 777
+cyan_concrete_stairs buildingBlocks 108 0 777
+cyan_wool_slab buildingBlocks 44 4 777
+cyan_wool_stairs buildingBlocks 108 0 777
+gray_concrete_slab buildingBlocks 44 3 777
+gray_concrete_stairs buildingBlocks 67 0 777
+gray_wool_slab buildingBlocks 44 3 777
+gray_wool_stairs buildingBlocks 67 0 777
+green_concrete_slab buildingBlocks 44 3 777
+green_concrete_stairs buildingBlocks 67 0 777
+green_wool_slab buildingBlocks 44 3 777
+green_wool_stairs buildingBlocks 67 0 777
+light_blue_concrete_slab buildingBlocks 44 4 777
+light_blue_concrete_stairs buildingBlocks 108 0 777
+light_blue_wool_slab buildingBlocks 44 4 777
+light_blue_wool_stairs buildingBlocks 108 0 777
+light_gray_concrete_slab buildingBlocks 44 0 777
+light_gray_concrete_stairs buildingBlocks 109 0 777
+light_gray_wool_slab buildingBlocks 44 0 777
+light_gray_wool_stairs buildingBlocks 109 0 777
+lime_concrete_slab buildingBlocks 44 3 777
+lime_concrete_stairs buildingBlocks 67 0 777
+lime_wool_slab buildingBlocks 44 3 777
+lime_wool_stairs buildingBlocks 67 0 777
+magenta_concrete_slab buildingBlocks 44 7 777
+magenta_concrete_stairs buildingBlocks 156 0 777
+magenta_wool_slab buildingBlocks 44 7 777
+magenta_wool_stairs buildingBlocks 156 0 777
+orange_concrete_slab buildingBlocks 126 4 777
+orange_concrete_stairs buildingBlocks 163 0 777
+orange_poplar_leaves decorations 18 0 777
+orange_wool_slab buildingBlocks 126 4 777
+orange_wool_stairs buildingBlocks 163 0 777
+pink_concrete_slab buildingBlocks 126 4 777
+pink_concrete_stairs buildingBlocks 163 0 777
+pink_wool_slab buildingBlocks 126 4 777
+pink_wool_stairs buildingBlocks 163 0 777
+poplar_button redstone 143 0 777
+poplar_door redstone 428 0 777
+poplar_fence decorations 189 0 777
+poplar_fence_gate redstone 184 0 777
+poplar_hanging_sign decorations 323 0 777
+poplar_log buildingBlocks 17 2 777
+poplar_planks buildingBlocks 5 2 777
+poplar_pressure_plate redstone 72 0 777
+poplar_sapling decorations 6 2 777
+poplar_shelf decorations 5 2 777
+poplar_sign decorations 323 0 777
+poplar_slab buildingBlocks 126 2 777
+poplar_stairs buildingBlocks 135 0 777
+poplar_trapdoor redstone 96 0 777
+poplar_wood buildingBlocks 17 2 777
+purple_concrete_slab buildingBlocks 44 7 777
+purple_concrete_stairs buildingBlocks 156 0 777
+purple_wool_slab buildingBlocks 44 7 777
+purple_wool_stairs buildingBlocks 156 0 777
+red_concrete_slab buildingBlocks 44 4 777
+red_concrete_stairs buildingBlocks 108 0 777
+red_poplar_leaves decorations 18 0 777
+red_shrub buildingBlocks 372 0 777
+red_wool_slab buildingBlocks 44 4 777
+red_wool_stairs buildingBlocks 108 0 777
+shelf_mushroom decorations 351 0 777
+straw_bed decorations 355 0 777
+stripped_poplar_log buildingBlocks 17 2 777
+stripped_poplar_wood buildingBlocks 17 2 777
+white_concrete_slab buildingBlocks 44 7 777
+white_concrete_stairs buildingBlocks 156 0 777
+white_wool_slab buildingBlocks 44 7 777
+white_wool_stairs buildingBlocks 156 0 777
+yellow_concrete_slab buildingBlocks 44 1 777
+yellow_concrete_stairs buildingBlocks 128 0 777
+yellow_poplar_leaves decorations 18 0 777
+yellow_wool_slab buildingBlocks 44 1 777
+yellow_wool_stairs buildingBlocks 128 0 777

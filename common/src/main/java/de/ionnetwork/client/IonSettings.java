@@ -50,6 +50,8 @@ public final class IonSettings {
     private static volatile boolean pinServer = true;
     private static volatile boolean matchDesktopScale = true;
     private static volatile boolean modernTextures = true;
+    private static volatile boolean modernBlocks = true;
+    private static volatile boolean creativeModernBlocks = true;
     private static volatile String steamKeyboard = IonSteamKeyboard.AUTO;
     private static volatile int chatLift = 60;
     private static volatile boolean feedbackNotices = true;
@@ -274,6 +276,30 @@ public final class IonSettings {
         modernTextures = value;
     }
 
+    /**
+     * 1.8.9 only: whether blocks newer than 1.8 are drawn as themselves (true) or as the 1.8 blocks
+     * that stand in for them.
+     */
+    public static boolean modernBlocks() {
+        return modernBlocks;
+    }
+
+    public static void setModernBlocks(boolean value) {
+        modernBlocks = value;
+    }
+
+    /**
+     * 1.8.9 only: whether the creative inventory lists the blocks newer than 1.8 too, where the server
+     * has them. The lever beside it; a server can override it.
+     */
+    public static boolean creativeModernBlocks() {
+        return creativeModernBlocks;
+    }
+
+    public static void setCreativeModernBlocks(boolean value) {
+        creativeModernBlocks = value;
+    }
+
     /** {@link IonSteamKeyboard#AUTO}, {@link IonSteamKeyboard#ON} or {@link IonSteamKeyboard#OFF}. */
     public static String steamKeyboard() {
         return steamKeyboard;
@@ -320,6 +346,8 @@ public final class IonSettings {
         pinServer = bool(json, "pinServer", pinServer);
         matchDesktopScale = bool(json, "matchDesktopScale", matchDesktopScale);
         modernTextures = bool(json, "modernTextures", modernTextures);
+        modernBlocks = bool(json, "modernBlocks", modernBlocks);
+        creativeModernBlocks = bool(json, "creativeModernBlocks", creativeModernBlocks);
         steamKeyboard = string(json, "steamKeyboard", steamKeyboard);
         chatLift = integer(json, "chatLift", chatLift);
         feedbackNotices = bool(json, "feedbackNotices", feedbackNotices);
@@ -355,6 +383,8 @@ public final class IonSettings {
         json.addProperty("pinServer", pinServer);
         json.addProperty("matchDesktopScale", matchDesktopScale);
         json.addProperty("modernTextures", modernTextures);
+        json.addProperty("modernBlocks", modernBlocks);
+        json.addProperty("creativeModernBlocks", creativeModernBlocks);
         json.addProperty("steamKeyboard", steamKeyboard);
         json.addProperty("chatLift", chatLift);
         json.addProperty("feedbackNotices", feedbackNotices);

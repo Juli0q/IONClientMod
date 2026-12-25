@@ -39,8 +39,10 @@ public final class ModernTextures {
 
     /**
      * @param onBuilt run on the worker thread after a newly built pack was moved into place
+     * @param onJar   run on the worker thread when the client jar was not on the disk at the start and
+     *                now is, after {@code onBuilt}; null to leave a missing jar alone
      */
-    public static void start(File gameDir, ModernTexturePack.Legacy legacy, Runnable onBuilt) {
+    public static void start(File gameDir, ModernTexturePack.Legacy legacy, Runnable onBuilt, Runnable onJar) {
         if (!enabled()) {
             return;
         }
@@ -54,10 +56,15 @@ public final class ModernTextures {
             }
         }
 
+        boolean hadJar = ModernTextureSource.find(gameDir) != null;
         Thread worker = new Thread(() -> {
             try {
                 if (update(gameDir, pack, pending, legacy)) {
                     onBuilt.run();
+                }
+                if (!hadJar && onJar != null) {
+                    ModernTextureSource.resolve(gameDir);
+                    onJar.run();
                 }
             } catch (Throwable t) {
                 IonClient.LOGGER.warn("Could not prepare the modern texture pack", t);

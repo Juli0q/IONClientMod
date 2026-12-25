@@ -333,7 +333,8 @@ public final class ModernTexturePack {
         }
     }
 
-    private static BufferedImage readImage(ZipFile modern, String path) throws IOException {
+    /** The texture {@code path} ({@code block/stone}) with the colours and holes the modern game shows, or null. */
+    public static BufferedImage readImage(ZipFile modern, String path) throws IOException {
         ZipEntry entry = modern.getEntry(TEXTURES + path + ".png");
         if (entry == null) {
             return null;
@@ -380,6 +381,26 @@ public final class ModernTexturePack {
             }
         }
         return argb;
+    }
+
+    /**
+     * The texture {@code path} as a PNG file 1.8.9 reads the way the modern game does: the original
+     * file where the two agree, which is nearly always, otherwise {@link #readImage}'s result.
+     */
+    public static byte[] readPng(ZipFile modern, String path) throws IOException {
+        ZipEntry entry = modern.getEntry(TEXTURES + path + ".png");
+        if (entry == null) {
+            return null;
+        }
+        byte[] png = read(modern, entry);
+        int colorType = png.length > 25 ? png[25] & 0xFF : -1;
+        boolean grey = colorType == 0 || colorType == 4;
+        if (!grey && transparentKey(png) == null) {
+            return png;
+        }
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(readImage(modern, path), "png", out);
+        return out.toByteArray();
     }
 
     /** The tRNS colour key of a grey (one sample) or RGB (three samples) PNG, or null when it has none. */
@@ -445,7 +466,7 @@ public final class ModernTexturePack {
         zip.closeEntry();
     }
 
-    private static byte[] read(ZipFile zip, ZipEntry entry) throws IOException {
+    static byte[] read(ZipFile zip, ZipEntry entry) throws IOException {
         try (InputStream in = zip.getInputStream(entry)) {
             return readAll(in);
         }

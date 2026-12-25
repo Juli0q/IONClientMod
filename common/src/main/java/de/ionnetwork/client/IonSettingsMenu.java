@@ -201,7 +201,7 @@ public final class IonSettingsMenu {
      * @param desktopScale the desktop scale factor when the version supports matching it (1.8.9),
      *                     or {@code 0} to leave the option out; {@code 1} shows it disabled, since
      *                     only the LWJGL3 runtime reports a scaled desktop
-     * @param modernTextures whether the version builds the modern texture pack (1.8.9)
+     * @param modernTextures whether the version builds the modern texture pack and draws modern blocks (1.8.9)
      */
     public static List<Section> sections(double desktopScale, boolean modernTextures) {
         List<Section> sections = new ArrayList<>();
@@ -212,6 +212,7 @@ public final class IonSettingsMenu {
         }
         if (modernTextures) {
             display.add(modernTextures());
+            display.add(modernBlocks());
         }
         if (!display.isEmpty()) {
             sections.add(new Section("Display", display.toArray(new Item[0])));
@@ -535,6 +536,12 @@ public final class IonSettingsMenu {
         return toggle("Modern Textures", "Swaps the block and item textures for today's Minecraft ones. It is the "
                 + "\"ION Modern Textures\" resource pack, so you can also turn it on or off in Resource Packs.",
                 true, false, IonSettings::modernTextures, IonSettings::setModernTextures);
+    }
+
+    private static Choice modernBlocks() {
+        return toggle("Modern Blocks", "Shows blocks newer than 1.8 as they really look, on servers that support it. "
+                + "OFF shows the 1.8 blocks other 1.8 players see in their place.",
+                true, false, IonSettings::modernBlocks, IonSettings::setModernBlocks);
     }
 
     private static Choice steamKeyboard() {

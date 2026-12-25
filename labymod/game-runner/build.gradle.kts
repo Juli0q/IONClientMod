@@ -15,10 +15,15 @@ sourceSets {
     named("v1_8_9") {
         java.srcDir(shared189)
         // The addon's own GlCompat (LWJGL 3) stands in for mc-1.8.9's (LWJGL 2).
-        java.exclude { it.file.toPath().startsWith(shared189.toPath()) && it.name == "GlCompat.java" }
+        // So does its own IonBlocks: no modern blocks here, LabyMod's Mixin cannot compile their accessors.
+        java.exclude {
+            it.file.toPath().startsWith(shared189.toPath()) && it.name in setOf("GlCompat.java", "IonBlocks.java")
+        }
         java.include(
             "de/ionnetwork/client/laby/**",
             "de/ionnetwork/client/IonClient.java",
+            "de/ionnetwork/client/IonBlocks.java",
+            "de/ionnetwork/client/IonServerChannels.java",
             // Modern sound names
             "de/ionnetwork/client/sound/**",
             "de/ionnetwork/client/mixin/SoundHandlerMixin.java",
