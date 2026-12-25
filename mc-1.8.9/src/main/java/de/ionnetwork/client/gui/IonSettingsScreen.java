@@ -6,6 +6,7 @@ import de.ionnetwork.client.IonSettings;
 import de.ionnetwork.client.IonSettingsMenu;
 import de.ionnetwork.client.game.IonGame;
 import de.ionnetwork.client.hud.HudEditorScreen;
+import de.ionnetwork.client.macros.MacroListScreen;
 import de.ionnetwork.client.textures.ModernTextures;
 import de.ionnetwork.client.textures.ModernTexturesSelection;
 import net.minecraft.client.Minecraft;
@@ -171,6 +172,9 @@ public class IonSettingsScreen extends GuiScreen {
         } else if (item instanceof IonSettingsMenu.Action
                 && IonSettingsMenu.ACTION_HUD_EDITOR.equals(((IonSettingsMenu.Action) item).id)) {
             mc.displayGuiScreen(new HudEditorScreen(this));
+        } else if (item instanceof IonSettingsMenu.Action
+                && IonSettingsMenu.ACTION_MACROS.equals(((IonSettingsMenu.Action) item).id)) {
+            mc.displayGuiScreen(new MacroListScreen(this));
         }
     }
 

@@ -5,6 +5,7 @@ import de.ionnetwork.client.game.IonZoom;
 import de.ionnetwork.client.hud.HudEditorScreen;
 import de.ionnetwork.client.hud.IonHud;
 import de.ionnetwork.client.hud.IonRoundHud;
+import de.ionnetwork.client.macros.MacroGame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.client.event.MouseEvent;
@@ -16,9 +17,10 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
 /**
- * The HUD widgets and the gameplay keys on 1.8.9: Zoom (C), Fullbright and Edit HUD Layout (both
+ * The HUD widgets, the macros' keys and the gameplay keys on 1.8.9: Zoom (C), Fullbright and Edit HUD Layout (both
  * unbound), in Controls under "ION Client". The zoom key is left out beside OptiFine, which has
  * its own on the same key.
  */
@@ -51,6 +53,8 @@ public final class GameForge {
         if (event.phase == TickEvent.Phase.START) {
             IonRoundHud.restore();
             held();
+        } else {
+            MacroGame.tick();
         }
     }
 
@@ -65,11 +69,15 @@ public final class GameForge {
         if (editor.isPressed() && inWorld) {
             mc.displayGuiScreen(new HudEditorScreen(null));
         }
+        MacroGame.onKeyEvent();
     }
 
     @SubscribeEvent
     public void onMouseKey(InputEvent.MouseInputEvent event) {
         held();
+        if (Mouse.getEventButton() >= 0 && Mouse.getEventButtonState()) {
+            MacroGame.press(Mouse.getEventButton() - 100);
+        }
     }
 
     /** In the world: clicks count for the CPS widget, and the wheel zooms while the zoom key is held. */

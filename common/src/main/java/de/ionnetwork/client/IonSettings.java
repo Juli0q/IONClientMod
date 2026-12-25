@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import de.ionnetwork.client.game.IonGameModes;
 import de.ionnetwork.client.game.IonVisuals;
 import de.ionnetwork.client.hud.HudLayout;
+import de.ionnetwork.client.macros.IonMacros;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -368,6 +369,7 @@ public final class IonSettings {
         HudLayout.read(json);
         IonVisuals.read(json);
         IonGameModes.read(json);
+        IonMacros.read(json);
         optifineCapes = bool(json, "optifineCapes", optifineCapes);
         labyModCapes = bool(json, "labyModCapes", labyModCapes);
         minecraftCapes = bool(json, "minecraftCapes", minecraftCapes);
@@ -406,6 +408,7 @@ public final class IonSettings {
         HudLayout.write(json);
         IonVisuals.write(json);
         IonGameModes.write(json);
+        IonMacros.write(json);
         json.addProperty("optifineCapes", optifineCapes);
         json.addProperty("labyModCapes", labyModCapes);
         json.addProperty("minecraftCapes", minecraftCapes);

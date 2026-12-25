@@ -45,7 +45,8 @@ options screens, with "ION" in the logo gradient and a gradient line under the h
 | Modern Blocks | ON / OFF, 1.8.9 only; draws blocks newer than 1.8 where the server names them | ON |
 
 plus buttons under "Game" that open the HUD editor and pages of their own (Gameplay, Chat & Tab List, see
-[HUD, zoom and chat](#hud-zoom-and-chat-both-versions); Capes, see [Capes](#capes-both-versions);
+[HUD, zoom and chat](#hud-zoom-and-chat-both-versions); Macros, see [Macros](#macros-both-versions);
+Capes, see [Capes](#capes-both-versions);
 Game Modes, see [Game modes](#game-modes-both-versions)),
 and links to the website and Discord.
 Changes apply right away (the server list on its next load) and are saved to
@@ -445,6 +446,33 @@ everything on and saves `screenshots/ionclient-hud-*.png`: the widgets, the edit
 panel, the list of widgets to add, the sidebar
 mirrored and without numbers, the chat, the tab list, the zoom, Fullbright at night, the
 settings pages, and a made-up Bowbash round (`-round`, `-round-deathmatch`, `-round-over`).
+
+## Macros (both versions)
+
+ION Client > Macros... lists the player's macros. A macro has a key and up to 20 chat messages or
+commands, and the key sends them. "On Press: Open Chat" makes it an auto text instead: the key opens the
+chat with the text already in it, to be finished and sent by hand.
+
+- **Key.** Any key, or a mouse button other than left and right, with CTRL, SHIFT or ALT if wanted.
+  Modifiers the macro does not ask for are ignored, so G also works while sneaking or sprinting; when
+  both G and CTRL + G have a macro, CTRL + G only sets off its own. The key keeps what it does in the
+  game, and macros only start in the world, not while a screen is open.
+- **Wait.** Every message after the first can wait up to 30 seconds after the one above it. Pressing
+  the key again while the macro runs stops it. So does leaving the server.
+- **Only on Server.** One or more addresses, separated by commas; subdomains count. Empty means everywhere,
+  singleplayer too.
+- **Spam limit.** Vanilla servers disconnect whoever sends about ten messages at once. `MacroRunner`
+  counts along the way the server does and holds the rest back until there is room again.
+- **Length.** 256 characters per message. On 1.8.9 what is sent is cut to what the server accepts, as in
+  the chat box: 100 characters, unless the server announced more.
+
+Macros only write to chat; they press no keys and click nothing. They are saved in
+`config/ionclient.json` under `macros`. The rules and the layout live in `common/` (`macros/`, tested by
+`IonMacrosTest`); each version has the two screens and a `MacroGame` for the keys and the chat. The
+LabyMod addon leaves them out, since LabyMod has its own.
+
+`IONCLIENT_AUTOTEST=macros` opens a flat world and saves `screenshots/ionclient-macros-*.png`: the list,
+the editor, the chat after a macro ran and the chat box an auto text opened.
 
 ## Modern textures (1.8.9)
 

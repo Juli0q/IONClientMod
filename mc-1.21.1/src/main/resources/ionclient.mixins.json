@@ -20,6 +20,7 @@
     "DevAutoTestMixin",
     "DevHudTestMixin",
     "DevItemsTestMixin",
+    "DevMacrosTestMixin",
     "DevVisualsTestMixin",
     "DiscardedPayloadMixin",
     "EditBoxMixin",
