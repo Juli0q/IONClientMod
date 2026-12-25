@@ -1,20 +1,23 @@
 package de.ionnetwork.client.game;
 
+import net.minecraft.client.renderer.GLAllocation;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
-import net.minecraft.client.renderer.block.model.ItemTransformVec3f;
 import net.minecraft.client.resources.model.IBakedModel;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.MathHelper;
 
+import java.nio.FloatBuffer;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 /** {@link IonItemPhysics} for the dropped items of 1.8.9. */
 public final class ItemPhysicsGame {
+
+    private static final int GL_MODELVIEW_MATRIX = 0x0BA6;
 
     private static final Map<IBakedModel, IonItemPhysics.Box> BOXES = new WeakHashMap<IBakedModel, IonItemPhysics.Box>();
 
@@ -61,35 +64,56 @@ public final class ItemPhysicsGame {
 
     private static IonItemPhysics.Box measure(IBakedModel model) {
         IonItemPhysics.Box box = new IonItemPhysics.Box();
-        ItemTransformVec3f ground = model.getItemCameraTransforms().getTransform(ItemCameraTransforms.TransformType.GROUND);
-        float outer = model.isGui3d() ? 0.5F : 1.0F;
-        include(box, model.getGeneralQuads(), ground, outer);
+        float[] ground = ground(model);
+        include(box, model.getGeneralQuads(), ground);
         for (EnumFacing side : EnumFacing.values()) {
-            include(box, model.getFaceQuads(side), ground, outer);
+            include(box, model.getFaceQuads(side), ground);
         }
         if (box.isEmpty()) {
             // Chests, heads and banners are not made of quads.
-            include(box, 0.0F, 0.0F, 0.0F, ground, outer);
-            include(box, 1.0F, 1.0F, 1.0F, ground, outer);
+            include(box, 0.0F, 0.0F, 0.0F, ground);
+            include(box, 1.0F, 1.0F, 1.0F, ground);
         }
         return box;
     }
 
-    private static void include(IonItemPhysics.Box box, List<BakedQuad> quads, ItemTransformVec3f ground, float outer) {
+    /**
+     * What the game does to the model on the way to the screen, after {@link #place}, as OpenGL's
+     * column by column matrix. The game applies the model's transform itself: under LWJGL3 the fields
+     * of ItemTransformVec3f do not have the names a mod is compiled against, and reading them crashes.
+     */
+    private static float[] ground(IBakedModel model) {
+        FloatBuffer buffer = GLAllocation.createDirectFloatBuffer(16);
+        GlStateManager.pushMatrix();
+        GlStateManager.loadIdentity();
+        if (model.isGui3d()) {
+            GlStateManager.scale(0.5F, 0.5F, 0.5F);
+        }
+        model.getItemCameraTransforms().applyTransform(ItemCameraTransforms.TransformType.GROUND);
+        GlStateManager.scale(0.5F, 0.5F, 0.5F);
+        GlStateManager.translate(-0.5F, -0.5F, -0.5F);
+        GlStateManager.getFloat(GL_MODELVIEW_MATRIX, buffer);
+        GlStateManager.popMatrix();
+        float[] matrix = new float[16];
+        for (int i = 0; i < matrix.length; i++) {
+            matrix[i] = buffer.get(i);
+        }
+        return matrix;
+    }
+
+    private static void include(IonItemPhysics.Box box, List<BakedQuad> quads, float[] ground) {
         for (BakedQuad quad : quads) {
             int[] data = quad.getVertexData();
             int size = data.length / 4;
             for (int i = 0; i < data.length; i += size) {
-                include(box, Float.intBitsToFloat(data[i]), Float.intBitsToFloat(data[i + 1]), Float.intBitsToFloat(data[i + 2]),
-                        ground, outer);
+                include(box, Float.intBitsToFloat(data[i]), Float.intBitsToFloat(data[i + 1]), Float.intBitsToFloat(data[i + 2]), ground);
             }
         }
     }
 
-    /** What the game does to a corner of the model on the way to the screen, after {@link #place}. */
-    private static void include(IonItemPhysics.Box box, float x, float y, float z, ItemTransformVec3f ground, float outer) {
-        box.include(outer * (ground.translation.x + ground.scale.x * (x - 0.5F) * 0.5F),
-                outer * (ground.translation.y + ground.scale.y * (y - 0.5F) * 0.5F),
-                outer * (ground.translation.z + ground.scale.z * (z - 0.5F) * 0.5F));
+    private static void include(IonItemPhysics.Box box, float x, float y, float z, float[] m) {
+        box.include(m[0] * x + m[4] * y + m[8] * z + m[12],
+                m[1] * x + m[5] * y + m[9] * z + m[13],
+                m[2] * x + m[6] * y + m[10] * z + m[14]);
     }
 }
