@@ -25,6 +25,8 @@ import de.ionnetwork.client.feedback.FeedbackGame;
 import de.ionnetwork.client.feedback.FeedbackListScreen;
 import de.ionnetwork.client.feedback.FeedbackScreen;
 import de.ionnetwork.client.feedback.FeedbackTarget;
+import de.ionnetwork.client.screenshots.ScreenshotViewScreen;
+import de.ionnetwork.client.screenshots.ScreenshotsScreen;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.GuiDisconnected;
 import net.minecraft.client.gui.GuiIngameMenu;
@@ -76,6 +78,12 @@ import java.io.File;
  * capability bits and saves {@code ionclient-autotest-hud.png}.
  *
  * <p>{@code IONCLIENT_AUTOTEST=modernblocks} is {@link ModernBlocksAutoTest}.
+ *
+ * <p>{@code IONCLIENT_AUTOTEST=screenshots} opens the screenshot viewer from the main menu, then
+ * the newest screenshot in the full view, and copies it to the clipboard, saving
+ * {@code ionclient-shots-list.png}, {@code ionclient-shots-view.png} and
+ * {@code ionclient-shots-copied.png} and logging how the copy went. Last it opens a flat world for
+ * the pause menu with its Screenshots button ({@code ionclient-shots-pause.png}).
  */
 @Mixin(Minecraft.class)
 public abstract class DevAutoTestMixin {
@@ -135,6 +143,9 @@ public abstract class DevAutoTestMixin {
     private ModernBlocksAutoTest ionclient$blocksTest;
 
     @Unique
+    private static final boolean ionclient$SHOTS_TEST = "screenshots".equals(System.getenv("IONCLIENT_AUTOTEST"));
+
+    @Unique
     private static volatile String ionclient$sent;
 
     @Unique
@@ -177,6 +188,10 @@ public abstract class DevAutoTestMixin {
         }
         if (ionclient$CAPES_TEST) {
             ionclient$capesTest();
+            return;
+        }
+        if (ionclient$SHOTS_TEST) {
+            ionclient$screenshotsTest();
             return;
         }
         if (!ionclient$ENABLED) {
@@ -653,6 +668,67 @@ public abstract class DevAutoTestMixin {
                 }
                 break;
             default:
+                break;
+        }
+    }
+
+    @Unique
+    private void ionclient$screenshotsTest() {
+        ionclient$glowTicks++;
+        switch (ionclient$glowStep) {
+            case 0:
+                if (currentScreen instanceof GuiMainMenu && ionclient$glowTicks >= 80) {
+                    IonClient.LOGGER.info("[autotest] opening the screenshot viewer");
+                    displayGuiScreen(new ScreenshotsScreen(currentScreen));
+                    ionclient$glowStep(1);
+                }
+                break;
+            case 1:
+                if (currentScreen instanceof ScreenshotsScreen && ionclient$glowTicks >= 60) {
+                    ionclient$shoot("ionclient-shots-list.png");
+                    IonClient.LOGGER.info("[autotest] opening the newest screenshot: {}", ((ScreenshotsScreen) currentScreen).openNewest());
+                    ionclient$glowStep(2);
+                }
+                break;
+            case 2:
+                if (currentScreen instanceof ScreenshotViewScreen && ionclient$glowTicks >= 40) {
+                    ionclient$shoot("ionclient-shots-view.png");
+                    ((ScreenshotViewScreen) currentScreen).copy();
+                    ionclient$glowStep(3);
+                }
+                break;
+            case 3:
+                if (currentScreen instanceof ScreenshotViewScreen && ionclient$glowTicks >= 10) {
+                    String result = ((ScreenshotViewScreen) currentScreen).copyResult();
+                    if (result != null || ionclient$glowTicks > 400) {
+                        IonClient.LOGGER.info("[autotest] copy: {}", result);
+                        ionclient$shoot("ionclient-shots-copied.png");
+                        ionclient$glowStep(4);
+                    }
+                }
+                break;
+            case 4:
+                // Long enough to look at the clipboard from outside: under X11 it empties when the game goes.
+                if (ionclient$glowTicks >= 80) {
+                    IonClient.LOGGER.info("[autotest] opening a flat world for the pause menu's button");
+                    launchIntegratedServer("ionclient-autotest-shots", "ionclient-autotest-shots",
+                            new WorldSettings(0L, WorldSettings.GameType.CREATIVE, false, false, WorldType.FLAT).enableCommands());
+                    ionclient$glowStep(5);
+                }
+                break;
+            case 5:
+                // An unfocused window has the pause menu up by itself; either way it is opened afresh.
+                if (thePlayer != null && (currentScreen == null || currentScreen instanceof GuiIngameMenu) && ionclient$glowTicks >= 60) {
+                    displayGuiScreen(new GuiIngameMenu());
+                    ionclient$glowStep(6);
+                }
+                break;
+            default:
+                if (currentScreen instanceof GuiIngameMenu && ionclient$glowTicks >= 20) {
+                    ionclient$shoot("ionclient-shots-pause.png");
+                    IonClient.LOGGER.info("[autotest] done, quitting");
+                    shutdown();
+                }
                 break;
         }
     }

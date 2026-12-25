@@ -47,6 +47,7 @@
     "PlayerTabOverlayMixin",
     "ScreenFeedbackMixin",
     "ScreenEffectRendererMixin",
+    "ScreenShotLinkMixin",
     "ServerListMixin",
     "ServerSelectionListMixin",
     "TitleScreenMixin",

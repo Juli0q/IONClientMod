@@ -6,6 +6,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
 import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.gui.IonSettingsScreen;
+import de.ionnetwork.client.screenshots.ScreenshotViewScreen;
+import de.ionnetwork.client.screenshots.ScreenshotsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.Screenshot;
@@ -88,6 +90,9 @@ public abstract class DevAutoTestMixin {
 
     @Unique
     private static final boolean ionclient$CAPES_TEST = "capes".equals(System.getenv("IONCLIENT_AUTOTEST"));
+
+    @Unique
+    private static final boolean ionclient$SHOTS_TEST = "screenshots".equals(System.getenv("IONCLIENT_AUTOTEST"));
 
     @Unique
     private static volatile String ionclient$sent;
@@ -259,6 +264,10 @@ public abstract class DevAutoTestMixin {
         }
         if (ionclient$CAPES_TEST) {
             ionclient$capesTest();
+            return;
+        }
+        if (ionclient$SHOTS_TEST) {
+            ionclient$screenshotsTest();
             return;
         }
         if (!ionclient$ENABLED) {
@@ -601,6 +610,57 @@ public abstract class DevAutoTestMixin {
             }
             default -> {
             }
+        }
+    }
+
+    /**
+     * {@code IONCLIENT_AUTOTEST=screenshots}: the screenshot viewer from the title screen, then the
+     * newest screenshot in the full view and a copy of it to the clipboard, saving
+     * {@code ionclient-shots-list.png}, {@code ionclient-shots-view.png} and
+     * {@code ionclient-shots-copied.png} and logging how the copy went.
+     */
+    @Unique
+    private void ionclient$screenshotsTest() {
+        ionclient$stepTicks++;
+        switch (ionclient$step) {
+            case 0:
+                if (screen instanceof TitleScreen && ionclient$stepTicks >= 80) {
+                    IonClient.LOGGER.info("[autotest] opening the screenshot viewer");
+                    setScreen(new ScreenshotsScreen(screen));
+                    ionclient$next(1);
+                }
+                break;
+            case 1:
+                if (screen instanceof ScreenshotsScreen list && ionclient$stepTicks >= 60) {
+                    ionclient$shoot("ionclient-shots-list.png");
+                    IonClient.LOGGER.info("[autotest] opening the newest screenshot: {}", list.openNewest());
+                    ionclient$next(2);
+                }
+                break;
+            case 2:
+                if (screen instanceof ScreenshotViewScreen view && ionclient$stepTicks >= 40) {
+                    ionclient$shoot("ionclient-shots-view.png");
+                    view.copy();
+                    ionclient$next(3);
+                }
+                break;
+            case 3:
+                if (screen instanceof ScreenshotViewScreen view && ionclient$stepTicks >= 10) {
+                    String result = view.copyResult();
+                    if (result != null || ionclient$stepTicks > 400) {
+                        IonClient.LOGGER.info("[autotest] copy: {}", result);
+                        ionclient$shoot("ionclient-shots-copied.png");
+                        ionclient$next(4);
+                    }
+                }
+                break;
+            default:
+                // Long enough to look at the clipboard from outside: under X11 it empties when the game goes.
+                if (ionclient$stepTicks >= 80) {
+                    IonClient.LOGGER.info("[autotest] done, quitting");
+                    stop();
+                }
+                break;
         }
     }
 

@@ -31,6 +31,9 @@ public class IonClientForge {
         GameForge game = new GameForge();
         MinecraftForge.EVENT_BUS.register(game);
         FMLCommonHandler.instance().bus().register(game);
+        ScreenshotsForge screenshots = new ScreenshotsForge();
+        MinecraftForge.EVENT_BUS.register(screenshots);
+        FMLCommonHandler.instance().bus().register(screenshots);
     }
 
     /** The server's boss bars, in the HUD's own boss bar step, so whatever hides or moves that one applies to them too. */

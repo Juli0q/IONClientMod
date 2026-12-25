@@ -35,6 +35,7 @@
     "GuiScreenBookMixin",
     "GuiScreenClipboardMixin",
     "GuiScreenLinkMixin",
+    "GuiScreenShotLinkMixin",
     "GuiTextFieldMixin",
     "GuiTypingScreenMixin",
     "GuiUtilsMixin",

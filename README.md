@@ -276,6 +276,52 @@ the chat line the way a click would (and logs it, with a long message that has t
 whole), sends the picked slot and shows its mark (`-slotmark.png`), presses F7 on the commented
 wall (`-open.png`: its thread), and shows the pause menu, one comment opened and the settings.
 
+## Screenshots (both versions)
+
+The game's screenshots can be looked through, and copied, without leaving it.
+
+- **Getting there.** The "Screenshots" key, F9 by default and rebindable in Controls under "ION Client",
+  in the world, on the main menu and in the pause menu; the pause menu's "Screenshots" button (bottom
+  right); and the file name in chat's "Saved screenshot as ...", which opens that screenshot here
+  instead of in the desktop's image viewer (other file links are left alone).
+- **The list.** Every PNG in `screenshots/`, newest first, as rows of thumbnails under a heading per
+  day ("Today", "Yesterday", then dates). Under the title stands how many there are and what they take
+  up; while the mouse is on a thumbnail, that screenshot's file name, time, pixels and size instead.
+  "Open Folder" opens the folder.
+- **The full view.** A click shows the screenshot as large as the window allows, over a strip with
+  its name and place in the list, the date, pixels and size, and the buttons: `<` and `>` (also the
+  arrow keys and the mouse wheel), "Copy", "Open File" (the desktop's viewer) and "Done". A click on
+  the picture hides the strip, another one brings it back.
+- **Copy** (or Ctrl+C) puts the picture on the clipboard, to paste into a chat or an image editor.
+
+Nothing of this reads a file on the game's thread. Two worker threads list the folder and decode
+(`ScreenshotLoader`); the screen uploads a few finished pictures per frame. Thumbnails are 320 px
+wide JPEGs kept in `ionclient/screenshot-thumbs/` (named after the screenshot, its size and its
+date, and deleted when the screenshot is gone), so only the first look at a screenshot decodes the
+whole PNG. The full picture is scaled to the window while it is read, which is sharper than letting
+the graphics card shrink a 4K picture and needs far less memory. The listing, the layout
+(`ScreenshotGrid`), the decoding and the clipboard are in `common/.../screenshots/`; each version
+adds its two screens and its textures.
+
+**The clipboard.** LWJGL and GLFW only copy text, so a picture goes other ways (`ScreenshotClipboard`):
+
+- AWT is the general one. 1.8.9 uses it in the game's own JVM. 1.21.1 runs AWT headless, which has
+  no clipboard, so a small helper (`ClipboardImageHelper`, one class written out of the mod jar)
+  is started with the game's Java. Windows and macOS keep the picture themselves; under X11 the
+  helper stays until something else is copied or the game ends.
+- On Linux `wl-copy` (Wayland) and `xclip` (X11) are tried first, because AWT only speaks X11.
+- KWin takes the clipboard from X11 programs only while an X11 window has the focus. With a
+  Wayland-native game window (the LWJGL3 runtime on 1.8.9) AWT would report success and change
+  nothing, so on KDE that case needs `wl-copy` and says so when it is missing. Inside a Flatpak
+  launcher the host's `wl-copy` is tried through `flatpak-spawn --host`, which works once the
+  launcher may talk to `org.freedesktop.Flatpak`; without that, starting the instance with
+  `-Dlllllwjgl3.backend=x11` makes the AWT way work again.
+
+`-Dionclient.screenshots.clipboard=wl-copy|xclip|awt|helper` forces one way. `IONCLIENT_AUTOTEST=screenshots`
+opens the list from the main menu, then the newest screenshot, copies it and logs how that went, saving
+`screenshots/ionclient-shots-list.png`, `-view.png` and `-copied.png`; 1.8.9 then opens a flat world for
+the pause menu (`-pause.png`).
+
 ## HUD, zoom and chat (both versions)
 
 What players otherwise install LabyMod or OptiFine for. Everything here is off until it is switched

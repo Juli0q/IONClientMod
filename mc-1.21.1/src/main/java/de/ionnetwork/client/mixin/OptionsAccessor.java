@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** Lets {@link OptionsKeysMixin} append the Beta Feedback key to the keys Controls lists and saves. */
+/** Lets {@link OptionsKeysMixin} append the mod's keys to the keys Controls lists and saves. */
 @Mixin(Options.class)
 public interface OptionsAccessor {
 
