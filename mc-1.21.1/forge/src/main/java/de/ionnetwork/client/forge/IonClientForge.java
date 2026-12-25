@@ -16,7 +16,7 @@ public final class IonClientForge {
         context.registerDisplayTest(IExtensionPoint.DisplayTest.IGNORE_ALL_VERSION);
         // The mod list's "Config" button.
         context.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
-                () -> new ConfigScreenHandler.ConfigScreenFactory(IonSettingsScreen::new));
+                () -> new ConfigScreenHandler.ConfigScreenFactory(parent -> new IonSettingsScreen(parent)));
         IonClient.init("Forge", FMLPaths.CONFIGDIR.get().toFile());
     }
 }
