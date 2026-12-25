@@ -132,7 +132,7 @@ public class HudEditorScreen extends GuiScreen {
 
     @Override
     protected void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
-        drag.move(mouseX, mouseY, width, height);
+        drag.move(boxes, mouseX, mouseY, width, height, isShiftKeyDown());
     }
 
     @Override
@@ -175,9 +175,16 @@ public class HudEditorScreen extends GuiScreen {
         }
         boolean overPanel = panel != null && panel.contains(mouseX, mouseY);
         HudDrag.Box hovered = drag.held() != null || overPanel ? null : HudDrag.at(boxes, mouseX, mouseY);
+        HudDrag.Box lit = null;
         for (HudDrag.Box box : boxes) {
-            boolean lit = box.widget == drag.held() || box.widget == selected || box == hovered;
-            outline(box.x - 2, box.y - 2, box.x + box.width + 2, box.y + box.height + 2, lit ? IonBrand.AQUA : OUTLINE);
+            if (box.widget == drag.held() || box.widget == selected || box == hovered) {
+                lit = box;
+            }
+            outline(box, OUTLINE);
+        }
+        if (lit != null) {
+            // Over its neighbours' outlines, which it can share a side with.
+            outline(lit, IonBrand.AQUA);
         }
         if (drag.dragging()) {
             // Nothing in the way of where the widget goes.
@@ -191,7 +198,8 @@ public class HudEditorScreen extends GuiScreen {
             outline(panel.x, panel.y, panel.x + panel.width, panel.y + panel.height, OUTLINE);
             drawCenteredString(fontRendererObj, selected.label, panel.x + panel.width / 2, panel.titleY(), 0xFFFFFF);
         } else if (selected == null) {
-            drawCenteredString(fontRendererObj, "Drag a widget to move it, click it to change it.", width / 2, height / 2 - 30, 0xFFFFFF);
+            drawCenteredString(fontRendererObj, "Drag a widget to move it, click it to change it.", width / 2, height / 2 - 42, 0xFFFFFF);
+            drawCenteredString(fontRendererObj, "Hold Shift to place it freely.", width / 2, height / 2 - 30, 0xAAAAAA);
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
         GlStateManager.popMatrix();
@@ -220,6 +228,11 @@ public class HudEditorScreen extends GuiScreen {
             }
         }
         select(null);
+    }
+
+    /** Right around the box, so what the outlines show together is how close the widgets are. */
+    private static void outline(HudDrag.Box box, int color) {
+        outline(box.x - 1, box.y - 1, box.x + box.width + 1, box.y + box.height + 1, color);
     }
 
     private static void outline(int left, int top, int right, int bottom, int color) {

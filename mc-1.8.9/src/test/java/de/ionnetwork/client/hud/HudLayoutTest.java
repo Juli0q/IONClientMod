@@ -313,16 +313,16 @@ public class HudLayoutTest {
         List<HudDrag.Box> boxes = Collections.singletonList(new HudDrag.Box(HudWidget.FPS, 100, 100, 40, 9));
         HudDrag drag = new HudDrag();
         assertTrue(drag.press(boxes, 110, 105));
-        drag.move(111, 104, 400, 300);
+        drag.move(boxes, 111, 104, 400, 300, false);
         assertFalse(drag.dragging());
         assertEquals(HudWidget.FPS, drag.release());
         assertFalse(HudLayout.placed(HudWidget.FPS));
 
         drag.press(boxes, 110, 105);
-        drag.move(130, 105, 400, 300);
+        drag.move(boxes, 130, 105, 400, 300, false);
         assertTrue(drag.dragging());
         // Back to where it was: still a drag.
-        drag.move(110, 105, 400, 300);
+        drag.move(boxes, 110, 105, 400, 300, false);
         assertNull(drag.release());
         assertTrue(HudLayout.placed(HudWidget.FPS));
     }
@@ -344,5 +344,45 @@ public class HudLayoutTest {
         assertTrue(atTheEdge.x + atTheEdge.width < 409);
         assertEquals(240, atTheEdge.y + atTheEdge.height);
         assertTrue(atTheEdge.buttonY(4) + 20 < 240);
+    }
+
+    private static int[] snapFps(int x, int y, HudDrag.Box... others) {
+        return HudLayout.snap(HudWidget.FPS, x, y, 40, 9, 400, 300, Arrays.asList(others));
+    }
+
+    @Test
+    public void aWidgetSnapsToItsNeighbourAsItsNextLine() {
+        HudDrag.Box ping = new HudDrag.Box(HudWidget.PING, 100, 100, 60, 9);
+        // Ten pixels a line, as within a widget, and the left edges in line.
+        assertArrayEquals(new int[] {100, 110}, snapFps(102, 113, ping));
+        assertArrayEquals(new int[] {100, 90}, snapFps(98, 88, ping));
+        // The right edges in line.
+        assertArrayEquals(new int[] {120, 110}, snapFps(121, 109, ping));
+        // Beside it.
+        assertArrayEquals(new int[] {161, 100}, snapFps(163, 101, ping));
+        // Too far away to matter, and never to itself.
+        assertArrayEquals(new int[] {102, 170}, snapFps(102, 170, ping));
+        assertArrayEquals(new int[] {102, 113}, snapFps(102, 113, new HudDrag.Box(HudWidget.FPS, 100, 100, 60, 9)));
+    }
+
+    @Test
+    public void backgroundsSnapIntoOneBox() {
+        HudDrag.Box ping = new HudDrag.Box(HudWidget.PING, 100, 100, 60, 14);
+        set(HudWidget.FPS, HudOption.BACKGROUND, "on");
+        assertArrayEquals(new int[] {100, 115}, snapFps(101, 116, ping));
+        set(HudWidget.PING, HudOption.BACKGROUND, "on");
+        assertArrayEquals(new int[] {100, 114}, snapFps(101, 116, ping));
+    }
+
+    @Test
+    public void shiftPlacesAWidgetFreely() {
+        List<HudDrag.Box> boxes = Arrays.asList(new HudDrag.Box(HudWidget.FPS, 200, 200, 40, 9),
+                new HudDrag.Box(HudWidget.PING, 100, 100, 60, 9));
+        HudDrag drag = new HudDrag();
+        drag.press(boxes, 200, 200);
+        drag.move(boxes, 102, 113, 400, 300, true);
+        assertArrayEquals(new int[] {102, 113}, new HudLayout.Placer(400, 300).place(HudWidget.FPS, 40, 9));
+        drag.move(boxes, 102, 113, 400, 300, false);
+        assertArrayEquals(new int[] {100, 110}, new HudLayout.Placer(400, 300).place(HudWidget.FPS, 40, 9));
     }
 }

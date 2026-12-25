@@ -69,7 +69,11 @@ public final class HudDrag {
         return true;
     }
 
-    public void move(int mouseX, int mouseY, int screenWidth, int screenHeight) {
+    /**
+     * @param boxes where the last frame drew the widgets, for the held one to line up with
+     * @param free leaves it exactly where the mouse is, without lining it up with anything
+     */
+    public void move(List<Box> boxes, int mouseX, int mouseY, int screenWidth, int screenHeight, boolean free) {
         if (held == null) {
             return;
         }
@@ -77,7 +81,10 @@ public final class HudDrag {
             return;
         }
         moved = true;
-        int[] to = HudLayout.snap(mouseX - grabX, mouseY - grabY, held.width, held.height, screenWidth, screenHeight);
+        int x = mouseX - grabX;
+        int y = mouseY - grabY;
+        int[] to = free ? HudLayout.keepOnScreen(x, y, held.width, held.height, screenWidth, screenHeight)
+                : HudLayout.snap(held.widget, x, y, held.width, held.height, screenWidth, screenHeight, boxes);
         HudLayout.drop(held.widget, to[0], to[1], held.width, held.height, screenWidth, screenHeight);
     }
 

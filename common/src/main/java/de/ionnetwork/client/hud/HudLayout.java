@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -22,6 +23,10 @@ public final class HudLayout {
     public static final int MARGIN = 2;
     /** How close, in GUI pixels, a dragged widget snaps to an edge or the centre line. */
     public static final int SNAP = 4;
+    /** Between widgets put together: what is between two lines of one widget, so their texts read as one. */
+    static final int LINE_GAP = 1;
+    /** How far apart two widgets can be and still line up with each other. */
+    private static final int NEAR = 12;
 
     private static final int START = 0;
     private static final int CENTRE = 1;
@@ -194,6 +199,57 @@ public final class HudLayout {
     public static int[] snap(int x, int y, int width, int height, int screenWidth, int screenHeight) {
         return new int[] {snapAxis(clamp(x, width, screenWidth), width, screenWidth),
                 snapAxis(clamp(y, height, screenHeight), height, screenHeight)};
+    }
+
+    /**
+     * The same among {@code others}, the boxes on the screen: a widget close to one of them is also pulled
+     * right below, above or beside it, and in line with its edges. The nearest of all these places wins.
+     */
+    public static int[] snap(HudWidget widget, int x, int y, int width, int height, int screenWidth, int screenHeight,
+                             List<HudDrag.Box> others) {
+        int left = clamp(x, width, screenWidth);
+        int top = clamp(y, height, screenHeight);
+        int[] to = snap(x, y, width, height, screenWidth, screenHeight);
+        int offX = to[0] == left ? SNAP + 1 : Math.abs(to[0] - left);
+        int offY = to[1] == top ? SNAP + 1 : Math.abs(to[1] - top);
+        for (HudDrag.Box other : others) {
+            if (other.widget == widget) {
+                continue;
+            }
+            // Two backgrounds touch, so they make one box.
+            int gap = HudText.padding(widget) > 0 && HudText.padding(other.widget) > 0 ? 0 : LINE_GAP;
+            if (apart(top, height, other.y, other.height) <= NEAR) {
+                for (int place : beside(other.x, other.width, width, gap)) {
+                    if (Math.abs(place - left) < offX && place == clamp(place, width, screenWidth)) {
+                        offX = Math.abs(place - left);
+                        to[0] = place;
+                    }
+                }
+            }
+            if (apart(left, width, other.x, other.width) <= NEAR) {
+                for (int place : beside(other.y, other.height, height, gap)) {
+                    if (Math.abs(place - top) < offY && place == clamp(place, height, screenHeight)) {
+                        offY = Math.abs(place - top);
+                        to[1] = place;
+                    }
+                }
+            }
+        }
+        return to;
+    }
+
+    /** Where something {@code size} long lines up with a neighbour: after it, before it, or edge to edge with it. */
+    private static int[] beside(int position, int length, int size, int gap) {
+        return new int[] {position + length + gap, position - size - gap, position, position + length - size};
+    }
+
+    /** The space between two stretches, negative when they overlap. */
+    private static int apart(int a, int aSize, int b, int bSize) {
+        return Math.max(a, b) - Math.min(a + aSize, b + bSize);
+    }
+
+    static int[] keepOnScreen(int x, int y, int width, int height, int screenWidth, int screenHeight) {
+        return new int[] {clamp(x, width, screenWidth), clamp(y, height, screenHeight)};
     }
 
     /** Remembers {@code (x, y)} as the widget's place, by the screen third its centre is in. */

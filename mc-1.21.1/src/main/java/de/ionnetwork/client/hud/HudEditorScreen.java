@@ -112,7 +112,7 @@ public class HudEditorScreen extends Screen {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (drag.held() != null) {
-            drag.move((int) mouseX, (int) mouseY, width, height);
+            drag.move(boxes, (int) mouseX, (int) mouseY, width, height, hasShiftDown());
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
@@ -169,9 +169,16 @@ public class HudEditorScreen extends Screen {
         }
         boolean overPanel = panel != null && panel.contains(mouseX, mouseY);
         HudDrag.Box hovered = drag.held() != null || overPanel ? null : HudDrag.at(boxes, mouseX, mouseY);
+        HudDrag.Box lit = null;
         for (HudDrag.Box box : boxes) {
-            boolean lit = box.widget == drag.held() || box.widget == selected || box == hovered;
-            graphics.renderOutline(box.x - 2, box.y - 2, box.width + 4, box.height + 4, lit ? IonBrand.AQUA : OUTLINE);
+            if (box.widget == drag.held() || box.widget == selected || box == hovered) {
+                lit = box;
+            }
+            outline(graphics, box, OUTLINE);
+        }
+        if (lit != null) {
+            // Over its neighbours' outlines, which it can share a side with.
+            outline(graphics, lit, IonBrand.AQUA);
         }
         if (drag.dragging()) {
             // Nothing in the way of where the widget goes.
@@ -185,7 +192,8 @@ public class HudEditorScreen extends Screen {
             graphics.renderOutline(panel.x, panel.y, panel.width, panel.height, OUTLINE);
             graphics.drawCenteredString(font, selected.label, panel.x + panel.width / 2, panel.titleY(), 0xFFFFFF);
         } else if (selected == null) {
-            graphics.drawCenteredString(font, "Drag a widget to move it, click it to change it.", width / 2, height / 2 - 30, 0xFFFFFF);
+            graphics.drawCenteredString(font, "Drag a widget to move it, click it to change it.", width / 2, height / 2 - 42, 0xFFFFFF);
+            graphics.drawCenteredString(font, "Hold Shift to place it freely.", width / 2, height / 2 - 30, 0xAAAAAA);
         }
         boolean overButton = false;
         for (AbstractWidget button : buttons) {
@@ -196,6 +204,11 @@ public class HudEditorScreen extends Screen {
         if (hovered != null && hovered.widget != selected && !overButton) {
             graphics.renderTooltip(font, Component.literal(hovered.widget.label), mouseX, mouseY);
         }
+    }
+
+    /** Right around the box, so what the outlines show together is how close the widgets are. */
+    private static void outline(GuiGraphics graphics, HudDrag.Box box, int color) {
+        graphics.renderOutline(box.x - 1, box.y - 1, box.width + 2, box.height + 2, color);
     }
 
     private void openPanel() {
