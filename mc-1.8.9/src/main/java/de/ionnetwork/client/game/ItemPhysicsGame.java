@@ -102,6 +102,10 @@ public final class ItemPhysicsGame {
     }
 
     private static void include(IonItemPhysics.Box box, List<BakedQuad> quads, float[] ground) {
+        if (quads == null) {
+            // The game's model for what it draws in code (heads, chests, banners) has no lists at all.
+            return;
+        }
         for (BakedQuad quad : quads) {
             int[] data = quad.getVertexData();
             int size = data.length / 4;
