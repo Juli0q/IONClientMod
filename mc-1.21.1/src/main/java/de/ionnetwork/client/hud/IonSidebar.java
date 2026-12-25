@@ -17,9 +17,9 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The sidebar, drawn by this mod instead of the game once the player has moved it, mirrored it or
+ * The sidebar, drawn by this mod instead of the game once the player has moved it, resized it, mirrored it or
  * switched its numbers off. It is vanilla's sidebar to the pixel ({@link SidebarLayout}), only
- * somewhere else, the other way round, or without the scores (and then as narrow as its names).
+ * somewhere else, larger or smaller, the other way round, or without the scores (and then as narrow as its names).
  * Left alone, the game draws its own.
  */
 public final class IonSidebar {
@@ -35,8 +35,8 @@ public final class IonSidebar {
 
     /** Whether this mod draws the sidebar: it is customised, or the layout editor needs to know where it is. */
     public static boolean custom() {
-        return HudLayout.placed(HudWidget.SIDEBAR) || IonSettings.sidebarMirrored() || IonSettings.hideScoreNumbers()
-                || Minecraft.getInstance().screen instanceof HudEditorScreen;
+        return HudLayout.placed(HudWidget.SIDEBAR) || HudLayout.scale(HudWidget.SIDEBAR) != 1.0F || IonSettings.sidebarMirrored()
+                || IonSettings.hideScoreNumbers() || Minecraft.getInstance().screen instanceof HudEditorScreen;
     }
 
     /** The objective's lines as vanilla picks them: not hidden, the top fifteen, in the format the server set. */
@@ -87,10 +87,11 @@ public final class IonSidebar {
         SidebarLayout layout = new SidebarLayout(titleWidth, nameWidths, scoreWidths, font.width(": "));
         int screenWidth = graphics.guiWidth();
         int screenHeight = graphics.guiHeight();
-        int[] at = new HudLayout.Placer(screenWidth, screenHeight).place(HudWidget.SIDEBAR, layout.width, layout.height,
+        HudDrag.Box box = new HudLayout.Placer(screenWidth, screenHeight).box(HudWidget.SIDEBAR, layout.width, layout.height,
                 layout.homeX(screenWidth), layout.homeY(screenHeight));
-        int x = at[0];
-        int y = at[1];
+        IonHud.begin(graphics, box);
+        int x = 0;
+        int y = 0;
         graphics.drawManaged(() -> {
             graphics.fill(x, y, x + layout.width, layout.titleBottom(y), mc.options.getBackgroundColor(0.4F));
             graphics.fill(x, layout.titleBottom(y), x + layout.width, y + layout.height, mc.options.getBackgroundColor(0.3F));
@@ -103,6 +104,7 @@ public final class IonSidebar {
                 }
             }
         });
-        return new HudDrag.Box(HudWidget.SIDEBAR, x, y, layout.width, layout.height);
+        graphics.pose().popPose();
+        return box;
     }
 }

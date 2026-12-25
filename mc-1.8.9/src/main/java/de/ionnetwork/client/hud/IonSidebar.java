@@ -4,6 +4,7 @@ import de.ionnetwork.client.IonSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.scoreboard.Score;
 import net.minecraft.scoreboard.ScoreObjective;
 import net.minecraft.scoreboard.ScorePlayerTeam;
@@ -14,9 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The sidebar, drawn by this mod instead of the game once the player has moved it, mirrored it or
+ * The sidebar, drawn by this mod instead of the game once the player has moved it, resized it, mirrored it or
  * switched its numbers off. It is vanilla's sidebar to the pixel ({@link SidebarLayout}), only
- * somewhere else, the other way round, or without the scores (and then as narrow as its names).
+ * somewhere else, larger or smaller, the other way round, or without the scores (and then as narrow as its names).
  * Left alone, the game draws its own.
  */
 public final class IonSidebar {
@@ -33,8 +34,8 @@ public final class IonSidebar {
 
     /** Whether this mod draws the sidebar: it is customised, or the layout editor needs to know where it is. */
     public static boolean custom() {
-        return HudLayout.placed(HudWidget.SIDEBAR) || IonSettings.sidebarMirrored() || IonSettings.hideScoreNumbers()
-                || Minecraft.getMinecraft().currentScreen instanceof HudEditorScreen;
+        return HudLayout.placed(HudWidget.SIDEBAR) || HudLayout.scale(HudWidget.SIDEBAR) != 1.0F || IonSettings.sidebarMirrored()
+                || IonSettings.hideScoreNumbers() || Minecraft.getMinecraft().currentScreen instanceof HudEditorScreen;
     }
 
     /** The objective's lines as vanilla picks them: named, not hidden with "#", the top fifteen. */
@@ -90,10 +91,11 @@ public final class IonSidebar {
         }
         int titleWidth = font.getStringWidth(title);
         SidebarLayout layout = new SidebarLayout(titleWidth, nameWidths, scoreWidths, font.getStringWidth(": "));
-        int[] at = new HudLayout.Placer(screenWidth, screenHeight).place(HudWidget.SIDEBAR, layout.width, layout.height,
+        HudDrag.Box box = new HudLayout.Placer(screenWidth, screenHeight).box(HudWidget.SIDEBAR, layout.width, layout.height,
                 layout.homeX(screenWidth), layout.homeY(screenHeight));
-        int x = at[0];
-        int y = at[1];
+        IonHud.begin(box);
+        int x = 0;
+        int y = 0;
         Gui.drawRect(x, y, x + layout.width, layout.titleBottom(y), TITLE_FILL);
         Gui.drawRect(x, layout.titleBottom(y), x + layout.width, y + layout.height, BODY_FILL);
         font.drawString(title, layout.titleX(x, titleWidth), layout.titleY(y), TEXT);
@@ -104,6 +106,7 @@ public final class IonSidebar {
                 font.drawString(values.get(i), layout.scoreX(x, scoreWidths[i], mirrored), lineY, TEXT);
             }
         }
-        return new HudDrag.Box(HudWidget.SIDEBAR, x, y, layout.width, layout.height);
+        GlStateManager.popMatrix();
+        return box;
     }
 }

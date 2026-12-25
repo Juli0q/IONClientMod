@@ -25,6 +25,7 @@ public class HudEditorScreen extends GuiScreen {
     private static final int RESET_ID = 2;
     private static final int DONE_ID = 3;
     private static final int REMOVE_ID = 4;
+    private static final int RESET_ONE_ID = 5;
     /** The first of the open panel's settings; the others count up from it. */
     private static final int CHOICE_ID = 10;
     private static final int OUTLINE = 0x60FFFFFF;
@@ -69,8 +70,12 @@ public class HudEditorScreen extends GuiScreen {
                 buttonList.add(new GuiButton(CHOICE_ID + i, panel.buttonX(), panel.buttonY(i), panel.buttonWidth(), 20,
                         choices.get(i).message()));
             }
+            GuiButton reset = new GuiButton(RESET_ONE_ID, panel.buttonX(), panel.buttonY(choices.size()), panel.buttonWidth(), 20,
+                    "Reset Position");
+            reset.enabled = HudLayout.placed(selected);
+            buttonList.add(reset);
             if (!selected.builtIn()) {
-                buttonList.add(new GuiButton(REMOVE_ID, panel.buttonX(), panel.buttonY(choices.size()), panel.buttonWidth(), 20, "Remove"));
+                buttonList.add(new GuiButton(REMOVE_ID, panel.buttonX(), panel.buttonY(choices.size() + 1), panel.buttonWidth(), 20, "Remove"));
             }
         }
     }
@@ -86,6 +91,10 @@ public class HudEditorScreen extends GuiScreen {
                 break;
             case DONE_ID:
                 mc.displayGuiScreen(parent);
+                break;
+            case RESET_ONE_ID:
+                HudLayout.resetPosition(selected);
+                button.enabled = false;
                 break;
             case REMOVE_ID:
                 HudLayout.setOn(selected, false);
@@ -205,7 +214,7 @@ public class HudEditorScreen extends GuiScreen {
     private void openPanel() {
         for (HudDrag.Box box : boxes) {
             if (box.widget == selected) {
-                panel = new HudPanel(box, choices.size() + (selected.builtIn() ? 0 : 1), width, height);
+                panel = new HudPanel(box, choices.size() + (selected.builtIn() ? 1 : 2), width, height);
                 addButtons();
                 return;
             }

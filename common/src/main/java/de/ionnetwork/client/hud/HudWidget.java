@@ -1,5 +1,6 @@
 package de.ionnetwork.client.hud;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -50,6 +51,7 @@ public enum HudWidget {
     public final Home home;
     /** Only where the feature it belongs to exists (1.8.9: vanilla has no sprint or sneak toggle there). */
     public final boolean legacyOnly;
+    /** The widget's own settings, then {@link HudOption#SIZE}. */
     public final List<HudOption> options;
 
     /** Whether this is one of the game's own HUD parts, which cannot be added or removed. */
@@ -64,6 +66,8 @@ public enum HudWidget {
         this.keywords = keywords;
         this.home = home;
         this.legacyOnly = legacyOnly;
-        this.options = Collections.unmodifiableList(Arrays.asList(options));
+        List<HudOption> all = new ArrayList<>(Arrays.asList(options));
+        all.add(HudOption.SIZE);
+        this.options = Collections.unmodifiableList(all);
     }
 }

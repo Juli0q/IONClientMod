@@ -91,11 +91,26 @@ public final class HudLayout {
         ENTRIES.get(widget).options.put(option, index);
     }
 
+    /** How much larger than usual the widget is drawn: 1 at 100%. */
+    public static float scale(HudWidget widget) {
+        return Integer.parseInt(option(widget, HudOption.SIZE)) / 100.0F;
+    }
+
+    /** What {@code length} of the widget's own pixels take up on the screen, rounded up. */
+    public static int scaled(HudWidget widget, int length) {
+        return (int) Math.ceil(length * scale(widget));
+    }
+
     /** Sets every widget's options back to their defaults. */
     public static void resetOptions() {
         for (Entry entry : ENTRIES.values()) {
             entry.options.clear();
         }
+    }
+
+    /** Puts one widget back at its home. */
+    public static void resetPosition(HudWidget widget) {
+        ENTRIES.get(widget).placed = false;
     }
 
     /** Puts every widget back at its home. */
@@ -119,7 +134,23 @@ public final class HudLayout {
             this.screenHeight = screenHeight;
         }
 
-        /** The top-left corner of {@code widget}, drawn {@code width} by {@code height}. */
+        /**
+         * The box on the screen for {@code widget}, which measures {@code width} by {@code height}
+         * at 100%. It is drawn from the box's corner, scaled by {@link HudLayout#scale}.
+         */
+        public HudDrag.Box box(HudWidget widget, int width, int height) {
+            return box(widget, width, height, MARGIN, MARGIN);
+        }
+
+        /** The same for one of the game's own HUD parts, at home at {@code (homeX, homeY)}. */
+        public HudDrag.Box box(HudWidget widget, int width, int height, int homeX, int homeY) {
+            int onScreenWidth = scaled(widget, width);
+            int onScreenHeight = scaled(widget, height);
+            int[] at = place(widget, onScreenWidth, onScreenHeight, homeX, homeY);
+            return new HudDrag.Box(widget, at[0], at[1], onScreenWidth, onScreenHeight);
+        }
+
+        /** The top-left corner of {@code widget}, {@code width} by {@code height} on the screen. */
         public int[] place(HudWidget widget, int width, int height) {
             return place(widget, width, height, MARGIN, MARGIN);
         }
@@ -136,7 +167,11 @@ public final class HudLayout {
                 x = along(entry.anchorX, entry.dx, width, screenWidth);
                 y = along(entry.anchorY, entry.dy, height, screenHeight);
             } else if (widget.home == HudWidget.Home.VANILLA) {
-                return new int[] {homeX, homeY};
+                if (scale(widget) == 1.0F) {
+                    return new int[] {homeX, homeY};
+                }
+                x = homeX;
+                y = homeY;
             } else if (widget.home == HudWidget.Home.FLOW) {
                 x = MARGIN;
                 y = flowY;

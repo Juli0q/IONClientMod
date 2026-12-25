@@ -123,6 +123,14 @@ public final class IonHud {
         return info != null ? info.getLatency() : editing ? 23 : -1;
     }
 
+    /** From here on the widget draws from (0, 0) in its own pixels; its pose is popped when it is done. */
+    static void begin(GuiGraphics graphics, HudDrag.Box box) {
+        float scale = HudLayout.scale(box.widget);
+        graphics.pose().pushPose();
+        graphics.pose().translate(box.x, box.y, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+    }
+
     private static HudDrag.Box text(GuiGraphics graphics, HudWidget widget, HudLayout.Placer placer, List<HudText.Line> lines) {
         if (lines.isEmpty()) {
             return null;
@@ -136,13 +144,14 @@ public final class IonHud {
         width += 2 * padding;
         // The font's last pixel row is empty, so the text sits in the middle of its background.
         int height = lines.size() * HudText.LINE_HEIGHT - 1 + (padding > 0 ? 2 * padding - 1 : 0);
-        int[] at = placer.place(widget, width, height);
+        HudDrag.Box box = placer.box(widget, width, height);
+        begin(graphics, box);
         if (padding > 0) {
-            graphics.fill(at[0], at[1], at[0] + width, at[1] + height, HudText.BACKGROUND_FILL);
+            graphics.fill(0, 0, width, height, HudText.BACKGROUND_FILL);
         }
-        int y = at[1] + padding;
+        int y = padding;
         for (HudText.Line line : lines) {
-            int x = at[0] + padding;
+            int x = padding;
             graphics.drawString(font, line.prefix, x, y, HudText.LABEL_COLOR, true);
             x += font.width(line.prefix);
             graphics.drawString(font, line.value, x, y, HudText.VALUE_COLOR, true);
@@ -150,7 +159,8 @@ public final class IonHud {
             graphics.drawString(font, line.suffix, x, y, HudText.LABEL_COLOR, true);
             y += HudText.LINE_HEIGHT;
         }
-        return new HudDrag.Box(widget, at[0], at[1], width, height);
+        graphics.pose().popPose();
+        return box;
     }
 
     private static HudDrag.Box keystrokes(GuiGraphics graphics, HudLayout.Placer placer, Minecraft mc) {
@@ -160,24 +170,26 @@ public final class IonHud {
         long now = System.currentTimeMillis();
         int leftClicks = LEFT_CLICKS.count(now);
         int rightClicks = RIGHT_CLICKS.count(now);
-        int[] at = placer.place(HudWidget.KEYSTROKES, Keystrokes.WIDTH, height);
-        for (Keystrokes.Box box : parts) {
-            KeyMapping key = binding(mc.options, box.key);
+        HudDrag.Box box = placer.box(HudWidget.KEYSTROKES, Keystrokes.WIDTH, height);
+        begin(graphics, box);
+        for (Keystrokes.Box part : parts) {
+            KeyMapping key = binding(mc.options, part.key);
             boolean down = key.isDown();
-            int x = at[0] + box.x;
-            int y = at[1] + box.y;
-            graphics.fill(x, y, x + box.width, y + box.height, down ? Keystrokes.DOWN_FILL : Keystrokes.UP_FILL);
+            int x = part.x;
+            int y = part.y;
+            graphics.fill(x, y, x + part.width, y + part.height, down ? Keystrokes.DOWN_FILL : Keystrokes.UP_FILL);
             int color = down ? Keystrokes.DOWN_TEXT : Keystrokes.UP_TEXT;
-            String label = Keystrokes.label(box.key, key.getTranslatedKeyMessage().getString(), leftClicks, rightClicks);
+            String label = Keystrokes.label(part.key, key.getTranslatedKeyMessage().getString(), leftClicks, rightClicks);
             if (label == null) {
-                int left = x + (box.width - Keystrokes.JUMP_LINE_WIDTH) / 2;
-                int top = y + box.height / 2 - 1;
+                int left = x + (part.width - Keystrokes.JUMP_LINE_WIDTH) / 2;
+                int top = y + part.height / 2 - 1;
                 graphics.fill(left, top, left + Keystrokes.JUMP_LINE_WIDTH, top + 1, color);
             } else {
-                graphics.drawString(font, label, x + (box.width - font.width(label) + 1) / 2, y + (box.height - 7) / 2, color, false);
+                graphics.drawString(font, label, x + (part.width - font.width(label) + 1) / 2, y + (part.height - 7) / 2, color, false);
             }
         }
-        return new HudDrag.Box(HudWidget.KEYSTROKES, at[0], at[1], Keystrokes.WIDTH, height);
+        graphics.pose().popPose();
+        return box;
     }
 
     private static KeyMapping binding(Options keys, Keystrokes.Key key) {
@@ -263,21 +275,23 @@ public final class IonHud {
             noteWidths[i] = font.width(items.get(i).note);
         }
         ArmorLayout layout = new ArmorLayout(noteWidths);
-        int[] at = placer.place(HudWidget.ARMOR, layout.width, layout.height);
+        HudDrag.Box box = placer.box(HudWidget.ARMOR, layout.width, layout.height);
+        begin(graphics, box);
         for (int i = 0; i < items.size(); i++) {
             Worn item = items.get(i);
-            int x = at[0] + layout.itemX(i);
-            int y = at[1] + layout.itemY(i);
+            int x = layout.itemX(i);
+            int y = layout.itemY(i);
             graphics.renderItem(item.stack, x, y);
             if (ArmorLayout.slotStyle()) {
                 // Without the bar a new item of the same kind is annotated: it has none to draw.
                 graphics.renderItemDecorations(font, ArmorLayout.bar() ? item.stack : new ItemStack(item.stack.getItem()), x, y,
                         item.count > 1 || item.stack.is(Items.ARROW) ? String.valueOf(item.count) : null);
             }
-            graphics.drawString(font, item.note, at[0] + layout.noteX(i, noteWidths[i]), at[1] + layout.noteY(i),
+            graphics.drawString(font, item.note, layout.noteX(i, noteWidths[i]), layout.noteY(i),
                     ArmorLayout.noteColor(item.left, item.max), true);
         }
-        return new HudDrag.Box(HudWidget.ARMOR, at[0], at[1], layout.width, layout.height);
+        graphics.pose().popPose();
+        return box;
     }
 
     private static void add(List<Worn> items, ItemStack stack) {
@@ -320,14 +334,16 @@ public final class IonHud {
         }
         width += EFFECT + 3;
         int height = effects.size() * EFFECT_ROW - (EFFECT_ROW - EFFECT);
-        int[] at = placer.place(HudWidget.POTIONS, width, height);
+        HudDrag.Box box = placer.box(HudWidget.POTIONS, width, height);
+        begin(graphics, box);
         for (int i = 0; i < effects.size(); i++) {
-            int y = at[1] + i * EFFECT_ROW;
-            graphics.blit(at[0], y, 0, EFFECT, EFFECT, mc.getMobEffectTextures().get(effects.get(i).getEffect()));
-            graphics.drawString(font, names.get(i), at[0] + EFFECT + 3, y, HudText.VALUE_COLOR, true);
-            graphics.drawString(font, times.get(i), at[0] + EFFECT + 3, y + (compact ? 5 : 9),
+            int y = i * EFFECT_ROW;
+            graphics.blit(0, y, 0, EFFECT, EFFECT, mc.getMobEffectTextures().get(effects.get(i).getEffect()));
+            graphics.drawString(font, names.get(i), EFFECT + 3, y, HudText.VALUE_COLOR, true);
+            graphics.drawString(font, times.get(i), EFFECT + 3, y + (compact ? 5 : 9),
                     compact ? HudText.VALUE_COLOR : MUTED_COLOR, true);
         }
-        return new HudDrag.Box(HudWidget.POTIONS, at[0], at[1], width, height);
+        graphics.pose().popPose();
+        return box;
     }
 }

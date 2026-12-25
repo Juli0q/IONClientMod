@@ -2,6 +2,7 @@ package de.ionnetwork.client.hud;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import de.ionnetwork.client.IonSettingsMenu;
 import org.junit.After;
 import org.junit.Test;
 
@@ -55,6 +56,18 @@ public class HudLayoutTest {
         HudLayout.drop(HudWidget.SIDEBAR, 1, 120, 90, 60, 400, 300);
         assertTrue(HudLayout.placed(HudWidget.SIDEBAR));
         assertArrayEquals(new int[] {1, 120}, new HudLayout.Placer(400, 300).place(HudWidget.SIDEBAR, 90, 60, 300, 100));
+    }
+
+    @Test
+    public void oneWidgetGoesHomeWithoutTheOthers() {
+        HudLayout.drop(HudWidget.SIDEBAR, 1, 120, 90, 60, 400, 300);
+        HudLayout.drop(HudWidget.FPS, 100, 100, 40, 9, 400, 300);
+        HudLayout.resetPosition(HudWidget.SIDEBAR);
+        assertFalse(HudLayout.placed(HudWidget.SIDEBAR));
+        assertTrue(HudLayout.placed(HudWidget.FPS));
+        JsonObject saved = new JsonObject();
+        HudLayout.write(saved);
+        assertFalse(saved.getAsJsonObject("hud").getAsJsonObject("sidebar").has("x"));
     }
 
     @Test
@@ -130,6 +143,48 @@ public class HudLayoutTest {
         assertEquals("off", HudLayout.option(HudWidget.ARMOR, HudOption.DURABILITY));
         assertEquals("row", HudLayout.option(HudWidget.ARMOR, HudOption.DIRECTION));
         assertEquals("bow", HudLayout.option(HudWidget.ARMOR, HudOption.ARROWS));
+    }
+
+    private static void assertBox(int x, int y, int width, int height, HudDrag.Box box) {
+        assertArrayEquals(new int[] {x, y, width, height}, new int[] {box.x, box.y, box.width, box.height});
+    }
+
+    @Test
+    public void everyWidgetCanBeResized() {
+        for (HudWidget widget : HudWidget.values()) {
+            assertEquals(1.0F, HudLayout.scale(widget), 0.0F);
+            set(widget, HudOption.SIZE, "50");
+            assertEquals(0.5F, HudLayout.scale(widget), 0.0F);
+        }
+        JsonObject saved = new JsonObject();
+        HudLayout.write(saved);
+        HudLayout.resetOptions();
+        HudLayout.read(saved);
+        assertEquals(0.5F, HudLayout.scale(HudWidget.FPS), 0.0F);
+    }
+
+    @Test
+    public void aResizedWidgetTakesUpItsRealRoom() {
+        set(HudWidget.FPS, HudOption.SIZE, "200");
+        HudLayout.Placer placer = new HudLayout.Placer(400, 300);
+        assertBox(2, 2, 80, 18, placer.box(HudWidget.FPS, 40, 9));
+        // The next one in the stack makes way.
+        assertBox(2, 22, 40, 9, placer.box(HudWidget.PING, 40, 9));
+
+        // Dropped in the bottom right corner, it grows and shrinks from there.
+        HudLayout.drop(HudWidget.FPS, 310, 272, 80, 18, 400, 300);
+        set(HudWidget.FPS, HudOption.SIZE, "50");
+        assertBox(400 - 10 - 20, 300 - 10 - 5, 20, 5, new HudLayout.Placer(400, 300).box(HudWidget.FPS, 40, 9));
+    }
+
+    @Test
+    public void aResizedSidebarStaysAtTheRightEdge() {
+        SidebarLayout layout = new SidebarLayout(40, new int[] {24, 36}, new int[] {6, 12}, 6);
+        set(HudWidget.SIDEBAR, HudOption.SIZE, "200");
+        assertBox(400 - 2 * layout.width - 1, 150 + 2 * 6 - 2 * layout.height, 2 * layout.width, 2 * layout.height,
+                new HudLayout.Placer(400, 300).box(HudWidget.SIDEBAR, layout.width, layout.height,
+                        layout.homeX(400), layout.homeY(300)));
+        assertFalse(HudLayout.placed(HudWidget.SIDEBAR));
     }
 
     @Test
@@ -270,6 +325,15 @@ public class HudLayoutTest {
         drag.move(110, 105, 400, 300);
         assertNull(drag.release());
         assertTrue(HudLayout.placed(HudWidget.FPS));
+    }
+
+    @Test
+    public void everyPanelFitsTheSmallestScreen() {
+        for (HudWidget widget : HudWidget.values()) {
+            // Its settings, "Reset Position" and "Remove".
+            HudPanel panel = new HudPanel(new HudDrag.Box(widget, 2, 200, 40, 9), IonSettingsMenu.widget(widget).size() + 2, 320, 240);
+            assertTrue(widget.id, panel.height <= 240);
+        }
     }
 
     @Test

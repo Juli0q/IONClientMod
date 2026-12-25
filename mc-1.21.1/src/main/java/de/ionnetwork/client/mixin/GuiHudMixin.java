@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * The HUD widgets, drawn over the game's HUD. Two of the game's own parts step aside for them: the
  * effect icons in the corner while the Potion Effects widget is on, and the sidebar once the
- * player has moved it, mirrored it or hidden its numbers ({@link IonSidebar} draws it then).
+ * player has moved it, resized it, mirrored it or hidden its numbers ({@link IonSidebar} draws it then).
  */
 @Mixin(Gui.class)
 public abstract class GuiHudMixin {

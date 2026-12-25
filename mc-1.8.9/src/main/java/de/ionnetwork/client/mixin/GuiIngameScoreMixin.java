@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Hands the sidebar to {@link IonSidebar} once the player has moved it, mirrored it or hidden its numbers. */
+/** Hands the sidebar to {@link IonSidebar} once the player has moved it, resized it, mirrored it or hidden its numbers. */
 @Mixin(GuiIngame.class)
 public abstract class GuiIngameScoreMixin {
 

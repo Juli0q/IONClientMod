@@ -33,13 +33,13 @@ public final class SidebarLayout {
         height = lines * LINE + LINE + 1;
     }
 
-    /** Where vanilla puts the sidebar: at the right edge, a little below the middle. */
+    /** Where vanilla puts the sidebar: at the right edge, a little below the middle. Resized, it stays there. */
     public int homeX(int screenWidth) {
-        return screenWidth - width - EDGE;
+        return screenWidth - HudLayout.scaled(HudWidget.SIDEBAR, width) - EDGE;
     }
 
     public int homeY(int screenHeight) {
-        return screenHeight / 2 + lines * LINE / 3 - height;
+        return screenHeight / 2 + HudLayout.scaled(HudWidget.SIDEBAR, lines * LINE / 3) - HudLayout.scaled(HudWidget.SIDEBAR, height);
     }
 
     /** The bottom of the title row's own, darker background. */

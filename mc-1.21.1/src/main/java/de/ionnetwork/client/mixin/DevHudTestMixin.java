@@ -163,6 +163,10 @@ public abstract class DevHudTestMixin {
                     ionclient$shoot("ionclient-hud-panel-no-durability.png");
                     HudLayout.setOption(HudWidget.ARMOR, HudOption.DURABILITY, 2);
                     HudLayout.setOption(HudWidget.ARMOR, HudOption.DIRECTION, 0);
+                    // One larger (150%), one smaller (50%), and the sidebar, which has a home of its own.
+                    HudLayout.setOption(HudWidget.ARMOR, HudOption.SIZE, 2);
+                    HudLayout.setOption(HudWidget.COORDS, HudOption.SIZE, 4);
+                    HudLayout.setOption(HudWidget.SIDEBAR, HudOption.SIZE, 2);
                 } else if (ionclient$hudTicks == 40) {
                     ionclient$shoot("ionclient-hud-panel-bar.png");
                     for (HudWidget widget : HudWidget.values()) {

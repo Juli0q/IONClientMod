@@ -73,9 +73,15 @@ public class HudEditorScreen extends Screen {
             for (int i = 0; i < choices.size(); i++) {
                 add(IonSettingsScreen.cycleButton(choices.get(i), panel.buttonX(), panel.buttonY(i), panel.buttonWidth()));
             }
+            Button reset = Button.builder(Component.literal("Reset Position"), button -> {
+                HudLayout.resetPosition(selected);
+                button.active = false;
+            }).bounds(panel.buttonX(), panel.buttonY(choices.size()), panel.buttonWidth(), 20).build();
+            reset.active = HudLayout.placed(selected);
+            add(reset);
             if (!selected.builtIn()) {
                 add(Button.builder(Component.literal("Remove"), button -> remove())
-                        .bounds(panel.buttonX(), panel.buttonY(choices.size()), panel.buttonWidth(), 20).build());
+                        .bounds(panel.buttonX(), panel.buttonY(choices.size() + 1), panel.buttonWidth(), 20).build());
             }
         }
     }
@@ -195,8 +201,7 @@ public class HudEditorScreen extends Screen {
     private void openPanel() {
         for (HudDrag.Box box : boxes) {
             if (box.widget == selected) {
-                panel = new HudPanel(box, selected.builtIn() ? IonSettingsMenu.widget(selected).size()
-                        : IonSettingsMenu.widget(selected).size() + 1, width, height);
+                panel = new HudPanel(box, IonSettingsMenu.widget(selected).size() + (selected.builtIn() ? 1 : 2), width, height);
                 addButtons();
                 return;
             }

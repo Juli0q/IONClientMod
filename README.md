@@ -332,7 +332,8 @@ which leaves these to LabyMod.
 
 **HUD widgets** (ION Client > HUD..., or the unbound "Edit HUD Layout" key). This opens the editor over
 the game. "+ Add Widget" lists the widgets that are not on screen yet, with a search; a click adds one.
-Clicking a widget in the editor opens its settings beside it, with "Remove" at the bottom.
+Clicking a widget in the editor opens its settings beside it, with "Reset Position" and "Remove"
+at the bottom (the sidebar cannot be removed).
 
 | Widget         | Shows                                                                    |
 |----------------|--------------------------------------------------------------------------|
@@ -355,20 +356,24 @@ Clicking a widget in the editor opens its settings beside it, with "Remove" at t
 | Armor               | Layout: Column or Row; Durability: Number, Percent, Bar or OFF; Held Item: ON or OFF; Arrows: With Bow, Always or OFF |
 | Potion Effects      | Style: Full or Compact (icon and time)                                   |
 | Sidebar             | Mirrored: OFF or ON; Numbers: ON or OFF                                  |
+| All, the sidebar too | Size: 100%, 125%, 150%, 200%, 50% or 75%, on top of the GUI scale       |
 
 A new setting is a line in `HudOption`, named in its widget's list in `HudWidget`: the panel, the
 settings file and its default follow from that, and the drawing asks `HudLayout.option` for it.
+Size comes with every widget by itself: a widget measures itself at 100%, gets its place from
+`Placer.box`, and draws from (0, 0) between `IonHud.begin` and the matching pop.
 
 Text widgets are plain shadowed text, the label in periwinkle and the value in white. Unmoved
 widgets stack in the top-left corner without gaps (armor sits at the right edge, potion effects in
 the top-right corner). Drag a widget anywhere in the editor; it snaps to the edges and the centre
 lines, and remembers the screen third it was dropped in and its distance from that edge, so it stays
-put when the window or GUI scale changes. "Reset Positions" sends everything home.
+put when the window or GUI scale changes. "Reset Positions" sends everything home,
+"Reset Position" in a widget's settings only that one.
 
 **The sidebar** is always in the editor, to be dragged like a widget. "Mirrored" flips it for the left
 side of the screen (scores at its left, names ending at its right). "Numbers: OFF" (also on the chat
 page) leaves the red scores out and narrows the sidebar to its names. Untouched, the game draws its
-own sidebar; once it is moved, mirrored or without numbers the mod draws it instead, with vanilla's
+own sidebar; once it is moved, resized, mirrored or without numbers the mod draws it instead, with vanilla's
 measurements (`SidebarLayout`).
 
 **Gameplay** (ION Client > Gameplay...):
