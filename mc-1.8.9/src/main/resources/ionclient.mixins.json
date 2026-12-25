@@ -13,6 +13,7 @@
     "DevAutoTestMixin",
     "DevHudTestMixin",
     "DevItemsTestMixin",
+    "DevMacrosTestMixin",
     "DevVisualsTestMixin",
     "EntityPlayerSPMixin",
     "EntityRendererMixin",

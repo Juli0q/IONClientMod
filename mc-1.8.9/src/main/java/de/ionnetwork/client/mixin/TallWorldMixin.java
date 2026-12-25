@@ -107,11 +107,14 @@ public abstract class TallWorldMixin implements TallWorld.WorldHook {
         }
     }
 
-    /** Below this 1.8 paints the lower half of the sky black. */
-    @Inject(method = "getHorizon", at = @At("RETURN"), cancellable = true)
+    /**
+     * Below this 1.8 paints the lower half of the sky black. At HEAD, since vanilla's own answer is never
+     * below 0: at RETURN of a method that returns a double, Mixin 0.7 writes code Java refuses to load.
+     */
+    @Inject(method = "getHorizon", at = @At("HEAD"), cancellable = true)
     private void ionclient$tallHorizon(CallbackInfoReturnable<Double> cir) {
         if (isRemote && TallWorld.minSection() < 0) {
-            cir.setReturnValue(Math.min(cir.getReturnValue(), TallWorld.minSection() << 4));
+            cir.setReturnValue((double) (TallWorld.minSection() << 4));
         }
     }
 }

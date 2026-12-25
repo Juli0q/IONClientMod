@@ -1,10 +1,12 @@
 package de.ionnetwork.client.game;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.IonSettings;
 import de.ionnetwork.client.feedback.FeedbackClient;
 import de.ionnetwork.client.hud.HudEditorScreen;
 import de.ionnetwork.client.hud.IonHud;
+import de.ionnetwork.client.macros.MacroGame;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -51,7 +53,7 @@ public final class IonGame {
         return mc.screen == null && mc.getOverlay() == null && mc.player != null && IonZoom.scroll(amount);
     }
 
-    /** A mouse button going down in the world counts for the CPS widget. */
+    /** A mouse button going down in the world counts for the CPS widget, and can be a macro's key. */
     public static void onPress(int button, int action) {
         Minecraft mc = Minecraft.getInstance();
         if (action != GLFW.GLFW_PRESS || mc.screen != null || mc.player == null || FeedbackClient.aiming()) {
@@ -62,10 +64,12 @@ public final class IonGame {
         } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
             IonHud.RIGHT_CLICKS.click(System.currentTimeMillis());
         }
+        MacroGame.press(InputConstants.Type.MOUSE.getOrCreate(button));
     }
 
-    /** Once per client tick: the keys that act on a press. */
+    /** Once per client tick: the keys that act on a press, and the macros. */
     public static void tick() {
+        MacroGame.tick();
         Minecraft mc = Minecraft.getInstance();
         boolean inWorld = mc.screen == null && mc.player != null;
         while (FULLBRIGHT.consumeClick()) {

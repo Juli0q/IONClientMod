@@ -114,8 +114,8 @@ public class IonSettingsMenuTest {
 
     @Test
     public void aScreenThatFitsWithoutHeadingsDoesNotScroll() {
-        // 1.21.1's shorter main screen at the default window: too tall with headings, not without.
-        IonSettingsMenu.Layout layout = IonSettingsMenu.layout(IonSettingsMenu.sections(0, false), 427, 240);
+        // 1.21.1's shorter main screen: too tall with headings, not without.
+        IonSettingsMenu.Layout layout = IonSettingsMenu.layout(IonSettingsMenu.sections(0, false), 427, 260);
 
         assertEquals(0, layout.maxScroll);
         assertTrue(layout.headings.isEmpty());

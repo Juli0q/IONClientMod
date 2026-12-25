@@ -5,6 +5,7 @@ import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.IonSettings;
 import de.ionnetwork.client.IonSettingsMenu;
 import de.ionnetwork.client.hud.HudEditorScreen;
+import de.ionnetwork.client.macros.MacroListScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -81,6 +82,9 @@ public class IonSettingsScreen extends Screen {
             } else if (slot.item instanceof IonSettingsMenu.Action
                     && IonSettingsMenu.ACTION_HUD_EDITOR.equals(((IonSettingsMenu.Action) slot.item).id)) {
                 option = opener(slot, () -> new HudEditorScreen(this));
+            } else if (slot.item instanceof IonSettingsMenu.Action
+                    && IonSettingsMenu.ACTION_MACROS.equals(((IonSettingsMenu.Action) slot.item).id)) {
+                option = opener(slot, () -> new MacroListScreen(this));
             } else {
                 throw new IllegalStateException("No button for the setting " + slot.item.label);
             }

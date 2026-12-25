@@ -100,7 +100,7 @@ public final class IonSettingsMenu {
         /** Whether changing it changes the screen's scaled size, so the screen must lay out again. */
         public final boolean resizesScreen;
 
-        Choice(String label, String tooltip, boolean enabled, boolean resizesScreen) {
+        public Choice(String label, String tooltip, boolean enabled, boolean resizesScreen) {
             super(label);
             this.tooltip = tooltip;
             this.enabled = enabled;
@@ -192,6 +192,8 @@ public final class IonSettingsMenu {
     public static final String PAGE_GAME_MODES = "gamemodes";
     /** Opens the screen in which HUD widgets are added, set up and dragged into place. */
     public static final String ACTION_HUD_EDITOR = "hud_editor";
+    /** Opens the list of macros. */
+    public static final String ACTION_MACROS = "macros";
 
     private static final String ON = "ON";
     private static final String OFF = "OFF";
@@ -228,6 +230,8 @@ public final class IonSettingsMenu {
                         + "your name tag in third person, and the sky's time and weather."),
                 new Page("Chat & Tab List...", PAGE_CHAT, "Timestamps, repeated messages, copying, your name in chat, "
                         + "ping numbers in the tab list and the sidebar's score numbers."),
+                new Action("Macros...", ACTION_MACROS, "Keys that send chat messages or commands for you, or open the chat "
+                        + "with a text already written."),
                 new Page("Capes...", PAGE_CAPES, "The capes players wear at OptiFine, LabyMod and MinecraftCapes, shown "
                         + "on them and on you, each service on its own switch."),
                 new Page("Game Modes...", PAGE_GAME_MODES, "What ION's rounds add to the crosshair, the hearts and the "
