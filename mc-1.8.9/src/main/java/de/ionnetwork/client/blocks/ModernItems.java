@@ -230,7 +230,14 @@ public final class ModernItems {
         if (model.flat) {
             return bakeFlat(model.textures.get("layer0"));
         }
-        return model.elements.isEmpty() ? null : ModernBaker.bakeItem(assets, modelName, transformsOf(new ItemStack(Blocks.stone)));
+        if (model.elements.isEmpty()) {
+            return null;
+        }
+        if (name.endsWith("_stairs")) {
+            // 1.8 has the same model for its stairs but turns it its own way; the new ones are to match those beside them.
+            return ModernBaker.bakeItem(assets, modelName, 0, transformsOf(new ItemStack(Blocks.oak_stairs)));
+        }
+        return ModernBaker.bakeItem(assets, modelName, model.itemTurn(), transformsOf(new ItemStack(Blocks.stone)));
     }
 
     /** The texture as a thin plate, the way the game shows its own flat items. */

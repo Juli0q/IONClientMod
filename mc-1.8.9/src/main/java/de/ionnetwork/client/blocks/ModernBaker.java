@@ -147,10 +147,8 @@ final class ModernBaker {
     }
 
     /** An item's model from a block model, seen the way 1.8.9 shows block items. */
-    static IBakedModel bakeItem(ModernAssets assets, String model, ItemCameraTransforms transforms) {
+    static IBakedModel bakeItem(ModernAssets assets, String model, int turn, ItemCameraTransforms transforms) {
         Quads quads = new Quads();
-        // 1.8.9 looks at every block item from the same corner; the modern game turns some of them.
-        int turn = (assets.model(model).inventoryTurn - ModernAssets.USUAL_TURN + 360) % 360 / 90 * 90;
         quads.add(assets, new ModernAssets.Choice(model, 0, turn, false, 1));
         return quads.build(transforms);
     }

@@ -46,6 +46,18 @@ public class ModernAssetsTest {
         return assets.parts(new ModernStateName(state));
     }
 
+    /** Turning the block and then looking from the usual corner has to show what the modern inventory shows. */
+    @Test
+    public void turnsItemsTheWayTheInventoryDoes() {
+        for (int inventoryTurn : new int[]{45, 135, 225, 315}) {
+            ModernAssets.Model model = new ModernAssets.Model(false, true, new ArrayList<ModernAssets.Element>(),
+                    new java.util.HashMap<String, String>(), inventoryTurn);
+            // Where east ends up, as an angle that grows the way the inventory turns; block states turn against it.
+            int shown = (ModernAssets.USUAL_TURN - model.itemTurn() + 360) % 360;
+            assertEquals(inventoryTurn, shown);
+        }
+    }
+
     @Test
     public void picksTheVariantOfAState() {
         List<List<ModernAssets.Choice>> stairs = parts("minecraft:cherry_stairs[facing=south,half=top,shape=straight,waterlogged=false]");

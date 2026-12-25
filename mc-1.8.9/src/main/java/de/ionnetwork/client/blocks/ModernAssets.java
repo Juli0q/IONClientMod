@@ -86,6 +86,15 @@ public final class ModernAssets implements Closeable {
             this.elements = elements;
             this.textures = textures;
         }
+
+        /**
+         * The block state turn about y that shows the model in 1.8.9's inventory, which looks at every block
+         * from {@link #USUAL_TURN}, as the modern one does. Block states turn the other way round than the
+         * inventory: 90 takes east to south.
+         */
+        int itemTurn() {
+            return (USUAL_TURN - inventoryTurn + 360) % 360 / 90 * 90;
+        }
     }
 
     /** One box of a model. Coordinates are in sixteenths of a block. */
