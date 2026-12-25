@@ -1,11 +1,20 @@
 package de.ionnetwork.client.hud;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.junit.After;
 import org.junit.Test;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class HudLayoutTest {
@@ -13,6 +22,7 @@ public class HudLayoutTest {
     @After
     public void reset() {
         HudLayout.resetPositions();
+        HudLayout.resetOptions();
         for (HudWidget widget : HudWidget.values()) {
             HudLayout.setOn(widget, false);
         }
@@ -91,5 +101,184 @@ public class HudLayoutTest {
         assertEquals(3, counter.count(1950));
         assertEquals(2, counter.count(2100));
         assertEquals(0, counter.count(3000));
+    }
+
+    // ---- options ----------------------------------------------------------------------------
+
+    private static void set(HudWidget widget, HudOption option, String value) {
+        assertTrue(widget.options.contains(option));
+        assertTrue(option.values.contains(value));
+        HudLayout.setOption(widget, option, option.values.indexOf(value));
+    }
+
+    private static String text(HudText.Line line) {
+        return line.prefix + line.value + line.suffix;
+    }
+
+    @Test
+    public void optionsSurviveTheSettingsFile() {
+        HudLayout.setOn(HudWidget.ARMOR, true);
+        set(HudWidget.ARMOR, HudOption.DURABILITY, "off");
+        set(HudWidget.ARMOR, HudOption.DIRECTION, "row");
+        JsonObject saved = new JsonObject();
+        HudLayout.write(saved);
+        HudLayout.resetOptions();
+        assertEquals("number", HudLayout.option(HudWidget.ARMOR, HudOption.DURABILITY));
+
+        HudLayout.read(saved);
+
+        assertEquals("off", HudLayout.option(HudWidget.ARMOR, HudOption.DURABILITY));
+        assertEquals("row", HudLayout.option(HudWidget.ARMOR, HudOption.DIRECTION));
+        assertEquals("bow", HudLayout.option(HudWidget.ARMOR, HudOption.ARROWS));
+    }
+
+    @Test
+    public void aFileFromBeforeOptionsKeepsItsWidgets() {
+        HudLayout.read(new JsonParser().parse("{\"hud\": {\"fps\": {\"on\": true}, \"cps\": {\"on\": true, \"style\": \"nonsense\"}}}")
+                .getAsJsonObject());
+        assertTrue(HudLayout.on(HudWidget.FPS));
+        assertEquals("label", HudLayout.option(HudWidget.FPS, HudOption.STYLE));
+        assertEquals("label", HudLayout.option(HudWidget.CPS, HudOption.STYLE));
+    }
+
+    @Test
+    public void optionKeysDoNotClash() {
+        for (HudWidget widget : HudWidget.values()) {
+            Set<String> keys = new HashSet<>(Arrays.asList("on", "anchorX", "anchorY", "x", "y"));
+            for (HudOption option : widget.options) {
+                assertTrue(widget + " " + option, keys.add(option.id));
+            }
+        }
+    }
+
+    @Test
+    public void textWidgetsHaveAShortStyle() {
+        assertEquals("FPS: 144", text(HudText.fps(144)));
+        assertEquals("Ping: 23 ms", text(HudText.ping(23)));
+        assertEquals("Ping: ?", text(HudText.ping(-1)));
+        assertEquals("CPS: 7 | 2", text(HudText.cps(7, 2)));
+        assertEquals(2, HudText.coords(1, 64, -3, 180).size());
+        for (HudWidget widget : new HudWidget[] {HudWidget.FPS, HudWidget.PING, HudWidget.CPS, HudWidget.COORDS}) {
+            set(widget, HudOption.STYLE, "short");
+        }
+        set(HudWidget.CPS, HudOption.CPS_BUTTONS, "left");
+        assertEquals("144 FPS", text(HudText.fps(144)));
+        assertEquals("23 ms", text(HudText.ping(23)));
+        assertEquals("7 CPS", text(HudText.cps(7, 2)));
+        assertEquals(1, HudText.coords(1, 64, -3, 180).size());
+        assertEquals("1 64 -3 N", text(HudText.coords(1, 64, -3, 180).get(0)));
+    }
+
+    @Test
+    public void armorWithoutDurabilityIsOnlyItsItems() {
+        assertEquals("165", ArmorLayout.note(165, 165, 1));
+        assertEquals("", ArmorLayout.note(0, 0, 1));
+        assertEquals("16", ArmorLayout.note(0, 0, 16));
+        set(HudWidget.ARMOR, HudOption.DURABILITY, "percent");
+        assertEquals("50%", ArmorLayout.note(80, 160, 1));
+        assertEquals("1%", ArmorLayout.note(1, 500, 1));
+
+        set(HudWidget.ARMOR, HudOption.DURABILITY, "off");
+        assertEquals("", ArmorLayout.note(80, 160, 1));
+        assertTrue(ArmorLayout.slotStyle());
+        assertFalse(ArmorLayout.bar());
+        ArmorLayout column = new ArmorLayout(new int[4]);
+        assertEquals(16, column.width);
+        assertEquals(64, column.height);
+        set(HudWidget.ARMOR, HudOption.DIRECTION, "row");
+        ArmorLayout row = new ArmorLayout(new int[4]);
+        assertEquals(4 * 16 + 3 * 2, row.width);
+        assertEquals(16, row.height);
+        assertEquals(18, row.itemX(1));
+    }
+
+    @Test
+    public void armorNotesStandUnderTheItemsInARow() {
+        set(HudWidget.ARMOR, HudOption.DIRECTION, "row");
+        ArmorLayout row = new ArmorLayout(new int[] {24, 0});
+        assertEquals(25, row.height);
+        assertEquals(24 + 2 + 24, row.width);
+        assertEquals(4, row.itemX(0));
+        assertEquals(0, row.noteX(0, 24));
+        assertEquals(17, row.noteY(0));
+    }
+
+    @Test
+    public void arrowsShowWhenAsked() {
+        assertTrue(ArmorLayout.showsArrows(true, 0));
+        assertFalse(ArmorLayout.showsArrows(false, 5));
+        set(HudWidget.ARMOR, HudOption.ARROWS, "always");
+        assertTrue(ArmorLayout.showsArrows(false, 5));
+        assertFalse(ArmorLayout.showsArrows(false, 0));
+        set(HudWidget.ARMOR, HudOption.ARROWS, "off");
+        assertFalse(ArmorLayout.showsArrows(true, 5));
+    }
+
+    @Test
+    public void keystrokesShrinkWithoutTheirExtras() {
+        assertEquals(70, Keystrokes.height(Keystrokes.boxes()));
+        set(HudWidget.KEYSTROKES, HudOption.JUMP, "off");
+        assertEquals(58, Keystrokes.height(Keystrokes.boxes()));
+        set(HudWidget.KEYSTROKES, HudOption.MOUSE, "off");
+        assertEquals(38, Keystrokes.height(Keystrokes.boxes()));
+        assertEquals("LMB", Keystrokes.label(Keystrokes.Key.ATTACK, null, 9, 0));
+        set(HudWidget.KEYSTROKES, HudOption.MOUSE, "clicks");
+        assertEquals("9", Keystrokes.label(Keystrokes.Key.ATTACK, null, 9, 0));
+        assertEquals("RMB", Keystrokes.label(Keystrokes.Key.USE, null, 9, 0));
+    }
+
+    // ---- the editor -------------------------------------------------------------------------
+
+    @Test
+    public void theListHasWhatIsNotOnScreenYet() {
+        assertTrue(HudPicker.search("", true).contains(HudWidget.SPRINT));
+        assertFalse(HudPicker.search("", false).contains(HudWidget.SPRINT));
+        assertFalse(HudPicker.search("", true).contains(HudWidget.SIDEBAR));
+        HudLayout.setOn(HudWidget.FPS, true);
+        assertFalse(HudPicker.search("", true).contains(HudWidget.FPS));
+        assertEquals(Collections.singletonList(HudWidget.ARMOR), HudPicker.search(" Armour ", true));
+        assertEquals(Collections.singletonList(HudWidget.CPS), HudPicker.search("clicks second", true));
+        assertTrue(HudPicker.search("xyzzy", true).isEmpty());
+    }
+
+    @Test
+    public void theListScrollsToItsLastRow() {
+        HudPicker picker = new HudPicker("", true, 427, 240);
+        int max = picker.layout.maxScroll;
+        assertTrue(max > 0);
+        int last = picker.widgets.size() - 1;
+        assertTrue(picker.rowY(last, max) + HudPicker.ROW_HEIGHT <= picker.layout.bandBottom);
+        assertEquals(picker.widgets.get(last), picker.at(200, picker.rowY(last, max) + 5, max));
+        assertNull(picker.at(200, picker.layout.bandTop - 1, 0));
+        assertNull(picker.at(200, picker.layout.bandTop, 0));
+    }
+
+    @Test
+    public void aPressWithoutMovingIsAClick() {
+        List<HudDrag.Box> boxes = Collections.singletonList(new HudDrag.Box(HudWidget.FPS, 100, 100, 40, 9));
+        HudDrag drag = new HudDrag();
+        assertTrue(drag.press(boxes, 110, 105));
+        drag.move(111, 104, 400, 300);
+        assertFalse(drag.dragging());
+        assertEquals(HudWidget.FPS, drag.release());
+        assertFalse(HudLayout.placed(HudWidget.FPS));
+
+        drag.press(boxes, 110, 105);
+        drag.move(130, 105, 400, 300);
+        assertTrue(drag.dragging());
+        // Back to where it was: still a drag.
+        drag.move(110, 105, 400, 300);
+        assertNull(drag.release());
+        assertTrue(HudLayout.placed(HudWidget.FPS));
+    }
+
+    @Test
+    public void thePanelStaysOnTheScreen() {
+        HudPanel beside = new HudPanel(new HudDrag.Box(HudWidget.FPS, 2, 2, 40, 9), 3, 427, 240);
+        assertEquals(48, beside.x);
+        HudPanel atTheEdge = new HudPanel(new HudDrag.Box(HudWidget.ARMOR, 409, 220, 16, 20), 5, 427, 240);
+        assertTrue(atTheEdge.x + atTheEdge.width < 409);
+        assertEquals(240, atTheEdge.y + atTheEdge.height);
+        assertTrue(atTheEdge.buttonY(4) + 20 < 240);
     }
 }

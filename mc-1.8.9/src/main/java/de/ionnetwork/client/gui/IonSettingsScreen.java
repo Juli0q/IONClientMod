@@ -8,6 +8,7 @@ import de.ionnetwork.client.game.IonGame;
 import de.ionnetwork.client.hud.HudEditorScreen;
 import de.ionnetwork.client.textures.ModernTextures;
 import de.ionnetwork.client.textures.ModernTexturesSelection;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiConfirmOpenLink;
 import net.minecraft.client.gui.GuiScreen;
@@ -220,22 +221,14 @@ public class IonSettingsScreen extends GuiScreen {
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
-        int bandTop = IonSettingsMenu.HEADER_HEIGHT;
-        int bandBottom = height - IonSettingsMenu.FOOTER_HEIGHT;
-        drawRect(0, bandTop, width, bandBottom, IonSettingsMenu.BAND_FILL);
-        IonBrandText.drawGradientLine(0, bandTop - IonSettingsMenu.SEPARATOR_HEIGHT, width, bandTop, width);
-        drawRect(0, bandBottom, width, bandBottom + 1, IonSettingsMenu.FOOTER_LINE_DARK);
-        drawRect(0, bandBottom + 1, width, bandBottom + 2, IonSettingsMenu.FOOTER_LINE_LIGHT);
+        drawBand(layout, width);
 
         String title = IonSettingsMenu.TITLE_REST + (page == null ? "" : " \u00b7 " + IonSettingsMenu.pageTitle(page));
         int titleWidth = IonBrandText.width(fontRendererObj, title);
         IonBrandText.draw(fontRendererObj, title, (width - titleWidth) / 2,
                 (IonSettingsMenu.HEADER_HEIGHT - fontRendererObj.FONT_HEIGHT) / 2, 0xFFFFFF);
 
-        // The band's contents, clipped to it. Scissor works in window pixels, counted from the bottom.
-        double scale = (double) mc.displayHeight / height;
-        GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor(0, (int) Math.round((height - bandBottom) * scale), mc.displayWidth, (int) Math.round((bandBottom - bandTop) * scale));
+        startClip(mc, layout, height);
         for (IonSettingsMenu.Heading heading : layout.headings) {
             fontRendererObj.drawStringWithShadow(heading.text, heading.x, heading.y - scroll, IonSettingsMenu.HEADING_COLOR);
         }
@@ -251,15 +244,7 @@ public class IonSettingsScreen extends GuiScreen {
         }
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
-        if (layout.maxScroll > 0) {
-            int barLeft = layout.scrollbarX;
-            int barRight = barLeft + IonSettingsMenu.SCROLLBAR_WIDTH;
-            int thumbTop = layout.thumbY(scroll);
-            int thumbBottom = thumbTop + layout.thumbHeight();
-            drawRect(barLeft, bandTop, barRight, bandBottom, IonSettingsMenu.SCROLLBAR_TRACK);
-            drawRect(barLeft, thumbTop, barRight, thumbBottom, IonSettingsMenu.SCROLLBAR_THUMB);
-            drawRect(barLeft, thumbTop, barRight - 1, thumbBottom - 1, IonSettingsMenu.SCROLLBAR_THUMB_LIGHT);
-        }
+        drawScrollbar(layout, scroll);
         if (done != null) {
             done.drawButton(mc, mouseX, mouseY);
         }
@@ -270,6 +255,38 @@ public class IonSettingsScreen extends GuiScreen {
                         mouseX, mouseY);
             }
         }
+    }
+
+    /** The darker band between header and footer, with the gradient line above it and the separator below. */
+    public static void drawBand(IonSettingsMenu.Layout layout, int width) {
+        int bandTop = layout.bandTop;
+        int bandBottom = layout.bandBottom;
+        drawRect(0, bandTop, width, bandBottom, IonSettingsMenu.BAND_FILL);
+        IonBrandText.drawGradientLine(0, bandTop - IonSettingsMenu.SEPARATOR_HEIGHT, width, bandTop, width);
+        drawRect(0, bandBottom, width, bandBottom + 1, IonSettingsMenu.FOOTER_LINE_DARK);
+        drawRect(0, bandBottom + 1, width, bandBottom + 2, IonSettingsMenu.FOOTER_LINE_LIGHT);
+    }
+
+    /** Clips to the band until the scissor test is disabled. Scissor works in window pixels, counted from the bottom. */
+    public static void startClip(Minecraft mc, IonSettingsMenu.Layout layout, int height) {
+        double scale = (double) mc.displayHeight / height;
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(0, (int) Math.round((height - layout.bandBottom) * scale), mc.displayWidth,
+                (int) Math.round((layout.bandBottom - layout.bandTop) * scale));
+    }
+
+    /** The scrollbar beside the band's contents; nothing when they all fit. */
+    public static void drawScrollbar(IonSettingsMenu.Layout layout, int scroll) {
+        if (layout.maxScroll == 0) {
+            return;
+        }
+        int barLeft = layout.scrollbarX;
+        int barRight = barLeft + IonSettingsMenu.SCROLLBAR_WIDTH;
+        int thumbTop = layout.thumbY(scroll);
+        int thumbBottom = thumbTop + layout.thumbHeight();
+        drawRect(barLeft, layout.bandTop, barRight, layout.bandBottom, IonSettingsMenu.SCROLLBAR_TRACK);
+        drawRect(barLeft, thumbTop, barRight, thumbBottom, IonSettingsMenu.SCROLLBAR_THUMB);
+        drawRect(barLeft, thumbTop, barRight - 1, thumbBottom - 1, IonSettingsMenu.SCROLLBAR_THUMB_LIGHT);
     }
 
     /** Opens a web page in the system browser: xdg-open on Linux (AWT often cannot there), else AWT like vanilla. */

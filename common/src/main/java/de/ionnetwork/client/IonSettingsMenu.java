@@ -4,6 +4,7 @@ import de.ionnetwork.client.capes.IonCapeSource;
 import de.ionnetwork.client.capes.IonCapes;
 import de.ionnetwork.client.game.IonVisuals;
 import de.ionnetwork.client.hud.HudLayout;
+import de.ionnetwork.client.hud.HudOption;
 import de.ionnetwork.client.hud.HudWidget;
 
 import java.util.ArrayList;
@@ -183,12 +184,11 @@ public final class IonSettingsMenu {
         }
     }
 
-    public static final String PAGE_HUD = "hud";
     public static final String PAGE_GAMEPLAY = "gameplay";
     public static final String PAGE_CHAT = "chat";
     public static final String PAGE_VISUALS = "visuals";
     public static final String PAGE_CAPES = "capes";
-    /** Opens the screen in which the HUD widgets are dragged into place. */
+    /** Opens the screen in which HUD widgets are added, set up and dragged into place. */
     public static final String ACTION_HUD_EDITOR = "hud_editor";
 
     private static final String ON = "ON";
@@ -218,9 +218,9 @@ public final class IonSettingsMenu {
             sections.add(new Section("Display", display.toArray(new Item[0])));
         }
         sections.add(new Section("Game",
-                new Page("HUD...", PAGE_HUD, "FPS, ping, clicks per second, coordinates, keystrokes, armor and potion "
-                        + "effects on screen, each on its own switch, placed where you drag it. The sidebar can be "
-                        + "moved and mirrored there too."),
+                new Action("HUD...", ACTION_HUD_EDITOR, "Add widgets to your screen, such as FPS, keystrokes and armor, "
+                        + "drag them where you want them and click one to change how it looks. The sidebar can be moved "
+                        + "and mirrored there too."),
                 new Page("Gameplay...", PAGE_GAMEPLAY, "Zoom, full brightness and the sprint and sneak toggles."),
                 new Page("Visuals...", PAGE_VISUALS, "How your own screen is drawn: view bobbing, the fire while you burn, "
                         + "your name tag in third person, and the sky's time and weather."),
@@ -236,9 +236,9 @@ public final class IonSettingsMenu {
         return sections;
     }
 
-    /** A page's title, shown after the screen's own ("ION Client · HUD"). */
+    /** A page's title, shown after the screen's own ("ION Client · Capes"). */
     public static String pageTitle(String page) {
-        return PAGE_HUD.equals(page) ? "HUD" : PAGE_GAMEPLAY.equals(page) ? "Gameplay"
+        return PAGE_GAMEPLAY.equals(page) ? "Gameplay"
                 : PAGE_VISUALS.equals(page) ? "Visuals" : PAGE_CAPES.equals(page) ? "Capes" : "Chat & Tab List";
     }
 
@@ -251,22 +251,7 @@ public final class IonSettingsMenu {
      */
     public static List<Section> page(String page, boolean legacy, boolean zoom) {
         List<Section> sections = new ArrayList<>();
-        if (PAGE_HUD.equals(page)) {
-            List<Item> widgets = new ArrayList<>();
-            for (HudWidget widget : HudWidget.values()) {
-                if (!widget.builtIn() && (legacy || !widget.legacyOnly)) {
-                    widgets.add(toggle(widget.label, widget.tooltip, true, false,
-                            () -> HudLayout.on(widget), on -> HudLayout.setOn(widget, on)));
-                }
-            }
-            sections.add(new Section("Widgets", widgets.toArray(new Item[0])));
-            sections.add(new Section("Layout",
-                    new Action("Edit Layout...", ACTION_HUD_EDITOR,
-                            "Drag the widgets that are switched on, and the server's sidebar, to where you want them."),
-                    toggle("Mirror Sidebar", "Flips the sidebar for the left side of the screen: the scores at its left, "
-                            + "the names ending at its right. Move it there in Edit Layout.", true, false,
-                            IonSettings::sidebarMirrored, IonSettings::setSidebarMirrored)));
-        } else if (PAGE_GAMEPLAY.equals(page)) {
+        if (PAGE_GAMEPLAY.equals(page)) {
             if (zoom) {
                 sections.add(new Section("Zoom", zoomLevel(), toggle("Scroll to Zoom",
                         "While you hold the zoom key, the mouse wheel zooms further in and back out instead of "
@@ -299,10 +284,43 @@ public final class IonSettingsMenu {
             sections.add(new Section("Tab List & Sidebar",
                     toggle("Ping Numbers", "Shows each player's ping in the tab list as a number instead of bars.",
                             true, false, IonSettings::tabPing, IonSettings::setTabPing),
-                    toggle("Sidebar Numbers", "The red score numbers at the right of the sidebar.", true, false,
-                            () -> !IonSettings.hideScoreNumbers(), on -> IonSettings.setHideScoreNumbers(!on))));
+                    sidebarNumbers("Sidebar Numbers")));
         }
         return sections;
+    }
+
+    /** One widget's own settings, for the panel the HUD editor opens beside it. */
+    public static List<Choice> widget(HudWidget widget) {
+        List<Choice> choices = new ArrayList<>();
+        for (HudOption option : widget.options) {
+            choices.add(new Choice(option.label, option.tooltip, true, false) {
+                @Override
+                public List<String> values() {
+                    return option.valueLabels;
+                }
+
+                @Override
+                public int selected() {
+                    return HudLayout.optionIndex(widget, option);
+                }
+
+                @Override
+                public void select(int index) {
+                    HudLayout.setOption(widget, option, index);
+                }
+            });
+        }
+        if (widget == HudWidget.SIDEBAR) {
+            choices.add(toggle("Mirrored", "Flips the sidebar for the left side of the screen: the scores at its left, "
+                    + "the names ending at its right.", true, false, IonSettings::sidebarMirrored, IonSettings::setSidebarMirrored));
+            choices.add(sidebarNumbers("Numbers"));
+        }
+        return choices;
+    }
+
+    private static Choice sidebarNumbers(String label) {
+        return toggle(label, "The red score numbers at the right of the sidebar.", true, false,
+                () -> !IonSettings.hideScoreNumbers(), on -> IonSettings.setHideScoreNumbers(!on));
     }
 
     /**
@@ -680,7 +698,7 @@ public final class IonSettingsMenu {
         /** The scrollbar's left edge, right of the buttons. It fills the band's height. */
         public final int scrollbarX;
 
-        Layout(int bandTop, int bandBottom, int maxScroll, int scrollbarX) {
+        public Layout(int bandTop, int bandBottom, int maxScroll, int scrollbarX) {
             this.bandTop = bandTop;
             this.bandBottom = bandBottom;
             this.maxScroll = maxScroll;

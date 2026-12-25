@@ -44,7 +44,7 @@ options screens, with "ION" in the logo gradient and a gradient line under the h
 | Modern Textures | ON / OFF, 1.8.9 only; selects the "ION Modern Textures" resource pack | ON |
 | Modern Blocks | ON / OFF, 1.8.9 only; draws blocks newer than 1.8 where the server names them | ON |
 
-plus buttons under "Game" that open pages of their own (HUD, Gameplay, Chat & Tab List, see
+plus buttons under "Game" that open the HUD editor and pages of their own (Gameplay, Chat & Tab List, see
 [HUD, zoom and chat](#hud-zoom-and-chat-both-versions); Capes, see [Capes](#capes-both-versions)),
 and links to the website and Discord.
 Changes apply right away (the server list on its next load) and are saved to
@@ -328,7 +328,9 @@ What players otherwise install LabyMod or OptiFine for. Everything here is off u
 on in the settings, except the zoom key and right-click copy. None of it is in the LabyMod addon,
 which leaves these to LabyMod.
 
-**HUD widgets** (ION Client > HUD...). Each has its own switch:
+**HUD widgets** (ION Client > HUD..., or the unbound "Edit HUD Layout" key). This opens the editor over
+the game. "+ Add Widget" lists the widgets that are not on screen yet, with a search; a click adds one.
+Clicking a widget in the editor opens its settings beside it, with "Remove" at the bottom.
 
 | Widget         | Shows                                                                    |
 |----------------|--------------------------------------------------------------------------|
@@ -341,16 +343,29 @@ which leaves these to LabyMod.
 | Armor          | armor and held item with their remaining durability, arrows under a bow  |
 | Potion Effects | icon, name, level and time left; on 1.21.1 it replaces the corner icons  |
 
+| Widget              | Settings (the default first)                                             |
+|---------------------|--------------------------------------------------------------------------|
+| FPS, Ping, CPS, Coordinates | Style: Label ("FPS: 144") or Short ("144 FPS"); Background: OFF or ON |
+| CPS                 | Buttons: Both or Left                                                    |
+| Coordinates         | Facing: ON or OFF                                                        |
+| Sprint Status       | Background: OFF or ON                                                    |
+| Keystrokes          | Mouse: Names, Clicks (clicks per second while clicking) or OFF; Jump Bar: ON or OFF |
+| Armor               | Layout: Column or Row; Durability: Number, Percent, Bar or OFF; Held Item: ON or OFF; Arrows: With Bow, Always or OFF |
+| Potion Effects      | Style: Full or Compact (icon and time)                                   |
+| Sidebar             | Mirrored: OFF or ON; Numbers: ON or OFF                                  |
+
+A new setting is a line in `HudOption`, named in its widget's list in `HudWidget`: the panel, the
+settings file and its default follow from that, and the drawing asks `HudLayout.option` for it.
+
 Text widgets are plain shadowed text, the label in periwinkle and the value in white. Unmoved
 widgets stack in the top-left corner without gaps (armor sits at the right edge, potion effects in
-the top-right corner). "Edit Layout..." (or the unbound "Edit HUD Layout" key) opens the editor:
-drag a widget anywhere; it snaps to the edges and the centre lines, and remembers the screen third
-it was dropped in and its distance from that edge, so it stays put when the window or GUI scale
-changes. "Reset" sends everything home.
+the top-right corner). Drag a widget anywhere in the editor; it snaps to the edges and the centre
+lines, and remembers the screen third it was dropped in and its distance from that edge, so it stays
+put when the window or GUI scale changes. "Reset Positions" sends everything home.
 
-**The sidebar** can be dragged in the same editor, and "Mirror Sidebar" flips it for the left side
-of the screen (scores at its left, names ending at its right). "Sidebar Numbers: OFF" on the chat
-page leaves the red scores out and narrows the sidebar to its names. Untouched, the game draws its
+**The sidebar** is always in the editor, to be dragged like a widget. "Mirrored" flips it for the left
+side of the screen (scores at its left, names ending at its right). "Numbers: OFF" (also on the chat
+page) leaves the red scores out and narrows the sidebar to its names. Untouched, the game draws its
 own sidebar; once it is moved, mirrored or without numbers the mod draws it instead, with vanilla's
 measurements (`SidebarLayout`).
 
@@ -380,8 +395,9 @@ mouse speed, light map), `GuiNewChat`, `GuiChat`, `GuiPlayerTabOverlay` and `Gui
 mixins into `GameRenderer`, `MouseHandler`, `LightTexture`, `Gui`, `ChatComponent`, `ChatScreen` and
 `PlayerTabOverlay`, with the keys added to `Options` the way the feedback key is.
 
-`IONCLIENT_AUTOTEST=hud` opens a flat world with armor, a bow, effects and a sidebar, switches
-everything on and saves `screenshots/ionclient-hud-*.png`: the widgets, the editor, the sidebar
+`IONCLIENT_AUTOTEST=widgets` opens a flat world with armor, a bow, effects and a sidebar, switches
+everything on and saves `screenshots/ionclient-hud-*.png`: the widgets, the editor, a widget's settings
+panel, the list of widgets to add, the sidebar
 mirrored and without numbers, the chat, the tab list, the zoom, Fullbright at night and the
 settings pages.
 

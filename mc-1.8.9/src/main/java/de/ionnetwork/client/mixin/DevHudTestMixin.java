@@ -6,6 +6,8 @@ import de.ionnetwork.client.IonSettingsMenu;
 import de.ionnetwork.client.gui.IonSettingsScreen;
 import de.ionnetwork.client.hud.HudEditorScreen;
 import de.ionnetwork.client.hud.HudLayout;
+import de.ionnetwork.client.hud.HudOption;
+import de.ionnetwork.client.hud.HudPickerScreen;
 import de.ionnetwork.client.hud.HudWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -32,7 +34,7 @@ import java.io.IOException;
 
 /**
  * Development self-test for the HUD, gameplay and chat additions, inert unless
- * {@code IONCLIENT_AUTOTEST=hud} is in the environment. It opens a flat world, gives the player
+ * {@code IONCLIENT_AUTOTEST=widgets} is in the environment. It opens a flat world, gives the player
  * armor, a bow, effects and a sidebar, switches every widget on and saves
  * {@code screenshots/ionclient-hud-*.png}: the widgets, the layout editor, the sidebar moved to
  * the left and mirrored, the chat additions, ping numbers in the tab list, the zoom, Fullbright at
@@ -72,30 +74,30 @@ public abstract class DevHudTestMixin {
     public abstract void launchIntegratedServer(String folderName, String worldName, WorldSettings settings);
 
     @Unique
-    private static final boolean ionclient$HUD_TEST = "hud".equals(System.getenv("IONCLIENT_AUTOTEST"));
+    private static final boolean ionclient$WIDGET_TEST = "widgets".equals(System.getenv("IONCLIENT_AUTOTEST"));
 
     @Unique
-    private int ionclient$hudStep;
+    private int ionclient$widgetStep;
 
     @Unique
-    private int ionclient$hudTicks;
+    private int ionclient$widgetTicks;
 
     @Inject(method = "runTick", at = @At("TAIL"))
-    private void ionclient$hudTest(CallbackInfo ci) {
-        if (!ionclient$HUD_TEST) {
+    private void ionclient$widgetTest(CallbackInfo ci) {
+        if (!ionclient$WIDGET_TEST) {
             return;
         }
-        ionclient$hudTicks++;
-        switch (ionclient$hudStep) {
+        ionclient$widgetTicks++;
+        switch (ionclient$widgetStep) {
             case 0:
-                if (currentScreen instanceof GuiMainMenu && ionclient$hudTicks >= 80) {
+                if (currentScreen instanceof GuiMainMenu && ionclient$widgetTicks >= 80) {
                     launchIntegratedServer("ionclient-hudtest", "ionclient-hudtest",
                             new WorldSettings(0L, WorldSettings.GameType.CREATIVE, false, false, WorldType.FLAT).enableCommands());
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
             case 1:
-                if (thePlayer != null && currentScreen == null && ionclient$hudTicks >= 60) {
+                if (thePlayer != null && currentScreen == null && ionclient$widgetTicks >= 60) {
                     gameSettings.thirdPersonView = 0;
                     thePlayer.rotationYaw = 0.0F;
                     thePlayer.rotationPitch = 8.0F;
@@ -107,30 +109,55 @@ public abstract class DevHudTestMixin {
                             "/replaceitem entity @p slot.armor.feet minecraft:golden_boots 1 85",
                             "/replaceitem entity @p slot.hotbar.0 minecraft:bow", "/give @p minecraft:arrow 37",
                             "/effect @p minecraft:speed 300 1", "/effect @p minecraft:strength 90 0",
-                            "/scoreboard objectives add ion dummy \u00a7b\u00a7lION Network",
+                            "/scoreboard objectives add ion dummy ION Network",
                             "/scoreboard objectives setdisplay sidebar ion", "/scoreboard objectives setdisplay list ion",
-                            "/scoreboard players set \u00a7fKills ion 7", "/scoreboard players set \u00a7fDeaths ion 2",
-                            "/scoreboard players set \u00a7eCoins ion 1250", "/scoreboard players set \u00a77ion-network.de ion 0"}) {
+                            "/scoreboard players set Kills ion 7", "/scoreboard players set Deaths ion 2",
+                            "/scoreboard players set Coins ion 1250", "/scoreboard players set ion-network.de ion 0"}) {
                         thePlayer.sendChatMessage(command);
                     }
                     for (HudWidget widget : HudWidget.values()) {
                         HudLayout.setOn(widget, true);
                     }
                     IonSettings.setToggleSprint(true);
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
             case 2:
-                if (ionclient$hudTicks >= 40) {
+                if (ionclient$widgetTicks >= 40) {
                     thePlayer.inventory.currentItem = 0;
-                    ionclient$shoot("ionclient-hud-widgets.png");
+                    ionclient$widgetShoot("ionclient-hud-widgets.png");
                     displayGuiScreen(new HudEditorScreen(null));
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
             case 3:
-                if (ionclient$hudTicks >= 10) {
-                    ionclient$shoot("ionclient-hud-editor.png");
+                if (ionclient$widgetTicks == 10) {
+                    ionclient$widgetShoot("ionclient-hud-editor.png");
+                    HudLayout.setOption(HudWidget.FPS, HudOption.STYLE, 1);
+                    HudLayout.setOption(HudWidget.FPS, HudOption.BACKGROUND, 1);
+                    HudLayout.setOption(HudWidget.KEYSTROKES, HudOption.MOUSE, 2);
+                    HudLayout.setOption(HudWidget.POTIONS, HudOption.EFFECT_STYLE, 1);
+                    HudLayout.setOption(HudWidget.ARMOR, HudOption.DIRECTION, 1);
+                    ((HudEditorScreen) currentScreen).select(HudWidget.ARMOR);
+                } else if (ionclient$widgetTicks == 20) {
+                    ionclient$widgetShoot("ionclient-hud-panel.png");
+                    HudLayout.setOption(HudWidget.ARMOR, HudOption.DURABILITY, 3);
+                } else if (ionclient$widgetTicks == 30) {
+                    ionclient$widgetShoot("ionclient-hud-panel-no-durability.png");
+                    HudLayout.setOption(HudWidget.ARMOR, HudOption.DURABILITY, 2);
+                    HudLayout.setOption(HudWidget.ARMOR, HudOption.DIRECTION, 0);
+                } else if (ionclient$widgetTicks == 40) {
+                    ionclient$widgetShoot("ionclient-hud-panel-bar.png");
+                    for (HudWidget widget : HudWidget.values()) {
+                        HudLayout.setOn(widget, false);
+                    }
+                    displayGuiScreen(new HudPickerScreen((HudEditorScreen) currentScreen));
+                } else if (ionclient$widgetTicks >= 50) {
+                    ionclient$widgetShoot("ionclient-hud-picker.png");
+                    HudLayout.resetOptions();
+                    for (HudWidget widget : HudWidget.values()) {
+                        HudLayout.setOn(widget, true);
+                    }
                     displayGuiScreen(null);
                     // As a drag to the left edge would leave it, then mirrored for that side.
                     ScaledResolution resolution = new ScaledResolution((Minecraft) (Object) this);
@@ -138,19 +165,19 @@ public abstract class DevHudTestMixin {
                     HudLayout.drop(HudWidget.KEYSTROKES, resolution.getScaledWidth() - 60, resolution.getScaledHeight() - 72, 58, 70,
                             resolution.getScaledWidth(), resolution.getScaledHeight());
                     IonSettings.setSidebarMirrored(true);
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
             case 4:
-                if (ionclient$hudTicks >= 10) {
-                    ionclient$shoot("ionclient-hud-sidebar-mirrored.png");
+                if (ionclient$widgetTicks >= 10) {
+                    ionclient$widgetShoot("ionclient-hud-sidebar-mirrored.png");
                     IonSettings.setHideScoreNumbers(true);
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
             case 5:
-                if (ionclient$hudTicks >= 10) {
-                    ionclient$shoot("ionclient-hud-sidebar-no-numbers.png");
+                if (ionclient$widgetTicks >= 10) {
+                    ionclient$widgetShoot("ionclient-hud-sidebar-no-numbers.png");
                     IonSettings.setHideScoreNumbers(false);
                     IonSettings.setSidebarMirrored(false);
                     HudLayout.resetPositions();
@@ -161,74 +188,73 @@ public abstract class DevHudTestMixin {
                     for (String command : new String[]{"/say gg", "/say gg", "/say gg", "/say well played " + thePlayer.getName() + "!"}) {
                         thePlayer.sendChatMessage(command);
                     }
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
             case 6:
-                if (ionclient$hudTicks >= 20) {
+                if (ionclient$widgetTicks >= 20) {
                     displayGuiScreen(new GuiChat());
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
             case 7:
-                if (ionclient$hudTicks >= 10) {
-                    ionclient$shoot("ionclient-hud-chat.png");
+                if (ionclient$widgetTicks >= 10) {
+                    ionclient$widgetShoot("ionclient-hud-chat.png");
                     displayGuiScreen(null);
                     KeyBinding.setKeyBindState(gameSettings.keyBindPlayerList.getKeyCode(), true);
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
             case 8:
-                if (ionclient$hudTicks >= 10) {
-                    ionclient$shoot("ionclient-hud-tab.png");
+                if (ionclient$widgetTicks >= 10) {
+                    ionclient$widgetShoot("ionclient-hud-tab.png");
                     KeyBinding.setKeyBindState(gameSettings.keyBindPlayerList.getKeyCode(), false);
                     thePlayer.sendChatMessage("/setblock ~ ~ ~12 minecraft:diamond_block");
                     thePlayer.rotationPitch = 20.0F;
                     KeyBinding.setKeyBindState(Keyboard.KEY_C, true);
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
             case 9:
-                if (ionclient$hudTicks >= 10) {
-                    ionclient$shoot("ionclient-hud-zoom.png");
+                if (ionclient$widgetTicks >= 10) {
+                    ionclient$widgetShoot("ionclient-hud-zoom.png");
                     KeyBinding.setKeyBindState(Keyboard.KEY_C, false);
                     thePlayer.sendChatMessage("/time set 18000");
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
             case 10:
-                if (ionclient$hudTicks >= 30) {
-                    ionclient$shoot("ionclient-hud-night.png");
+                if (ionclient$widgetTicks >= 30) {
+                    ionclient$widgetShoot("ionclient-hud-night.png");
                     IonSettings.setFullbright(true);
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
             case 11:
-                if (ionclient$hudTicks >= 20) {
-                    ionclient$shoot("ionclient-hud-fullbright.png");
+                if (ionclient$widgetTicks >= 20) {
+                    ionclient$widgetShoot("ionclient-hud-fullbright.png");
                     IonSettings.setFullbright(false);
                     displayGuiScreen(new IonSettingsScreen(null));
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
             case 12:
             case 13:
             case 14:
-            case 15:
-                if (ionclient$hudTicks >= 10) {
-                    String[] pages = {null, IonSettingsMenu.PAGE_HUD, IonSettingsMenu.PAGE_GAMEPLAY, IonSettingsMenu.PAGE_CHAT};
-                    int shown = ionclient$hudStep - 12;
-                    ionclient$shoot("ionclient-hud-settings-" + (pages[shown] == null ? "main" : pages[shown]) + ".png");
+                if (ionclient$widgetTicks >= 10) {
+                    String[] pages = {null, IonSettingsMenu.PAGE_GAMEPLAY, IonSettingsMenu.PAGE_CHAT};
+                    int shown = ionclient$widgetStep - 12;
+                    ionclient$widgetShoot("ionclient-hud-settings-" + (pages[shown] == null ? "main" : pages[shown]) + ".png");
                     displayGuiScreen(shown + 1 < pages.length ? new IonSettingsScreen(null, pages[shown + 1]) : null);
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
-            case 16:
-                if (ionclient$hudTicks >= 5) {
-                    ionclient$restoreDefaults();
+            case 15:
+                if (ionclient$widgetTicks >= 5) {
+                    ionclient$widgetRestoreDefaults();
                     IonClient.LOGGER.info("[autotest] done, quitting");
                     shutdown();
-                    ionclient$next();
+                    ionclient$widgetNext();
                 }
                 break;
             default:
@@ -237,11 +263,12 @@ public abstract class DevHudTestMixin {
     }
 
     @Unique
-    private void ionclient$restoreDefaults() {
+    private void ionclient$widgetRestoreDefaults() {
         for (HudWidget widget : HudWidget.values()) {
             HudLayout.setOn(widget, false);
         }
         HudLayout.resetPositions();
+        HudLayout.resetOptions();
         IonSettings.setToggleSprint(false);
         IonSettings.setChatTimestamps(false);
         IonSettings.setChatStacking(false);
@@ -255,13 +282,13 @@ public abstract class DevHudTestMixin {
     }
 
     @Unique
-    private void ionclient$next() {
-        ionclient$hudStep++;
-        ionclient$hudTicks = 0;
+    private void ionclient$widgetNext() {
+        ionclient$widgetStep++;
+        ionclient$widgetTicks = 0;
     }
 
     @Unique
-    private void ionclient$shoot(String name) {
+    private void ionclient$widgetShoot(String name) {
         IonClient.LOGGER.info("[autotest] saving {}", name);
         ScreenShotHelper.saveScreenshot(mcDataDir, name, displayWidth, displayHeight, getFramebuffer());
     }

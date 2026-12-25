@@ -3,40 +3,90 @@ package de.ionnetwork.client.hud;
 import de.ionnetwork.client.IonBrand;
 import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.IonSettings;
+import de.ionnetwork.client.IonSettingsMenu;
+import de.ionnetwork.client.gui.IonSettingsScreen;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * The HUD layout editor: the widgets that are switched on and the server's sidebar, drawn where
- * they are, to be dragged to where the player wants them. Opened from the HUD settings page or
- * the "Edit HUD Layout" key.
+ * The HUD editor: the player's widgets and the server's sidebar, drawn where they are. Widgets are
+ * added from a list ({@link HudPickerScreen}), dragged into place, and clicked to open a panel with
+ * their settings. Opened from the ION Client settings or the "Edit HUD Layout" key.
  */
 public class HudEditorScreen extends Screen {
 
     private static final int OUTLINE = 0x60FFFFFF;
+    /** The panel goes above the widgets, whose items and their counts are drawn up to about 200 deep. */
+    private static final float ABOVE_ITEMS = 300.0F;
 
     private final Screen parent;
     private final HudDrag drag = new HudDrag();
     private List<HudDrag.Box> boxes = Collections.emptyList();
+    /** Not renderables: render() draws them itself, above the widgets. */
+    private final List<AbstractWidget> buttons = new ArrayList<>();
+    /** The widget whose panel is open, or null. */
+    private HudWidget selected;
+    /** The open panel; null while closed, and until the next frame has drawn {@link #selected}. */
+    private HudPanel panel;
 
     public HudEditorScreen(Screen parent) {
         super(Component.literal("HUD Layout"));
         this.parent = parent;
     }
 
+    /** Opens the panel of {@code widget} beside it, or closes the open one for null. */
+    public void select(HudWidget widget) {
+        selected = widget;
+        panel = null;
+        addButtons();
+    }
+
     @Override
     protected void init() {
-        addRenderableWidget(Button.builder(Component.literal("Reset"), button -> HudLayout.resetPositions())
-                .bounds(width / 2 - 100, height / 2 - 4, 98, 20).build());
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-                .bounds(width / 2 + 2, height / 2 - 4, 98, 20).build());
+        drag.release();
+        select(selected);
+    }
+
+    private void addButtons() {
+        clearWidgets();
+        setFocused(null);
+        buttons.clear();
+        if (selected == null) {
+            add(Button.builder(Component.literal("+ Add Widget"), button -> minecraft.setScreen(new HudPickerScreen(this)))
+                    .bounds(width / 2 - 100, height / 2 - 16, 200, 20).build());
+            add(Button.builder(Component.literal("Reset Positions"), button -> HudLayout.resetPositions())
+                    .bounds(width / 2 - 100, height / 2 + 8, 98, 20).build());
+            add(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
+                    .bounds(width / 2 + 2, height / 2 + 8, 98, 20).build());
+        } else if (panel != null) {
+            List<IonSettingsMenu.Choice> choices = IonSettingsMenu.widget(selected);
+            for (int i = 0; i < choices.size(); i++) {
+                add(IonSettingsScreen.cycleButton(choices.get(i), panel.buttonX(), panel.buttonY(i), panel.buttonWidth()));
+            }
+            if (!selected.builtIn()) {
+                add(Button.builder(Component.literal("Remove"), button -> remove())
+                        .bounds(panel.buttonX(), panel.buttonY(choices.size()), panel.buttonWidth(), 20).build());
+            }
+        }
+    }
+
+    private void add(AbstractWidget button) {
+        buttons.add(addWidget(button));
+    }
+
+    private void remove() {
+        HudLayout.setOn(selected, false);
+        select(null);
     }
 
     @Override
@@ -44,7 +94,13 @@ public class HudEditorScreen extends Screen {
         if (super.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        return button == 0 && drag.press(boxes, (int) mouseX, (int) mouseY);
+        if (button != 0 || panel != null && panel.contains((int) mouseX, (int) mouseY)) {
+            return false;
+        }
+        if (selected != null) {
+            select(null);
+        }
+        return drag.press(boxes, (int) mouseX, (int) mouseY);
     }
 
     @Override
@@ -58,8 +114,22 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        drag.release();
+        HudWidget clicked = drag.release();
+        if (clicked != null) {
+            select(clicked);
+            return true;
+        }
         return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    /** Escape closes the open panel first, then the editor. */
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE && selected != null) {
+            select(null);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
@@ -88,14 +158,49 @@ public class HudEditorScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         boxes = IonHud.draw(graphics, true);
-        HudDrag.Box hovered = drag.held() != null ? null : HudDrag.at(boxes, mouseX, mouseY);
+        if (selected != null && panel == null) {
+            openPanel();
+        }
+        boolean overPanel = panel != null && panel.contains(mouseX, mouseY);
+        HudDrag.Box hovered = drag.held() != null || overPanel ? null : HudDrag.at(boxes, mouseX, mouseY);
         for (HudDrag.Box box : boxes) {
-            boolean lit = box.widget == drag.held() || box == hovered;
+            boolean lit = box.widget == drag.held() || box.widget == selected || box == hovered;
             graphics.renderOutline(box.x - 2, box.y - 2, box.width + 4, box.height + 4, lit ? IonBrand.AQUA : OUTLINE);
         }
-        graphics.drawCenteredString(font, "Drag a widget or the sidebar to move it.", width / 2, height / 2 - 18, 0xFFFFFF);
-        if (hovered != null) {
+        if (drag.dragging()) {
+            // Nothing in the way of where the widget goes.
+            return;
+        }
+
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, ABOVE_ITEMS);
+        if (panel != null) {
+            graphics.fill(panel.x, panel.y, panel.x + panel.width, panel.y + panel.height, HudPanel.FILL);
+            graphics.renderOutline(panel.x, panel.y, panel.width, panel.height, OUTLINE);
+            graphics.drawCenteredString(font, selected.label, panel.x + panel.width / 2, panel.titleY(), 0xFFFFFF);
+        } else if (selected == null) {
+            graphics.drawCenteredString(font, "Drag a widget to move it, click it to change it.", width / 2, height / 2 - 30, 0xFFFFFF);
+        }
+        boolean overButton = false;
+        for (AbstractWidget button : buttons) {
+            button.render(graphics, mouseX, mouseY, partialTick);
+            overButton |= button.isMouseOver(mouseX, mouseY);
+        }
+        graphics.pose().popPose();
+        if (hovered != null && hovered.widget != selected && !overButton) {
             graphics.renderTooltip(font, Component.literal(hovered.widget.label), mouseX, mouseY);
         }
+    }
+
+    private void openPanel() {
+        for (HudDrag.Box box : boxes) {
+            if (box.widget == selected) {
+                panel = new HudPanel(box, selected.builtIn() ? IonSettingsMenu.widget(selected).size()
+                        : IonSettingsMenu.widget(selected).size() + 1, width, height);
+                addButtons();
+                return;
+            }
+        }
+        select(null);
     }
 }

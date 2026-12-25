@@ -5,9 +5,10 @@ import com.google.gson.JsonObject;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Which HUD widgets are on and where each one sits, kept in the settings file under {@code hud}.
+ * Which HUD widgets are on, how each is set up and where it sits, kept in the settings file under {@code hud}.
  *
  * <p>A widget the player never moved has no position of its own: it sits at its
  * {@link HudWidget.Home}, and the ones that share the top-left corner stack there without gaps,
@@ -33,6 +34,8 @@ public final class HudLayout {
         volatile int anchorY;
         volatile int dx;
         volatile int dy;
+        /** The chosen value of each option, by its index; the widget's own options only. */
+        final Map<HudOption, Integer> options = new ConcurrentHashMap<>();
     }
 
     private static final Map<HudWidget, Entry> ENTRIES = new EnumMap<>(HudWidget.class);
@@ -67,6 +70,32 @@ public final class HudLayout {
             }
         }
         return false;
+    }
+
+    /** The value chosen for one of the widget's options, as the settings file names it. */
+    public static String option(HudWidget widget, HudOption option) {
+        return option.values.get(optionIndex(widget, option));
+    }
+
+    /** The same as an index into {@link HudOption#values}. */
+    public static int optionIndex(HudWidget widget, HudOption option) {
+        Integer index = ENTRIES.get(widget).options.get(option);
+        return index == null ? 0 : index;
+    }
+
+    public static boolean isOn(HudWidget widget, HudOption option) {
+        return "on".equals(option(widget, option));
+    }
+
+    public static void setOption(HudWidget widget, HudOption option, int index) {
+        ENTRIES.get(widget).options.put(option, index);
+    }
+
+    /** Sets every widget's options back to their defaults. */
+    public static void resetOptions() {
+        for (Entry entry : ENTRIES.values()) {
+            entry.options.clear();
+        }
     }
 
     /** Puts every widget back at its home. */
@@ -189,6 +218,13 @@ public final class HudLayout {
             JsonObject json = saved.getAsJsonObject();
             Entry entry = ENTRIES.get(widget);
             entry.on = flag(json, "on", entry.on);
+            for (HudOption option : widget.options) {
+                JsonElement value = json.get(option.id);
+                int index = value != null && value.isJsonPrimitive() ? option.values.indexOf(value.getAsString()) : -1;
+                if (index >= 0) {
+                    entry.options.put(option, index);
+                }
+            }
             Integer anchorX = number(json, "anchorX");
             Integer anchorY = number(json, "anchorY");
             Integer dx = number(json, "x");
@@ -211,6 +247,9 @@ public final class HudLayout {
             Entry entry = ENTRIES.get(widget);
             JsonObject json = new JsonObject();
             json.addProperty("on", entry.on);
+            for (HudOption option : widget.options) {
+                json.addProperty(option.id, option(widget, option));
+            }
             if (entry.placed) {
                 json.addProperty("anchorX", entry.anchorX);
                 json.addProperty("anchorY", entry.anchorY);

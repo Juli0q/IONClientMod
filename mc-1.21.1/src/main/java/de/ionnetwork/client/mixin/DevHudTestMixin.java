@@ -8,6 +8,8 @@ import de.ionnetwork.client.game.IonGame;
 import de.ionnetwork.client.gui.IonSettingsScreen;
 import de.ionnetwork.client.hud.HudEditorScreen;
 import de.ionnetwork.client.hud.HudLayout;
+import de.ionnetwork.client.hud.HudOption;
+import de.ionnetwork.client.hud.HudPickerScreen;
 import de.ionnetwork.client.hud.HudWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -43,7 +45,7 @@ import java.util.stream.Stream;
 
 /**
  * Development self-test for the HUD, gameplay and chat additions, inert unless
- * {@code IONCLIENT_AUTOTEST=hud} is in the environment. It opens a flat world, gives the player
+ * {@code IONCLIENT_AUTOTEST=widgets} is in the environment. It opens a flat world, gives the player
  * armor, a bow, effects and a sidebar, switches every widget on and saves
  * {@code screenshots/ionclient-hud-*.png}: the widgets, the layout editor, the sidebar moved to
  * the left and mirrored, the chat additions, ping numbers in the tab list, the zoom, Fullbright at
@@ -76,7 +78,7 @@ public abstract class DevHudTestMixin {
     public abstract void stop();
 
     @Unique
-    private static final boolean ionclient$HUD_TEST = "hud".equals(System.getenv("IONCLIENT_AUTOTEST"));
+    private static final boolean ionclient$HUD_TEST = "widgets".equals(System.getenv("IONCLIENT_AUTOTEST"));
 
     @Unique
     private int ionclient$hudStep;
@@ -146,8 +148,33 @@ public abstract class DevHudTestMixin {
                 }
             }
             case 3 -> {
-                if (ionclient$hudTicks >= 10) {
+                if (ionclient$hudTicks == 10) {
                     ionclient$shoot("ionclient-hud-editor.png");
+                    HudLayout.setOption(HudWidget.FPS, HudOption.STYLE, 1);
+                    HudLayout.setOption(HudWidget.FPS, HudOption.BACKGROUND, 1);
+                    HudLayout.setOption(HudWidget.KEYSTROKES, HudOption.MOUSE, 2);
+                    HudLayout.setOption(HudWidget.POTIONS, HudOption.EFFECT_STYLE, 1);
+                    HudLayout.setOption(HudWidget.ARMOR, HudOption.DIRECTION, 1);
+                    ((HudEditorScreen) mc.screen).select(HudWidget.ARMOR);
+                } else if (ionclient$hudTicks == 20) {
+                    ionclient$shoot("ionclient-hud-panel.png");
+                    HudLayout.setOption(HudWidget.ARMOR, HudOption.DURABILITY, 3);
+                } else if (ionclient$hudTicks == 30) {
+                    ionclient$shoot("ionclient-hud-panel-no-durability.png");
+                    HudLayout.setOption(HudWidget.ARMOR, HudOption.DURABILITY, 2);
+                    HudLayout.setOption(HudWidget.ARMOR, HudOption.DIRECTION, 0);
+                } else if (ionclient$hudTicks == 40) {
+                    ionclient$shoot("ionclient-hud-panel-bar.png");
+                    for (HudWidget widget : HudWidget.values()) {
+                        HudLayout.setOn(widget, false);
+                    }
+                    setScreen(new HudPickerScreen((HudEditorScreen) mc.screen));
+                } else if (ionclient$hudTicks >= 50) {
+                    ionclient$shoot("ionclient-hud-picker.png");
+                    HudLayout.resetOptions();
+                    for (HudWidget widget : HudWidget.values()) {
+                        HudLayout.setOn(widget, true);
+                    }
                     setScreen(null);
                     // As a drag to the left edge would leave it, then mirrored for that side.
                     int width = mc.getWindow().getGuiScaledWidth();
@@ -228,16 +255,16 @@ public abstract class DevHudTestMixin {
                     ionclient$next();
                 }
             }
-            case 12, 13, 14, 15 -> {
+            case 12, 13, 14 -> {
                 if (ionclient$hudTicks >= 10) {
-                    String[] pages = {null, IonSettingsMenu.PAGE_HUD, IonSettingsMenu.PAGE_GAMEPLAY, IonSettingsMenu.PAGE_CHAT};
+                    String[] pages = {null, IonSettingsMenu.PAGE_GAMEPLAY, IonSettingsMenu.PAGE_CHAT};
                     int shown = ionclient$hudStep - 12;
                     ionclient$shoot("ionclient-hud-settings-" + (pages[shown] == null ? "main" : pages[shown]) + ".png");
                     setScreen(shown + 1 < pages.length ? new IonSettingsScreen(null, pages[shown + 1]) : null);
                     ionclient$next();
                 }
             }
-            case 16 -> {
+            case 15 -> {
                 if (ionclient$hudTicks >= 5) {
                     ionclient$restoreDefaults();
                     IonClient.LOGGER.info("[autotest] done, quitting");
@@ -256,6 +283,7 @@ public abstract class DevHudTestMixin {
             HudLayout.setOn(widget, false);
         }
         HudLayout.resetPositions();
+        HudLayout.resetOptions();
         IonSettings.setChatTimestamps(false);
         IonSettings.setChatStacking(false);
         IonSettings.setChatMention(IonSettings.MENTION_OFF);

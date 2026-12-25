@@ -1,5 +1,9 @@
 package de.ionnetwork.client.hud;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 /**
  * The HUD widgets, in the order they stack while the player has not moved them.
  *
@@ -7,17 +11,24 @@ package de.ionnetwork.client.hud;
  */
 public enum HudWidget {
 
-    FPS("fps", "FPS", "Frames per second.", Home.FLOW, false),
-    PING("ping", "Ping", "Your connection's delay to the server, as the tab list knows it.", Home.FLOW, false),
-    CPS("cps", "CPS", "Your clicks per second, left and right.", Home.FLOW, false),
-    COORDS("coords", "Coordinates", "Your position and the direction you face.", Home.FLOW, false),
-    SPRINT("sprint", "Sprint Status", "Says when Toggle Sprint or Toggle Sneak holds the key for you.", Home.FLOW, true),
-    KEYSTROKES("keystrokes", "Keystrokes", "Your movement keys and mouse buttons, lit while held.", Home.FLOW, false),
-    ARMOR("armor", "Armor", "Your armor and held item with what is left of them, and your arrows while you hold a bow.",
-            Home.RIGHT_MIDDLE, false),
-    POTIONS("potions", "Potion Effects", "Your active effects with their remaining time.", Home.TOP_RIGHT, false),
-    /** Minecraft's own sidebar: not switched on or off here, but placed like the others. */
-    SIDEBAR("sidebar", "Sidebar", "The server's sidebar.", Home.VANILLA, false);
+    FPS("fps", "FPS", "Your frames per second", "framerate", Home.FLOW, false,
+            HudOption.STYLE, HudOption.BACKGROUND),
+    PING("ping", "Ping", "Your delay to the server", "latency ms connection", Home.FLOW, false,
+            HudOption.STYLE, HudOption.BACKGROUND),
+    CPS("cps", "CPS", "Your clicks per second", "mouse", Home.FLOW, false,
+            HudOption.STYLE, HudOption.CPS_BUTTONS, HudOption.BACKGROUND),
+    COORDS("coords", "Coordinates", "Your position and the direction you face", "xyz location", Home.FLOW, false,
+            HudOption.STYLE, HudOption.FACING, HudOption.BACKGROUND),
+    SPRINT("sprint", "Sprint Status", "When Toggle Sprint or Toggle Sneak is on", "sneaking", Home.FLOW, true,
+            HudOption.BACKGROUND),
+    KEYSTROKES("keystrokes", "Keystrokes", "Your movement keys and mouse buttons", "wasd lmb rmb cps", Home.FLOW, false,
+            HudOption.MOUSE, HudOption.JUMP),
+    ARMOR("armor", "Armor", "Your armor, held item and arrows", "armour durability bow pvp", Home.RIGHT_MIDDLE, false,
+            HudOption.DIRECTION, HudOption.DURABILITY, HudOption.HELD, HudOption.ARROWS),
+    POTIONS("potions", "Potion Effects", "Your active effects and their time left", "status", Home.TOP_RIGHT, false,
+            HudOption.EFFECT_STYLE),
+    /** Minecraft's own sidebar: neither added nor removed here, but placed like the others. */
+    SIDEBAR("sidebar", "Sidebar", "The server's sidebar", "scoreboard", Home.VANILLA, false);
 
     /** Where a widget sits until the player drags it. */
     public enum Home {
@@ -32,21 +43,27 @@ public enum HudWidget {
     /** The key in the settings file. */
     public final String id;
     public final String label;
-    public final String tooltip;
+    /** One line for the list of widgets to add. */
+    public final String description;
+    /** More words the list's search finds it by. */
+    final String keywords;
     public final Home home;
     /** Only where the feature it belongs to exists (1.8.9: vanilla has no sprint or sneak toggle there). */
     public final boolean legacyOnly;
+    public final List<HudOption> options;
 
-    /** Whether this is one of the game's own HUD parts, which has no switch in the settings. */
+    /** Whether this is one of the game's own HUD parts, which cannot be added or removed. */
     public boolean builtIn() {
         return home == Home.VANILLA;
     }
 
-    HudWidget(String id, String label, String tooltip, Home home, boolean legacyOnly) {
+    HudWidget(String id, String label, String description, String keywords, Home home, boolean legacyOnly, HudOption... options) {
         this.id = id;
         this.label = label;
-        this.tooltip = tooltip;
+        this.description = description;
+        this.keywords = keywords;
         this.home = home;
         this.legacyOnly = legacyOnly;
+        this.options = Collections.unmodifiableList(Arrays.asList(options));
     }
 }

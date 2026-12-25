@@ -4,7 +4,8 @@ import java.util.List;
 
 /**
  * Dragging widgets in the layout editor. The editor hands in the boxes its last frame drew; a
- * press picks the one under the mouse, and every move puts it where the mouse took it.
+ * press picks the one under the mouse, and every move puts it where the mouse took it. A press that
+ * is let go without moving is a click, which opens the widget's settings.
  */
 public final class HudDrag {
 
@@ -29,11 +30,20 @@ public final class HudDrag {
         }
     }
 
+    /** How far the mouse moves, in GUI pixels, before a press becomes a drag. */
+    private static final int CLICK_SLACK = 3;
+
     private Box held;
     private int grabX;
     private int grabY;
+    private boolean moved;
 
-    /** The widget being dragged, or null. */
+    /** Whether a widget is on the move, not just pressed. */
+    public boolean dragging() {
+        return held != null && moved;
+    }
+
+    /** The widget being pressed or dragged, or null. */
     public HudWidget held() {
         return held == null ? null : held.widget;
     }
@@ -55,6 +65,7 @@ public final class HudDrag {
         }
         grabX = mouseX - held.x;
         grabY = mouseY - held.y;
+        moved = false;
         return true;
     }
 
@@ -62,11 +73,18 @@ public final class HudDrag {
         if (held == null) {
             return;
         }
+        if (!moved && Math.abs(mouseX - grabX - held.x) < CLICK_SLACK && Math.abs(mouseY - grabY - held.y) < CLICK_SLACK) {
+            return;
+        }
+        moved = true;
         int[] to = HudLayout.snap(mouseX - grabX, mouseY - grabY, held.width, held.height, screenWidth, screenHeight);
         HudLayout.drop(held.widget, to[0], to[1], held.width, held.height, screenWidth, screenHeight);
     }
 
-    public void release() {
+    /** Lets go. Answers the widget when it was clicked, null when it was dragged or there was none. */
+    public HudWidget release() {
+        HudWidget clicked = held == null || moved ? null : held.widget;
         held = null;
+        return clicked;
     }
 }

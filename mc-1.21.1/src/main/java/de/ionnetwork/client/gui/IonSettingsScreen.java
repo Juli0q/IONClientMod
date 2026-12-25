@@ -68,7 +68,7 @@ public class IonSettingsScreen extends Screen {
         for (IonSettingsMenu.Slot slot : layout.slots) {
             AbstractWidget option;
             if (slot.item instanceof IonSettingsMenu.Choice) {
-                option = cycleButton((IonSettingsMenu.Choice) slot.item, slot);
+                option = cycleButton((IonSettingsMenu.Choice) slot.item, slot.x, slot.y, slot.width);
             } else if (slot.item instanceof IonSettingsMenu.Link) {
                 IonSettingsMenu.Link link = (IonSettingsMenu.Link) slot.item;
                 option = Button.builder(Component.literal(link.label), ConfirmLinkScreen.confirmLink(this, link.url, true))
@@ -175,7 +175,7 @@ public class IonSettingsScreen extends Screen {
                 .build();
     }
 
-    private static CycleButton<Integer> cycleButton(IonSettingsMenu.Choice choice, IonSettingsMenu.Slot slot) {
+    public static CycleButton<Integer> cycleButton(IonSettingsMenu.Choice choice, int x, int y, int width) {
         List<Integer> indices = new ArrayList<>();
         for (int i = 0; i < choice.values().size(); i++) {
             indices.add(i);
@@ -185,7 +185,7 @@ public class IonSettingsScreen extends Screen {
                 .withValues(indices)
                 .withInitialValue(choice.selected())
                 .withTooltip(index -> tooltip)
-                .create(slot.x, slot.y, slot.width, IonSettingsMenu.BUTTON_HEIGHT, Component.literal(choice.label),
+                .create(x, y, width, IonSettingsMenu.BUTTON_HEIGHT, Component.literal(choice.label),
                         (cycle, index) -> choice.select(index));
         button.active = choice.enabled();
         return button;
@@ -208,9 +208,13 @@ public class IonSettingsScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
-        boolean inWorld = minecraft.level != null;
-        int bandTop = IonSettingsMenu.HEADER_HEIGHT;
-        int bandBottom = height - IonSettingsMenu.FOOTER_HEIGHT;
+        drawBand(graphics, layout, width, minecraft.level != null);
+    }
+
+    /** The darker band between header and footer, as behind vanilla's lists, with the gradient line above it. */
+    public static void drawBand(GuiGraphics graphics, IonSettingsMenu.Layout layout, int width, boolean inWorld) {
+        int bandTop = layout.bandTop;
+        int bandBottom = layout.bandBottom;
         Screen.renderMenuBackgroundTexture(graphics, inWorld ? INWORLD_LIST_BACKGROUND : LIST_BACKGROUND, 0, bandTop, 0.0F, 0.0F,
                 width, bandBottom - bandTop);
         RenderSystem.enableBlend();
@@ -220,6 +224,20 @@ public class IonSettingsScreen extends Screen {
         for (int x = 0; x < width; x++) {
             graphics.fill(x, bandTop - IonSettingsMenu.SEPARATOR_HEIGHT, x + 1, bandTop, IonSettingsMenu.separatorColor(x, width));
         }
+    }
+
+    /** The scrollbar beside the band's contents; nothing when they all fit. */
+    public static void drawScrollbar(GuiGraphics graphics, IonSettingsMenu.Layout layout, int scroll) {
+        if (layout.maxScroll == 0) {
+            return;
+        }
+        int barLeft = layout.scrollbarX;
+        int barRight = barLeft + IonSettingsMenu.SCROLLBAR_WIDTH;
+        int thumbTop = layout.thumbY(scroll);
+        int thumbBottom = thumbTop + layout.thumbHeight();
+        graphics.fill(barLeft, layout.bandTop, barRight, layout.bandBottom, IonSettingsMenu.SCROLLBAR_TRACK);
+        graphics.fill(barLeft, thumbTop, barRight, thumbBottom, IonSettingsMenu.SCROLLBAR_THUMB);
+        graphics.fill(barLeft, thumbTop, barRight - 1, thumbBottom - 1, IonSettingsMenu.SCROLLBAR_THUMB_LIGHT);
     }
 
     @Override
@@ -237,14 +255,6 @@ public class IonSettingsScreen extends Screen {
         }
         graphics.disableScissor();
 
-        if (layout.maxScroll > 0) {
-            int barLeft = layout.scrollbarX;
-            int barRight = barLeft + IonSettingsMenu.SCROLLBAR_WIDTH;
-            int thumbTop = layout.thumbY(scroll);
-            int thumbBottom = thumbTop + layout.thumbHeight();
-            graphics.fill(barLeft, layout.bandTop, barRight, layout.bandBottom, IonSettingsMenu.SCROLLBAR_TRACK);
-            graphics.fill(barLeft, thumbTop, barRight, thumbBottom, IonSettingsMenu.SCROLLBAR_THUMB);
-            graphics.fill(barLeft, thumbTop, barRight - 1, thumbBottom - 1, IonSettingsMenu.SCROLLBAR_THUMB_LIGHT);
-        }
+        drawScrollbar(graphics, layout, scroll);
     }
 }
