@@ -72,9 +72,14 @@ public abstract class CreativeInventoryMixin extends InventoryEffectRenderer imp
         CreativeLever.scrollTo(inventorySlots, scroll);
     }
 
-    @Inject(method = "drawScreen", at = @At("TAIL"))
-    private void ionclient$drawLever(int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+    /** With the tabs, so that item tooltips and a held item are drawn over it. RETURN: vanilla leaves early on most tabs. */
+    @Inject(method = "drawGuiContainerBackgroundLayer", at = @At("RETURN"))
+    private void ionclient$drawLever(float partialTicks, int mouseX, int mouseY, CallbackInfo ci) {
         CreativeLever.draw(guiLeft, guiTop, xSize);
+    }
+
+    @Inject(method = "drawScreen", at = @At("TAIL"))
+    private void ionclient$drawLeverTooltip(int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
         if (CreativeLever.contains(guiLeft, guiTop, xSize, mouseX, mouseY)) {
             IonTooltip.draw(CreativeLever.tooltip(), mouseX, mouseY, width, height, 0, fontRendererObj);
         }
