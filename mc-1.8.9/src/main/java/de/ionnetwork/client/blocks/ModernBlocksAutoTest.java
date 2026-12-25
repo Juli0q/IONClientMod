@@ -35,6 +35,8 @@ public final class ModernBlocksAutoTest {
 
     private static final BlockPos TARGET = new BlockPos(0, 64, 2);
     private static final BlockPos STAIRS = new BlockPos(2, 64, 2);
+    /** Nothing is built here. */
+    private static final BlockPos EMPTY = new BlockPos(-3, 64, 2);
     /** The lower half of the cherry door in the test world. */
     private static final BlockPos DOOR = new BlockPos(9, 64, 5);
 
@@ -45,6 +47,8 @@ public final class ModernBlocksAutoTest {
         {"right", 3, 65.5, 1, 0, 12},
         {"far-right", 9, 64.8, 2, 0, 12},
         {"water", 3, 66, 5.8, 0, 50},
+        {"stands", 0.5, 64, 0.2, 180, 12},
+        {"stands-back", 0.5, 64, -7, 0, 12},
         {"all", 0, 82, -12, 180, 40},
         {"kinds-near", -20, 74, -14, 180, 50},
         {"kinds-middle", 20, 74, -26, 180, 50},
@@ -143,7 +147,20 @@ public final class ModernBlocksAutoTest {
                     mc.displayGuiScreen(new de.ionnetwork.client.gui.IonSettingsScreen(null));
                 } else if (ticks == 50) {
                     shoot("settings");
-                    mc.displayGuiScreen(null);
+                    openCreative(CreativeTabs.tabCombat);
+                    scroll(1);
+                } else if (ticks == 60) {
+                    shoot("creative-combat");
+                    openCreative(CreativeTabs.tabMaterials);
+                    scroll(0.6F);
+                } else if (ticks == 70) {
+                    shoot("creative-materials");
+                    openCreative(CreativeTabs.tabMisc);
+                    scroll(0.7F);
+                } else if (ticks == 80) {
+                    shoot("creative-misc");
+                    // Not just off the screen: the inventory has to be the open one again.
+                    mc.thePlayer.closeScreen();
                     next();
                 }
                 break;
@@ -205,6 +222,40 @@ public final class ModernBlocksAutoTest {
                     check("and has it again once the door is shut", ModernOverlay.at(mc.theWorld, DOOR) != null);
                     swingDoor(DOOR.up());
                     mc.thePlayer.sendChatMessage("legacy");
+                    mc.thePlayer.inventory.currentItem = 4;
+                    use("raw_iron");
+                    check("raw iron is not placed as iron ore", mc.theWorld.isAirBlock(EMPTY));
+                    use("shield");
+                    check("nor a shield as a banner", mc.theWorld.isAirBlock(EMPTY));
+                    use("axolotl_bucket");
+                    look(-2.5, 64, 0.5, 0, 45);
+                    mc.playerController.sendUseItem(mc.thePlayer, mc.theWorld, mc.thePlayer.getHeldItem());
+                    check("nor a bucket of axolotl poured out", water(EMPTY) == 0);
+                    // The armor slots of the inventory, from the head down.
+                    String[] armor = {"turtle_helmet", "netherite_chestplate", "copper_leggings", "netherite_boots"};
+                    for (int i = 0; i < armor.length; i++) {
+                        mc.playerController.sendSlotPacket(item(armor[i]), 5 + i);
+                    }
+                    mc.playerController.sendSlotPacket(item("trident"), 40);
+                } else if (ticks == 82) {
+                    check("the player wears modern armor", "turtle_helmet".equals(ModernItems.nameOf(mc.thePlayer.getCurrentArmor(3)))
+                            && "netherite_boots".equals(ModernItems.nameOf(mc.thePlayer.getCurrentArmor(0))));
+                    int dressed = 0;
+                    boolean framed = false;
+                    for (net.minecraft.entity.Entity entity : mc.theWorld.loadedEntityList) {
+                        if (entity instanceof net.minecraft.entity.item.EntityArmorStand) {
+                            dressed += ModernItems.nameOf(((net.minecraft.entity.item.EntityArmorStand) entity).getCurrentArmor(3)) == null ? 0 : 1;
+                        }
+                        framed |= entity instanceof net.minecraft.entity.item.EntityItemFrame
+                                && "mace".equals(ModernItems.nameOf(((net.minecraft.entity.item.EntityItemFrame) entity).getDisplayedItem()));
+                    }
+                    check("three armor stands wear modern helmets", dressed == 3);
+                    check("and a frame holds a mace", framed);
+                    look(0.5, 64, 0.5, 180, 10);
+                    mc.gameSettings.thirdPersonView = 2;
+                } else if (ticks == 84) {
+                    shoot("worn");
+                    mc.gameSettings.thirdPersonView = 0;
                 } else if (ticks == 85) {
                     check("the server switches the list to 1.8 blocks", !BlockView.listsModern() && BlockView.shown());
                     shoot("door-upper");
@@ -239,6 +290,25 @@ public final class ModernBlocksAutoTest {
                 next();
             }
         }
+    }
+
+    private static ItemStack item(String name) {
+        return ModernItems.of(CreativeTabs.tabAllSearch).stream().filter(stack -> name.equals(ModernItems.nameOf(stack))).findFirst().get();
+    }
+
+    /** Right-clicks the ground with an item the player holds from now on. */
+    private void use(String name) {
+        ItemStack stack = item(name);
+        mc.thePlayer.inventory.mainInventory[mc.thePlayer.inventory.currentItem] = stack;
+        place(stack, EMPTY);
+    }
+
+    private int water(BlockPos around) {
+        int count = 0;
+        for (BlockPos pos : BlockPos.getAllInBox(around.add(-2, -1, -2), around.add(2, 2, 2))) {
+            count += mc.theWorld.getBlockState(pos).getBlock().getMaterial() == net.minecraft.block.material.Material.water ? 1 : 0;
+        }
+        return count;
     }
 
     private void place(ItemStack stack, BlockPos at) {

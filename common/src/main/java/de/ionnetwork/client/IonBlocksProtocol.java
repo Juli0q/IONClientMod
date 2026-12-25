@@ -36,7 +36,7 @@ import java.util.List;
  * CHUNK replaces everything known about the chunk and follows its chunk packet; BLOCKS follows the
  * block changes it describes. A position is {@code y << 8 | z << 4 | x} within the section.
  *
- * <p>ITEM goes right before a creative inventory packet and says which modern block the 1.8 item in it
+ * <p>ITEM goes right before a creative inventory packet and says which modern block or item the 1.8 item in it
  * stands for; the slot is that packet's. The item's own tag cannot say it: ViaVersion drops the tags
  * it did not write itself.
  *

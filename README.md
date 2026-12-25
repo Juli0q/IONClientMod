@@ -463,10 +463,14 @@ sounds and the breaking are that block's.
   profile is changed: up on modern maps, down on 1.8 maps. After that it is yours until the server's next word.
   Off the maps your own last choice counts (`creativeModernBlocks` in `config/ionclient.json`).
 - **Pick block** gives the modern block you look at, wherever the lever is.
+- **Items that are no blocks** are on the list too, on the tabs they belong to: netherite and copper gear, spears,
+  spawn eggs, boats, discs and so on. Like the blocks they are 1.8 items underneath (a netherite helmet is a diamond
+  one) and look and are named like the real thing. Modern armor also shows on whoever wears it, armor stands included,
+  and an elytra as folded wings.
 
 - **Placing and opening.** The game puts the 1.8 block into the world itself and the server answers a moment
   later. `ModernPlacing` shows the modern block at once, in the state its stand-in suggests, and the server's
-  answer corrects it.
+  answer corrects it. Items that only stand in as a block (raw iron as iron ore, a shield as a banner) place nothing.
 - **Names.** ViaVersion calls such items "1.19.4 Cherry Planks". They get the game's own (English) name back,
   items that are no blocks included; names given by a player or a server stay.
 
@@ -481,6 +485,7 @@ Ionium's), `BlockView` knows the setting and the lever. The lists of items and o
 block states are generated:
 
 ```bash
+python3 mc-1.8.9/tools/ask_item_stand_ins.py <port of ModernBlocksTestServer> <IONPlugins checkout> <26.3 client jar>
 python3 mc-1.8.9/tools/generate_modern_block_items.py <IONPlugins checkout> <26.3 client jar> <minestom data jar>
 ```
 

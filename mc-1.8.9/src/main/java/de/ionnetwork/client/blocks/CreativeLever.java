@@ -79,11 +79,11 @@ public final class CreativeLever {
     public static List<String> tooltip() {
         List<String> lines = new ArrayList<String>();
         if (BlockView.listsModern()) {
-            lines.add(BlockView.version() + " blocks");
-            lines.add("\u00a77Click to list only 1.8 blocks");
+            lines.add(BlockView.version() + " items");
+            lines.add("\u00a77Click to list only 1.8 items");
         } else {
-            lines.add("1.8 blocks");
-            lines.add("\u00a77Click to list all " + BlockView.version() + " blocks");
+            lines.add("1.8 items");
+            lines.add("\u00a77Click to list all " + BlockView.version() + " items");
         }
         return lines;
     }

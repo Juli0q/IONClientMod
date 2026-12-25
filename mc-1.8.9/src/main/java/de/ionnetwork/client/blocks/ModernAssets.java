@@ -42,6 +42,7 @@ public final class ModernAssets implements Closeable {
     private static final String ROOT = "assets/minecraft/";
     private static final int MAX_PARENTS = 32;
     static final int USUAL_TURN = 225;
+    private static final String[] ARMOR = {"_helmet", "_chestplate", "_leggings", "_boots"};
 
     private final ZipFile jar;
     private final Map<String, Model> models = new ConcurrentHashMap<String, Model>();
@@ -79,7 +80,16 @@ public final class ModernAssets implements Closeable {
         /** How far the inventory turns the model about y; most blocks are seen at {@link #USUAL_TURN}. */
         public final int inventoryTurn;
 
+        /** The flat model it comes from ({@code item/handheld}), which says how the item is held; else null. */
+        public final String held;
+
         Model(boolean flat, boolean ambientOcclusion, List<Element> elements, Map<String, String> textures, int inventoryTurn) {
+            this(flat, ambientOcclusion, elements, textures, inventoryTurn, null);
+        }
+
+        Model(boolean flat, boolean ambientOcclusion, List<Element> elements, Map<String, String> textures, int inventoryTurn,
+              String held) {
+            this.held = held;
             this.inventoryTurn = inventoryTurn;
             this.flat = flat;
             this.ambientOcclusion = ambientOcclusion;
@@ -279,11 +289,15 @@ public final class ModernAssets implements Closeable {
         Boolean ambientOcclusion = null;
         boolean flat = false;
         int inventoryTurn = -1;
+        String held = null;
         String next = name;
         for (int depth = 0; next != null && depth < MAX_PARENTS; depth++) {
             if (next.equals("builtin/generated")) {
                 flat = true;
                 break;
+            }
+            if (held == null && (next.startsWith("item/handheld") || next.equals("item/crossbow"))) {
+                held = next;
             }
             JsonObject json = json("models/" + next + ".json");
             if (json == null) {
@@ -325,7 +339,7 @@ public final class ModernAssets implements Closeable {
             }
         }
         return new Model(flat, ambientOcclusion == null || ambientOcclusion, Collections.unmodifiableList(boxes), resolved,
-                inventoryTurn < 0 ? USUAL_TURN : inventoryTurn);
+                inventoryTurn < 0 ? USUAL_TURN : inventoryTurn, held);
     }
 
     /** Follows {@code #name} references to the texture they end at: a name, or an object with a "sprite". */
@@ -440,6 +454,24 @@ public final class ModernAssets implements Closeable {
 
     /** The model of the item {@code name}, or null when the game draws it with special code. */
     public String itemModel(String name) {
+        JsonObject model = plainModel(name);
+        return model == null ? SpecialModels.itemModel(name) : path(model.get("model").getAsString());
+    }
+
+    /** The colours the game gives the layers of the item {@code name} when nothing dyes it; -1 is white. */
+    public int[] itemTints(String name) {
+        JsonObject model = plainModel(name);
+        JsonArray tints = model != null && model.has("tints") ? model.getAsJsonArray("tints") : new JsonArray();
+        int[] colors = new int[tints.size()];
+        for (int i = 0; i < colors.length; i++) {
+            JsonObject tint = tints.get(i).getAsJsonObject();
+            JsonElement color = tint.has("default") ? tint.get("default") : tint.get("value");
+            colors[i] = color != null && color.isJsonPrimitive() ? color.getAsInt() : -1;
+        }
+        return colors;
+    }
+
+    private JsonObject plainModel(String name) {
         JsonObject json = json("items/" + name + ".json");
         JsonElement model = json == null ? null : json.get("model");
         // A choice by some property of the item (or several models at once): the plain one is good enough.
@@ -447,15 +479,38 @@ public final class ModernAssets implements Closeable {
             JsonObject object = model.getAsJsonObject();
             String type = object.has("type") ? path(object.get("type").getAsString()) : "";
             if (type.equals("model")) {
-                return path(object.get("model").getAsString());
+                return object;
             }
             if (type.equals("composite")) {
                 model = object.getAsJsonArray("models").get(0);
+            } else if (type.equals("select") && path(object.get("property").getAsString()).equals("display_context")) {
+                // The picture of the inventory: what is held instead (spears, the trident) is drawn for the modern hand.
+                model = object.getAsJsonArray("cases").get(0).getAsJsonObject().get("model");
+            } else if (type.equals("range_dispatch") && !object.has("fallback")) {
+                model = object.getAsJsonArray("entries").get(0).getAsJsonObject().get("model");
             } else {
                 model = object.has("fallback") ? object.get("fallback") : object.get("on_false");
             }
         }
-        return SpecialModels.itemModel(name);
+        return null;
+    }
+
+    /**
+     * The texture of the armor {@code item} on a body ({@code entity/equipment/humanoid/netherite}), or null
+     * when it is no armor for people.
+     */
+    public String armorTexture(String item) {
+        String material = item.equals("turtle_helmet") ? "turtle_scute" : null;
+        for (String piece : ARMOR) {
+            if (material == null && item.endsWith(piece)) {
+                material = item.substring(0, item.length() - piece.length());
+            }
+        }
+        if (material == null) {
+            return null;
+        }
+        String texture = "entity/equipment/humanoid" + (item.endsWith("_leggings") ? "_leggings/" : "/") + material;
+        return hasTexture(texture) ? texture : null;
     }
 
     /** The jar's English names, by translation key; the other languages are not in the client jar. */
@@ -485,6 +540,11 @@ public final class ModernAssets implements Closeable {
             }
         }
         return names;
+    }
+
+    /** Whether there is a block of this name; not every item is one. */
+    public boolean isBlock(String name) {
+        return jar.getEntry(ROOT + "blockstates/" + name + ".json") != null;
     }
 
     public boolean hasTexture(String name) {

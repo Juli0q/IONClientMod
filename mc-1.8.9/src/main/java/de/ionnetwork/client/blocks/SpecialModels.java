@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Models for shulker boxes and copper chests, which the modern game draws with code instead of model
- * files. The boxes and texture layout are the closed block's.
+ * Models for shulker boxes, copper chests and the shield, which the modern game draws with code instead of
+ * model files. The boxes and texture layout are the closed block's.
  */
 final class SpecialModels {
 
@@ -18,6 +18,7 @@ final class SpecialModels {
             "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"};
     private static final String[] AGES = {"", "_exposed", "_weathered", "_oxidized"};
     private static final int TEXTURE_SIZE = 64;
+    private static final String SHIELD = "entity/shield/shield_base_nopattern";
 
     static final List<String> TEXTURES;
 
@@ -32,6 +33,7 @@ final class SpecialModels {
                 textures.add("entity/chest/copper" + age + half);
             }
         }
+        textures.add(SHIELD);
         TEXTURES = Collections.unmodifiableList(textures);
     }
 
@@ -59,7 +61,7 @@ final class SpecialModels {
     }
 
     static String itemModel(String item) {
-        return item.endsWith("shulker_box") ? PREFIX + shulkerTexture(item)
+        return item.equals("shield") ? PREFIX + SHIELD : item.endsWith("shulker_box") ? PREFIX + shulkerTexture(item)
                 : item.endsWith("copper_chest") ? PREFIX + chestTexture(item) : null;
     }
 
@@ -88,6 +90,11 @@ final class SpecialModels {
             boxes = Arrays.asList(
                     box(texture, 0, 28, 0, 0, 0, 16, 8, 16, true),
                     box(texture, 0, 0, 0, 4, 0, 16, 12, 16, true));
+        } else if (texture.equals(SHIELD)) {
+            // The plate and the grip behind it.
+            boxes = Arrays.asList(
+                    shrunk(box(texture, 0, 0, 2, -3, 9, 12, 22, 1, true)),
+                    shrunk(box(texture, 26, 0, 7, 5, 3, 2, 6, 6, true)));
         } else if (texture.endsWith("_left")) {
             boxes = Arrays.asList(
                     box(texture, 0, 19, 0, 0, 1, 15, 10, 14, false),
@@ -107,6 +114,17 @@ final class SpecialModels {
         Map<String, String> textures = new HashMap<String, String>();
         textures.put("particle", texture);
         return new ModernAssets.Model(false, false, boxes, textures, texture.startsWith("entity/chest/") ? 45 : ModernAssets.USUAL_TURN);
+    }
+
+    /** The shield is taller than a block; this makes it fit an inventory slot. */
+    private static ModernAssets.Element shrunk(ModernAssets.Element box) {
+        float[][] corners = {box.from.clone(), box.to.clone()};
+        for (float[] corner : corners) {
+            for (int i = 0; i < 3; i++) {
+                corner[i] = 8 + (corner[i] - 8) * 0.7F;
+            }
+        }
+        return new ModernAssets.Element(corners[0], corners[1], box.shade, box.axis, box.angle, box.origin, box.rescale, box.faces);
     }
 
     /**

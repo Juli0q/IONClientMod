@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Writes items.txt and states.txt in mc-1.8.9/src/main/resources/assets/ionclient/modern_blocks/.
 
-The list behind the 26.3 side of the creative inventory's block lever: every block item newer than
-1.8, in the game's own order, with the creative tab it goes on and the 1.8 item that stands in for it
-in the player's hand (what ViaVersion would show for the block).
+The list behind the 26.3 side of the creative inventory's block lever: every item newer than 1.8, in
+the game's own order, with the creative tab it goes on and the 1.8 item that stands in for it in the
+player's hand, which is what ViaVersion shows. For blocks IONPlugins has a table of that; for the other
+items it is item_stand_ins.txt, written by ask_item_stand_ins.py.
 
 states.txt lists the properties of every block newer than 1.8 with their values, the default first. The
 client guesses with it how a block will stand that the player just placed.
@@ -44,6 +45,30 @@ DECORATION = re.compile(
     r"pointed_dripstone|decorated_pot|respawn_anchor|lodestone|wildflowers|leaf_litter|cactus_flower|dried_ghast|"
     r"resin_clump|heavy_core|creaking_heart|trial_spawner|vault|suspicious_sand|suspicious_gravel)$")
 
+# Items that are no blocks; the first match counts.
+ITEM_TABS = [(tab, re.compile(pattern)) for tab, pattern in (
+    ("misc", r"_(horse|nautilus)_armor$|^wolf_armor$|_spawn_egg$|^music_disc_|_bucket$|_banner_pattern$|_map$|_template$"
+             r"|trial_key$|bundle$|_egg$"),
+    ("combat", r"_(helmet|chestplate|leggings|boots|sword|spear)$|_arrow$"
+               r"|^(mace|trident|shield|crossbow|totem_of_undying|wind_charge)$"),
+    ("tools", r"_(axe|pickaxe|shovel|hoe)$|^(brush|spyglass|recovery_compass|goat_horn)$"),
+    ("transportation", r"_(boat|raft|harness)$|^(elytra|warped_fungus_on_a_stick)$"),
+    ("food", r"^(beetroot|beetroot_soup|suspicious_stew|chorus_fruit|dried_kelp|honey_bottle)$|_berries$"),
+    ("brewing", r"^(dragon_breath|lingering_potion|ominous_bottle|phantom_membrane)$"),
+    ("decorations", r"_cushion$|^(end_crystal|glow_item_frame)$"),
+    ("materials", ""),
+)]
+# In no creative tab of the modern game either.
+NOT_LISTED = {"debug_stick", "knowledge_book"}
+# For items newer than the server item_stand_ins.txt was asked from.
+NEWER_STAND_INS = [(re.compile(r"_map$"), "358 0"), (re.compile(r"_boat$"), "333 0"), (re.compile(r""), "339 0")]
+
+
+def item_row(name, stand_ins):
+    tab = next(tab for tab, pattern in ITEM_TABS if pattern.search(name))
+    held = stand_ins.get(name) or next(held for pattern, held in NEWER_STAND_INS if pattern.search(name))
+    return f"{name} {tab} {held}"
+
 
 def main(plugins, client_jar, data_jar):
     plugins = pathlib.Path(plugins)
@@ -63,13 +88,20 @@ def main(plugins, client_jar, data_jar):
     newer = sorted(key for key in released if key not in registry)
     protocol = json.loads(client.read("version.json"))["protocol_version"]
 
+    lines = pathlib.Path(__file__).with_name("item_stand_ins.txt").read_text().splitlines()
+    stand_ins = dict(line.split(" ", 1) for line in lines if not line.startswith("#"))
+
     rows = []
     for key in order + newer:
         name = key.split(":")[-1]
-        # The glow item frame has a block model but is an entity.
-        if released.get("minecraft:" + name) in (None, "1.8") or name == "glow_item_frame":
+        if released.get("minecraft:" + name) in (None, "1.8") or name in NOT_LISTED:
             continue
-        if f"assets/minecraft/blockstates/{name}.json" not in names or f"assets/minecraft/items/{name}.json" not in names:
+        if f"assets/minecraft/items/{name}.json" not in names:
+            continue
+        since = f" {protocol}" if key in newer else ""
+        # The glow item frame has a block model but is an entity.
+        if f"assets/minecraft/blockstates/{name}.json" not in names or name == "glow_item_frame":
+            rows.append(item_row(name, stand_ins) + since)
             continue
         shown = via.get(name, "1:0")
         block, data = map(int, (shown if isinstance(shown, str) else shown["*"]).split(":"))
@@ -78,7 +110,7 @@ def main(plugins, client_jar, data_jar):
         item = ITEM_OF_BLOCK.get(block, block)
         data = data & ITEM_DATA.get(item, 0)
         tab = "redstone" if REDSTONE.search(name) else "decorations" if DECORATION.search(name) else "buildingBlocks"
-        rows.append(f"{name} {tab} {item} {data}" + (f" {protocol}" if key in newer else ""))
+        rows.append(f"{name} {tab} {item} {data}" + since)
     out = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources/assets/ionclient/modern_blocks/items.txt"
     out.write_text("# tools/generate_modern_block_items.py: item, creative tab, 1.8 item id and data held in its place,\n"
                    "# and the protocol version a server needs for it when that is newer than 26.2\n"

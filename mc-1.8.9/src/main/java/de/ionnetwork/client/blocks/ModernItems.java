@@ -18,6 +18,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.ResourceLocation;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -35,7 +36,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The block items newer than 1.8. In the player's hands each is a 1.8 item with the modern id in its
+ * The items newer than 1.8, blocks and others. In the player's hands each is a 1.8 item with the modern id in its
  * tag ({@link IonBlocksProtocol#ITEM_TAG}): the server reads the tag, and here it decides the icon.
  */
 public final class ModernItems {
@@ -67,6 +68,8 @@ public final class ModernItems {
     /** Baked for {@link #bakedGeneration}; null for items that keep the 1.8 item's look. */
     private static final Map<String, IBakedModel> MODELS = new HashMap<String, IBakedModel>();
     private static int bakedGeneration = -1;
+    private static final Map<String, int[]> TINTS = new HashMap<String, int[]>();
+    private static final Map<String, ResourceLocation> ARMOR = new HashMap<String, ResourceLocation>();
 
     private ModernItems() {
     }
@@ -83,22 +86,22 @@ public final class ModernItems {
                     }
                 }
             } catch (IOException | RuntimeException e) {
-                IonClient.LOGGER.warn("Cannot read the list of modern block items", e);
+                IonClient.LOGGER.warn("Cannot read the list of modern items", e);
             }
             entries = read;
         }
         return entries;
     }
 
-    /** The textures the flat items need besides the blocks' own. */
+    /** The textures the items need besides the blocks' own. */
     static List<String> textures(ModernAssets assets) {
         List<String> textures = new ArrayList<String>();
         for (String name : entries().keySet()) {
             String modelName = assets.itemModel(name);
             ModernAssets.Model model = modelName == null ? null : assets.model(modelName);
-            if (model != null && model.flat) {
+            if (model != null) {
                 for (String texture : model.textures.values()) {
-                    if (texture.startsWith("item/") && !textures.contains(texture) && assets.hasTexture(texture)) {
+                    if (!texture.startsWith("block/") && !SpecialModels.TEXTURES.contains(texture) && !textures.contains(texture) && assets.hasTexture(texture)) {
                         textures.add(texture);
                     }
                 }
@@ -182,6 +185,9 @@ public final class ModernItems {
 
     private static String displayName(String name) {
         String known = names().get("block.minecraft." + name);
+        if (known == null) {
+            known = names().get("item.minecraft." + name);
+        }
         return known != null ? known : name.replace('_', ' ');
     }
 
@@ -192,7 +198,7 @@ public final class ModernItems {
                 ? ModernAssets.path(tag.getString(IonBlocksProtocol.ITEM_TAG)) : null;
     }
 
-    /** The look of an item that stands for a modern block, or null for the item's own. */
+    /** The look of an item that stands for a modern one, or null for the item's own. */
     public static IBakedModel modelOf(ItemStack stack) {
         String name = stack.hasTagCompound() && BlockView.shown() ? nameOf(stack) : null;
         if (name == null) {
@@ -214,10 +220,36 @@ public final class ModernItems {
         return MODELS.get(name);
     }
 
-    /** The colour of the tinted parts of an item that stands for a modern block, or {@code other}. */
-    public static int tintOf(ItemStack stack, int other) {
+    /** The colour of the tinted parts of an item that stands for a modern one, or {@code other}. */
+    public static int tintOf(ItemStack stack, int index, int other) {
         String name = stack != null && stack.hasTagCompound() && BlockView.shown() ? nameOf(stack) : null;
-        return name == null ? other : ModernTint.of(new ModernStateName(name)).plain;
+        if (name == null) {
+            return other;
+        }
+        int[] tints = TINTS.get(name);
+        if (tints == null) {
+            tints = ModernBlocks.assets().itemTints(name);
+            TINTS.put(name, tints);
+        }
+        int plain = ModernTint.of(new ModernStateName(name)).plain;
+        return plain == ModernTint.NONE.plain && index >= 0 && index < tints.length ? tints[index] & 0xFFFFFF : plain;
+    }
+
+    /** What modern armor looks like on a body, or null for the stand-in's own look. */
+    public static ResourceLocation armorTexture(ItemStack stack) {
+        String name = stack != null && stack.hasTagCompound() && BlockView.shown() ? nameOf(stack) : null;
+        if (name == null) {
+            return null;
+        }
+        if (!ARMOR.containsKey(name)) {
+            String texture = ModernBlocks.assets().armorTexture(name);
+            ARMOR.put(name, texture == null ? null : ModernBlockResources.file(texture));
+        }
+        return ARMOR.get(name);
+    }
+
+    public static boolean isElytra(ItemStack stack) {
+        return stack != null && stack.hasTagCompound() && BlockView.shown() && "elytra".equals(nameOf(stack));
     }
 
     private static IBakedModel bake(String name) {
@@ -228,7 +260,13 @@ public final class ModernItems {
             return null;
         }
         if (model.flat) {
-            return bakeFlat(model.textures.get("layer0"));
+            return bakeFlat(model);
+        }
+        if (name.equals("shield")) {
+            // Seen from the front, like the flat items.
+            ModernBaker.Quads quads = new ModernBaker.Quads();
+            quads.add(assets, new ModernAssets.Choice(modelName, 0, 0, false, 1));
+            return quads.build(false, null, transformsOf(new ItemStack(Items.diamond)), false);
         }
         if (model.elements.isEmpty()) {
             return null;
@@ -240,24 +278,36 @@ public final class ModernItems {
         return ModernBaker.bakeItem(assets, modelName, model.itemTurn(), transformsOf(new ItemStack(Blocks.stone)));
     }
 
-    /** The texture as a thin plate, the way the game shows its own flat items. */
-    private static IBakedModel bakeFlat(String texture) {
-        if (texture == null) {
+    /** The textures as thin plates, the way the game shows its own flat items. */
+    private static IBakedModel bakeFlat(ModernAssets.Model model) {
+        StringBuilder layers = new StringBuilder();
+        for (int layer = 0; model.textures.containsKey("layer" + layer); layer++) {
+            layers.append(layer == 0 ? "" : ",").append("\"layer").append(layer).append("\":\"")
+                    .append(ModernBlockResources.sprite(model.textures.get("layer" + layer))).append('"');
+        }
+        if (layers.length() == 0) {
             return null;
         }
-        TextureAtlasSprite sprite = ModernBaker.sprite(texture);
-        ModelBlock plate = new ItemModelGenerator().makeItemModel(ModernBlocks.atlas(), ModelBlock.deserialize(
-                "{\"parent\":\"builtin/generated\",\"textures\":{\"layer0\":\"" + ModernBlockResources.sprite(texture) + "\"}}"));
+        ModelBlock plate = new ItemModelGenerator().makeItemModel(ModernBlocks.atlas(),
+                ModelBlock.deserialize("{\"parent\":\"builtin/generated\",\"textures\":{" + layers + "}}"));
         if (plate == null) {
             return null;
         }
         ModernBaker.Quads quads = new ModernBaker.Quads();
         for (BlockPart part : plate.getElements()) {
             for (Map.Entry<EnumFacing, BlockPartFace> face : part.mapFaces.entrySet()) {
+                // The generator names a face's texture by its layer.
+                TextureAtlasSprite sprite = ModernBaker.sprite(model.textures.get(face.getValue().texture));
                 quads.addVanilla(part, face.getKey(), face.getValue(), sprite, ModelRotation.X0_Y0);
             }
         }
-        return quads.build(false, sprite, transformsOf(new ItemStack(Items.diamond)), false);
+        return quads.build(false, ModernBaker.sprite(model.textures.get("layer0")), transformsOf(new ItemStack(heldLike(model.held))), false);
+    }
+
+    /** The 1.8 item held the same way. */
+    private static Item heldLike(String held) {
+        return held == null ? Items.diamond : held.equals("item/crossbow") ? Items.bow
+                : held.equals("item/handheld_rod") ? Items.fishing_rod : Items.diamond_sword;
     }
 
     private static ItemCameraTransforms transformsOf(ItemStack like) {

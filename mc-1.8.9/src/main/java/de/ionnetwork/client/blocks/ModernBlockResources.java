@@ -32,6 +32,11 @@ public final class ModernBlockResources implements IResourcePack {
         return new ResourceLocation(DOMAIN, "modern/" + texture);
     }
 
+    /** The same as a texture of its own, not on the atlas. */
+    static ResourceLocation file(String texture) {
+        return new ResourceLocation(DOMAIN, FOLDER + texture + IMAGE);
+    }
+
     private static String texture(ResourceLocation location, String ending) {
         String path = location.getResourcePath();
         return DOMAIN.equals(location.getResourceDomain()) && path.startsWith(FOLDER) && path.endsWith(ending)

@@ -556,10 +556,77 @@ mangrove_fence_gate redstone 187 0
 bamboo_fence_gate redstone 184 0
 crimson_fence_gate redstone 187 0
 warped_fence_gate redstone 186 0
+white_harness transportation 418 0
+orange_harness transportation 418 0
+magenta_harness transportation 418 0
+light_blue_harness transportation 418 0
+yellow_harness transportation 418 0
+lime_harness transportation 418 0
+pink_harness transportation 418 0
+gray_harness transportation 418 0
+light_gray_harness transportation 418 0
+cyan_harness transportation 418 0
+purple_harness transportation 418 0
+blue_harness transportation 418 0
+brown_harness transportation 418 0
+green_harness transportation 418 0
+red_harness transportation 418 0
+black_harness transportation 418 0
+warped_fungus_on_a_stick transportation 398 0
+phantom_membrane brewing 334 0
+elytra transportation 299 0
+oak_chest_boat transportation 333 0
+spruce_boat transportation 333 0
+spruce_chest_boat transportation 333 0
+birch_boat transportation 333 0
+birch_chest_boat transportation 333 0
+jungle_boat transportation 333 0
+jungle_chest_boat transportation 333 0
+acacia_boat transportation 333 0
+acacia_chest_boat transportation 333 0
+cherry_boat transportation 333 0
+cherry_chest_boat transportation 333 0
+dark_oak_boat transportation 333 0
+dark_oak_chest_boat transportation 333 0
+pale_oak_boat transportation 333 0
+pale_oak_chest_boat transportation 333 0
+mangrove_boat transportation 333 0
+mangrove_chest_boat transportation 333 0
+bamboo_raft transportation 333 0
+bamboo_chest_raft transportation 333 0
 structure_block buildingBlocks 137 0
 jigsaw buildingBlocks 137 0
 test_block buildingBlocks 137 0
 test_instance_block buildingBlocks 137 0
+turtle_helmet combat 298 0
+turtle_scute materials 351 10
+armadillo_scute materials 351 10
+wolf_armor misc 418 0
+amethyst_shard materials 409 0
+raw_iron materials 15 0
+raw_copper materials 15 0
+copper_ingot materials 336 0
+raw_gold materials 14 0
+netherite_ingot materials 265 0
+netherite_scrap materials 336 0
+copper_sword combat 267 0
+copper_shovel tools 256 0
+copper_pickaxe tools 257 0
+copper_axe tools 258 0
+copper_hoe tools 292 0
+netherite_sword combat 276 0
+netherite_shovel tools 277 0
+netherite_pickaxe tools 278 0
+netherite_axe tools 279 0
+netherite_hoe tools 293 0
+copper_helmet combat 306 0
+copper_chestplate combat 307 0
+copper_leggings combat 308 0
+copper_boots combat 309 0
+netherite_helmet combat 310 0
+netherite_chestplate combat 311 0
+netherite_leggings combat 312 0
+netherite_boots combat 313 0
 spruce_sign decorations 323 0
 birch_sign decorations 323 0
 jungle_sign decorations 323 0
@@ -583,11 +650,171 @@ mangrove_hanging_sign decorations 323 0
 bamboo_hanging_sign decorations 323 0
 crimson_hanging_sign decorations 323 0
 warped_hanging_sign decorations 323 0
+powder_snow_bucket misc 80 0
+pufferfish_bucket misc 326 0
+salmon_bucket misc 326 0
+cod_bucket misc 326 0
+tropical_fish_bucket misc 326 0
+axolotl_bucket misc 326 0
+sulfur_cube_bucket misc 80 0
+tadpole_bucket misc 326 0
 dried_kelp_block buildingBlocks 170 0
+blue_egg misc 344 0
+brown_egg misc 344 0
+recovery_compass tools 345 0
+bundle misc 415 0
+white_bundle misc 415 0
+orange_bundle misc 415 0
+magenta_bundle misc 415 0
+light_blue_bundle misc 415 0
+yellow_bundle misc 415 0
+lime_bundle misc 415 0
+pink_bundle misc 415 0
+gray_bundle misc 415 0
+light_gray_bundle misc 415 0
+cyan_bundle misc 415 0
+purple_bundle misc 415 0
+blue_bundle misc 415 0
+brown_bundle misc 415 0
+green_bundle misc 415 0
+red_bundle misc 415 0
+black_bundle misc 415 0
+spyglass tools 280 0
+glow_ink_sac materials 351 0
+white_dye materials 351 15
+blue_dye materials 351 4
+brown_dye materials 351 3
+black_dye materials 351 0
 crafter redstone 58 0
+dried_kelp food 296 0
+camel_spawn_egg misc 383 0
+donkey_spawn_egg misc 383 0
+mule_spawn_egg misc 383 0
+cat_spawn_egg misc 383 98
+parrot_spawn_egg misc 383 0
+armadillo_spawn_egg misc 383 100
+bee_spawn_egg misc 383 98
+fox_spawn_egg misc 383 90
+goat_spawn_egg misc 383 60
+llama_spawn_egg misc 383 0
+panda_spawn_egg misc 383 51
+polar_bear_spawn_egg misc 383 0
+axolotl_spawn_egg misc 383 0
+cod_spawn_egg misc 383 101
+dolphin_spawn_egg misc 383 101
+frog_spawn_egg misc 383 101
+glow_squid_spawn_egg misc 383 94
+nautilus_spawn_egg misc 383 94
+pufferfish_spawn_egg misc 383 101
+salmon_spawn_egg misc 383 101
+tadpole_spawn_egg misc 383 0
+tropical_fish_spawn_egg misc 383 101
+turtle_spawn_egg misc 383 101
+allay_spawn_egg misc 383 54
+sniffer_spawn_egg misc 383 101
+sulfur_cube_spawn_egg misc 383 55
+copper_golem_spawn_egg misc 383 0
+iron_golem_spawn_egg misc 383 0
+snow_golem_spawn_egg misc 383 0
+trader_llama_spawn_egg misc 383 61
+wandering_trader_spawn_egg misc 383 94
+bogged_spawn_egg misc 383 0
+camel_husk_spawn_egg misc 383 0
+drowned_spawn_egg misc 383 101
+husk_spawn_egg misc 383 0
+parched_spawn_egg misc 383 51
+skeleton_horse_spawn_egg misc 383 0
+stray_spawn_egg misc 383 0
+wither_spawn_egg misc 383 94
+wither_skeleton_spawn_egg misc 383 0
+zombie_horse_spawn_egg misc 383 0
+zombie_nautilus_spawn_egg misc 383 94
+zombie_villager_spawn_egg misc 383 0
+breeze_spawn_egg misc 383 0
+creaking_spawn_egg misc 383 57
+elder_guardian_spawn_egg misc 383 0
+phantom_spawn_egg misc 383 101
+warden_spawn_egg misc 383 94
+evoker_spawn_egg misc 383 0
+pillager_spawn_egg misc 383 0
+ravager_spawn_egg misc 383 60
+vindicator_spawn_egg misc 383 0
+vex_spawn_egg misc 383 0
+happy_ghast_spawn_egg misc 383 56
+hoglin_spawn_egg misc 383 57
+piglin_spawn_egg misc 383 57
+piglin_brute_spawn_egg misc 383 57
+strider_spawn_egg misc 383 101
+zoglin_spawn_egg misc 383 57
+ender_dragon_spawn_egg misc 383 58
+shulker_spawn_egg misc 383 0
+wind_charge combat 332 0
+breeze_rod materials 369 0
+mace combat 279 0
+glow_item_frame decorations 389 0
 dragon_head decorations 397 0
 piglin_head decorations 397 0
+resin_brick materials 336 0
+copper_horse_armor misc 417 0
+netherite_horse_armor misc 418 0
+leather_horse_armor misc 418 0
+end_crystal decorations 410 0
+chorus_fruit food 322 0
+popped_chorus_fruit materials 393 0
+torchflower_seeds materials 361 0
+pitcher_pod materials 175 1
+beetroot food 391 0
+beetroot_seeds materials 361 0
+beetroot_soup food 282 0
+dragon_breath brewing 373 0
+spectral_arrow combat 262 0
+tipped_arrow combat 262 0
+lingering_potion brewing 373 8192
+shield combat 425 3
+wooden_spear combat 268 0
+stone_spear combat 272 0
+copper_spear combat 267 0
+iron_spear combat 267 0
+golden_spear combat 283 0
+diamond_spear combat 276 0
+netherite_spear combat 276 0
+totem_of_undying combat 418 0
+shulker_shell materials 393 0
+iron_nugget materials 265 0
+copper_nugget materials 265 0
+music_disc_bounce misc 2256 0
+music_disc_creator misc 2260 0
+music_disc_creator_music_box misc 2258 0
+music_disc_lava_chicken misc 2256 0
+music_disc_otherside misc 2265 0
+music_disc_relic misc 2256 0
+music_disc_5 misc 2256 0
+music_disc_pigstep misc 2256 0
+music_disc_precipice misc 2265 0
+music_disc_tears misc 2265 0
+disc_fragment_5 materials 2256 0
+trident combat 276 0
+nautilus_shell materials 351 15
+iron_nautilus_armor misc 417 0
+golden_nautilus_armor misc 418 0
+diamond_nautilus_armor misc 419 0
+netherite_nautilus_armor misc 418 0
+copper_nautilus_armor misc 417 0
+heart_of_the_sea materials 332 0
+crossbow combat 261 0
+suspicious_stew food 282 0
 loom decorations 58 0
+flower_banner_pattern misc 339 0
+creeper_banner_pattern misc 339 0
+skull_banner_pattern misc 339 0
+mojang_banner_pattern misc 339 0
+globe_banner_pattern misc 339 0
+piglin_banner_pattern misc 339 0
+flow_banner_pattern misc 339 0
+guster_banner_pattern misc 339 0
+field_masoned_banner_pattern misc 339 0
+bordure_indented_banner_pattern misc 339 0
+goat_horn tools 32 0
 composter decorations 380 0
 barrel decorations 23 0
 smoker decorations 61 0
@@ -608,11 +835,15 @@ waxed_copper_lantern decorations 123 0
 waxed_exposed_copper_lantern decorations 123 0
 waxed_weathered_copper_lantern decorations 123 0
 waxed_oxidized_copper_lantern decorations 123 0
+sweet_berries food 391 0
+glow_berries food 391 0
 campfire decorations 1 0
 soul_campfire decorations 1 0
 shroomlight buildingBlocks 91 0
+honeycomb materials 175 0
 bee_nest decorations 158 0
 beehive decorations 23 0
+honey_bottle food 373 0
 honeycomb_block buildingBlocks 35 4
 lodestone decorations 155 1
 crying_obsidian buildingBlocks 49 0
@@ -656,6 +887,50 @@ ochre_froglight decorations 169 0
 verdant_froglight decorations 169 0
 pearlescent_froglight decorations 169 0
 frogspawn decorations 1 0
+echo_shard materials 409 0
+brush tools 359 0
+netherite_upgrade_smithing_template misc 340 0
+sentry_armor_trim_smithing_template misc 340 0
+dune_armor_trim_smithing_template misc 340 0
+coast_armor_trim_smithing_template misc 340 0
+wild_armor_trim_smithing_template misc 340 0
+ward_armor_trim_smithing_template misc 340 0
+eye_armor_trim_smithing_template misc 340 0
+vex_armor_trim_smithing_template misc 340 0
+tide_armor_trim_smithing_template misc 340 0
+snout_armor_trim_smithing_template misc 340 0
+rib_armor_trim_smithing_template misc 340 0
+spire_armor_trim_smithing_template misc 340 0
+wayfinder_armor_trim_smithing_template misc 340 0
+shaper_armor_trim_smithing_template misc 340 0
+silence_armor_trim_smithing_template misc 340 0
+raiser_armor_trim_smithing_template misc 340 0
+host_armor_trim_smithing_template misc 340 0
+flow_armor_trim_smithing_template misc 340 0
+bolt_armor_trim_smithing_template misc 340 0
+angler_pottery_sherd materials 336 0
+archer_pottery_sherd materials 336 0
+arms_up_pottery_sherd materials 336 0
+blade_pottery_sherd materials 336 0
+brewer_pottery_sherd materials 336 0
+burn_pottery_sherd materials 336 0
+danger_pottery_sherd materials 336 0
+explorer_pottery_sherd materials 336 0
+flow_pottery_sherd materials 336 0
+friend_pottery_sherd materials 336 0
+guster_pottery_sherd materials 336 0
+heart_pottery_sherd materials 336 0
+heartbreak_pottery_sherd materials 336 0
+howl_pottery_sherd materials 336 0
+miner_pottery_sherd materials 336 0
+mourner_pottery_sherd materials 336 0
+plenty_pottery_sherd materials 336 0
+prize_pottery_sherd materials 336 0
+scrape_pottery_sherd materials 336 0
+sheaf_pottery_sherd materials 336 0
+shelter_pottery_sherd materials 336 0
+skull_pottery_sherd materials 336 0
+snort_pottery_sherd materials 336 0
 copper_grate decorations 52 0
 exposed_copper_grate decorations 52 0
 weathered_copper_grate decorations 52 0
@@ -689,57 +964,84 @@ waxed_exposed_copper_golem_statue decorations 45 0
 waxed_weathered_copper_golem_statue decorations 45 0
 waxed_oxidized_copper_golem_statue decorations 45 0
 trial_spawner decorations 52 0
+trial_key misc 131 0
+ominous_trial_key misc 131 0
 vault decorations 52 0
+ominous_bottle brewing 373 0
+abandoned_camp_map misc 358 0 777
 black_concrete_slab buildingBlocks 44 6 777
 black_concrete_stairs buildingBlocks 114 0 777
+black_cushion decorations 339 0 777
 black_wool_slab buildingBlocks 44 6 777
 black_wool_stairs buildingBlocks 114 0 777
 blue_concrete_slab buildingBlocks 126 5 777
 blue_concrete_stairs buildingBlocks 164 0 777
+blue_cushion decorations 339 0 777
 blue_wool_slab buildingBlocks 126 5 777
 blue_wool_stairs buildingBlocks 164 0 777
 brown_concrete_slab buildingBlocks 126 1 777
 brown_concrete_stairs buildingBlocks 134 0 777
+brown_cushion decorations 339 0 777
 brown_wool_slab buildingBlocks 126 1 777
 brown_wool_stairs buildingBlocks 134 0 777
+buried_ancient_city_map misc 358 0 777
+buried_mineshaft_map misc 358 0 777
+buried_treasure_map misc 358 0 777
+buried_trial_chambers_map misc 358 0 777
 cyan_concrete_slab buildingBlocks 44 4 777
 cyan_concrete_stairs buildingBlocks 108 0 777
+cyan_cushion decorations 339 0 777
 cyan_wool_slab buildingBlocks 44 4 777
 cyan_wool_stairs buildingBlocks 108 0 777
+desert_pyramid_map misc 358 0 777
+desert_village_map misc 358 0 777
 gray_concrete_slab buildingBlocks 44 3 777
 gray_concrete_stairs buildingBlocks 67 0 777
+gray_cushion decorations 339 0 777
 gray_wool_slab buildingBlocks 44 3 777
 gray_wool_stairs buildingBlocks 67 0 777
 green_concrete_slab buildingBlocks 44 3 777
 green_concrete_stairs buildingBlocks 67 0 777
+green_cushion decorations 339 0 777
 green_wool_slab buildingBlocks 44 3 777
 green_wool_stairs buildingBlocks 67 0 777
+jungle_pyramid_map misc 358 0 777
 light_blue_concrete_slab buildingBlocks 44 4 777
 light_blue_concrete_stairs buildingBlocks 108 0 777
+light_blue_cushion decorations 339 0 777
 light_blue_wool_slab buildingBlocks 44 4 777
 light_blue_wool_stairs buildingBlocks 108 0 777
 light_gray_concrete_slab buildingBlocks 44 0 777
 light_gray_concrete_stairs buildingBlocks 109 0 777
+light_gray_cushion decorations 339 0 777
 light_gray_wool_slab buildingBlocks 44 0 777
 light_gray_wool_stairs buildingBlocks 109 0 777
 lime_concrete_slab buildingBlocks 44 3 777
 lime_concrete_stairs buildingBlocks 67 0 777
+lime_cushion decorations 339 0 777
 lime_wool_slab buildingBlocks 44 3 777
 lime_wool_stairs buildingBlocks 67 0 777
 magenta_concrete_slab buildingBlocks 44 7 777
 magenta_concrete_stairs buildingBlocks 156 0 777
+magenta_cushion decorations 339 0 777
 magenta_wool_slab buildingBlocks 44 7 777
 magenta_wool_stairs buildingBlocks 156 0 777
+ocean_monument_map misc 358 0 777
 orange_concrete_slab buildingBlocks 126 4 777
 orange_concrete_stairs buildingBlocks 163 0 777
+orange_cushion decorations 339 0 777
 orange_poplar_leaves decorations 18 0 777
 orange_wool_slab buildingBlocks 126 4 777
 orange_wool_stairs buildingBlocks 163 0 777
 pink_concrete_slab buildingBlocks 126 4 777
 pink_concrete_stairs buildingBlocks 163 0 777
+pink_cushion decorations 339 0 777
 pink_wool_slab buildingBlocks 126 4 777
 pink_wool_stairs buildingBlocks 163 0 777
+plains_village_map misc 358 0 777
+poplar_boat transportation 333 0 777
 poplar_button redstone 143 0 777
+poplar_chest_boat transportation 333 0 777
 poplar_door redstone 428 0 777
 poplar_fence decorations 189 0 777
 poplar_fence_gate redstone 184 0 777
@@ -756,24 +1058,34 @@ poplar_trapdoor redstone 96 0 777
 poplar_wood buildingBlocks 17 2 777
 purple_concrete_slab buildingBlocks 44 7 777
 purple_concrete_stairs buildingBlocks 156 0 777
+purple_cushion decorations 339 0 777
 purple_wool_slab buildingBlocks 44 7 777
 purple_wool_stairs buildingBlocks 156 0 777
 red_concrete_slab buildingBlocks 44 4 777
 red_concrete_stairs buildingBlocks 108 0 777
+red_cushion decorations 339 0 777
 red_poplar_leaves decorations 18 0 777
 red_shrub buildingBlocks 372 0 777
 red_wool_slab buildingBlocks 44 4 777
 red_wool_stairs buildingBlocks 108 0 777
+savanna_village_map misc 358 0 777
 shelf_mushroom decorations 351 0 777
+snowy_village_map misc 358 0 777
 straw_bed decorations 355 0 777
 stripped_poplar_log buildingBlocks 17 2 777
 stripped_poplar_wood buildingBlocks 17 2 777
+swamp_hut_map misc 358 0 777
+taiga_village_map misc 358 0 777
+warm_ocean_ruins_map misc 358 0 777
 white_concrete_slab buildingBlocks 44 7 777
 white_concrete_stairs buildingBlocks 156 0 777
+white_cushion decorations 339 0 777
 white_wool_slab buildingBlocks 44 7 777
 white_wool_stairs buildingBlocks 156 0 777
+woodland_mansion_map misc 358 0 777
 yellow_concrete_slab buildingBlocks 44 1 777
 yellow_concrete_stairs buildingBlocks 128 0 777
+yellow_cushion decorations 339 0 777
 yellow_poplar_leaves decorations 18 0 777
 yellow_wool_slab buildingBlocks 44 1 777
 yellow_wool_stairs buildingBlocks 128 0 777

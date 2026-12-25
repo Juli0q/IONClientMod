@@ -15,6 +15,6 @@ public abstract class ModernBlocksItemTintMixin {
     @Redirect(method = "renderQuads", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/item/Item;getColorFromItemStack(Lnet/minecraft/item/ItemStack;I)I"))
     private int ionclient$modernTint(Item item, ItemStack stack, int index) {
-        return ModernItems.tintOf(stack, item.getColorFromItemStack(stack, index));
+        return ModernItems.tintOf(stack, index, item.getColorFromItemStack(stack, index));
     }
 }

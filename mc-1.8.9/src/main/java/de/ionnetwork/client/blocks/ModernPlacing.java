@@ -85,6 +85,11 @@ public final class ModernPlacing {
             if (now == entry.getValue() || now.getBlock().getMaterial() == Material.air) {
                 continue;
             }
+            if (item != null && !ModernBlocks.assets().isBlock(item) && now.getBlock() != entry.getValue().getBlock()) {
+                // The item is no block, only its stand-in is one: raw iron is held as iron ore, a shield as a banner.
+                world.invalidateRegionAndSetBlock(pos, entry.getValue());
+                continue;
+            }
             ModernBlockState shown = shownBefore.get(pos);
             String state = null;
             if (shown != null && shown.standIn.getBlock() == now.getBlock()) {

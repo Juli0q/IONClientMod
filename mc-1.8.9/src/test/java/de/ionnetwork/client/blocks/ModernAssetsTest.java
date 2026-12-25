@@ -129,13 +129,14 @@ public class ModernAssetsTest {
                 }
                 String name = line.split(" ")[0];
                 count++;
-                assertTrue(name, names.containsKey("block.minecraft." + name));
+                assertTrue(name, names.containsKey("block.minecraft." + name) || names.containsKey("item.minecraft." + name));
                 String modelName = assets.itemModel(name);
                 ModernAssets.Model model = modelName == null ? null : assets.model(modelName);
                 if (model == null || !model.flat && model.elements.isEmpty()) {
                     without.add(name);
                 } else if (model.flat) {
                     assertTrue(name, assets.hasTexture(model.textures.get("layer0")));
+                    assertTrue(name, !model.textures.containsKey("layer1") || assets.hasTexture(model.textures.get("layer1")));
                 } else {
                     for (ModernAssets.Element element : model.elements) {
                         for (ModernAssets.Face face : element.faces) {
@@ -145,9 +146,34 @@ public class ModernAssetsTest {
                 }
             }
         }
-        assertTrue(count > 700);
+        assertTrue(count > 1000);
         System.out.println("items that keep the 1.8 icon: " + without);
         assertFalse("too many without a picture: " + without, without.size() > 40);
+    }
+
+    @Test
+    public void picksThePlainPictureOfAnItem() {
+        assertEquals("item/netherite_helmet", assets.itemModel("netherite_helmet"));
+        assertEquals("item/netherite_spear", assets.itemModel("netherite_spear"));
+        assertEquals("item/trident", assets.itemModel("trident"));
+        assertEquals("item/red_bundle", assets.itemModel("red_bundle"));
+        assertEquals("item/recovery_compass_16", assets.itemModel("recovery_compass"));
+        assertEquals(2, assets.model(assets.itemModel("shield")).elements.size());
+        assertEquals("item/handheld", assets.model("item/netherite_sword").held);
+        assertNull(assets.model("item/netherite_ingot").held);
+        assertEquals(0, assets.itemTints("netherite_sword").length);
+        assertEquals(1, assets.itemTints("leather_horse_armor").length);
+    }
+
+    /** Whatever 1.8 has no armor for has to be found among the modern textures. */
+    @Test
+    public void findsTheArmorOnABody() {
+        assertEquals("entity/equipment/humanoid/netherite", assets.armorTexture("netherite_helmet"));
+        assertEquals("entity/equipment/humanoid_leggings/copper", assets.armorTexture("copper_leggings"));
+        assertEquals("entity/equipment/humanoid/turtle_scute", assets.armorTexture("turtle_helmet"));
+        assertNull(assets.armorTexture("elytra"));
+        assertNull(assets.armorTexture("netherite_sword"));
+        assertTrue(assets.hasTexture("entity/equipment/wings/elytra"));
     }
 
     @Test
