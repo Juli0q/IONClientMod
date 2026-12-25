@@ -154,6 +154,19 @@ public final class ModernBlock extends Block {
         return offset;
     }
 
+    /**
+     * The stand-in's: a 1.8 door asks its other half for this, whatever is shown there. The two
+     * differ while a door swings, since only one half changes and loses its name.
+     */
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        if (state instanceof ModernBlockState) {
+            IBlockState standIn = ((ModernBlockState) state).standIn;
+            return standIn.getBlock().getMetaFromState(standIn);
+        }
+        return super.getMetaFromState(state);
+    }
+
     // Signs: their text is still drawn by the 1.8 sign that stands in for them.
 
     public boolean hasTileEntity(IBlockState state) {

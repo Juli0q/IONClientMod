@@ -2,6 +2,9 @@ package de.ionnetwork.client.blocks;
 
 import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.IonSettings;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockDoor;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiDisconnected;
 import net.minecraft.client.gui.GuiMainMenu;
@@ -14,9 +17,13 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ScreenShotHelper;
 import net.minecraft.util.Vec3;
+import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.WorldType;
+import net.minecraft.world.biome.BiomeGenBase;
 import org.lwjgl.input.Mouse;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Proxy;
 
 /**
  * {@code IONCLIENT_AUTOTEST=modernblocks}: joins {@code -Dionclient.autotest.server=host:port}, which
@@ -28,6 +35,8 @@ public final class ModernBlocksAutoTest {
 
     private static final BlockPos TARGET = new BlockPos(0, 64, 2);
     private static final BlockPos STAIRS = new BlockPos(2, 64, 2);
+    /** The lower half of the cherry door in the test world. */
+    private static final BlockPos DOOR = new BlockPos(9, 64, 5);
 
     /** Where to stand for each picture: x, y, z, yaw, pitch. */
     private static final Object[][] SHOTS = {
@@ -184,11 +193,22 @@ public final class ModernBlocksAutoTest {
                     check("breaking it hides it at once", ModernOverlay.at(mc.theWorld, TARGET) == null);
                 } else if (ticks == 48) {
                     shoot("broken");
+                    check("every 1.8 block can stand beside a modern one", neighbourTrouble() == null);
+                    look(9.5, 64, 2.5, 0, 0);
+                    swingDoor(DOOR);
+                    check("one half of the door lost its name", ModernOverlay.at(mc.theWorld, DOOR) == null
+                            && ModernOverlay.at(mc.theWorld, DOOR.up()) != null);
                 } else if (ticks == 65) {
                     check("and it stays broken", mc.theWorld.isAirBlock(TARGET) && ModernOverlay.at(mc.theWorld, TARGET) == null);
+                    shoot("door-lower");
+                    swingDoor(DOOR);
+                    check("and has it again once the door is shut", ModernOverlay.at(mc.theWorld, DOOR) != null);
+                    swingDoor(DOOR.up());
                     mc.thePlayer.sendChatMessage("legacy");
                 } else if (ticks == 85) {
                     check("the server switches the list to 1.8 blocks", !BlockView.listsModern() && BlockView.shown());
+                    shoot("door-upper");
+                    swingDoor(DOOR.up());
                     BlockView.choose(true);
                     check("the player can overrule it", BlockView.listsModern());
                     BlockView.choose(false);
@@ -224,6 +244,53 @@ public final class ModernBlocksAutoTest {
     private void place(ItemStack stack, BlockPos at) {
         mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, stack, at.down(), EnumFacing.UP,
                 new Vec3(at.getX() + 0.5, at.getY(), at.getZ() + 0.5));
+    }
+
+    /** Changes one half of a door as a server does that has not sent the new name yet. */
+    private void swingDoor(BlockPos half) {
+        IBlockState state = mc.theWorld.getBlockState(half);
+        mc.theWorld.invalidateRegionAndSetBlock(half, state.getValue(BlockDoor.HALF) == BlockDoor.EnumDoorHalf.LOWER
+                ? state.cycleProperty(BlockDoor.OPEN) : state.cycleProperty(BlockDoor.HINGE));
+    }
+
+    /**
+     * Asks every state of every 1.8 block what the renderers ask, with nothing but modern blocks
+     * around it that the same block stands in for. Returns the first one that cannot take it.
+     */
+    private String neighbourTrouble() {
+        ModernBlock modern = ModernOverlay.at(mc.theWorld, DOOR).block;
+        BlockPos middle = new BlockPos(0, 64, 0);
+        String first = null;
+        for (Block block : Block.blockRegistry) {
+            for (IBlockState state : block.getBlockState().getValidStates()) {
+                IBlockAccess world = surroundedBy(new ModernBlockState(modern, state), middle, state);
+                try {
+                    block.setBlockBoundsBasedOnState(world, middle);
+                    block.colorMultiplier(world, middle, 0);
+                    block.getActualState(state, world, middle);
+                    for (EnumFacing side : EnumFacing.values()) {
+                        block.shouldSideBeRendered(world, middle.offset(side), side);
+                    }
+                } catch (RuntimeException e) {
+                    log(state + " beside a modern block: " + e);
+                    first = first == null ? state.toString() : first;
+                    break;
+                }
+            }
+        }
+        return first;
+    }
+
+    private static IBlockAccess surroundedBy(IBlockState around, BlockPos middle, IBlockState state) {
+        return (IBlockAccess) Proxy.newProxyInstance(IBlockAccess.class.getClassLoader(), new Class<?>[]{IBlockAccess.class},
+                (proxy, method, args) -> {
+                    Class<?> type = method.getReturnType();
+                    return type == IBlockState.class ? middle.equals(args[0]) ? state : around
+                            : type == int.class ? (Object) 0
+                            : type == boolean.class ? (Object) false
+                            : type == BiomeGenBase.class ? BiomeGenBase.plains
+                            : type == WorldType.class ? WorldType.DEFAULT : null;
+                });
     }
 
     /** Counts the placed blocks that look like their stand-ins at the moment. */
