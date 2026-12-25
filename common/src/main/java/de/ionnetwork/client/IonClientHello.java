@@ -38,6 +38,13 @@ public final class IonClientHello {
     public static final int CAPABILITY_MODERN_SOUND_NAMES = 1 << 1;
     /** Offers the 1.13+ command line when the server sends its commands on {@link IonCommandsProtocol#CHANNEL}. */
     public static final int CAPABILITY_COMMANDS = 1 << 2;
+    // 1 << 3 is modern blocks.
+    /** Draws the 1.9+ boss bars the server sends on {@link IonBossBarProtocol#CHANNEL}. */
+    public static final int CAPABILITY_BOSS_BARS = 1 << 4;
+    /** Draws 1.16 RGB colours: {@code "color":"#rrggbb"} in components and {@link IonRgbText}'s code in plain text. */
+    public static final int CAPABILITY_RGB_TEXT = 1 << 5;
+    /** Reads scoreboard strings past 1.8's 16, 32 and 40 characters (team prefix and suffix, titles, entries). */
+    public static final int CAPABILITY_LONG_SCOREBOARD_TEXT = 1 << 6;
 
     private IonClientHello() {
     }

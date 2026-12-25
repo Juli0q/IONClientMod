@@ -88,6 +88,8 @@ dependencies {
     brigadier("com.mojang:brigadier:1.3.10")
     implementation(files(relocatedBrigadier))
     forgeShade(files(relocatedBrigadier))
+    // The dev run starts from the forge source set's classpath, which does not take main's.
+    "forgeRuntimeOnly"(files(relocatedBrigadier))
     testImplementation("junit:junit:4.13.2")
     // The settings classes read and write JSON; the tests get the Gson that Minecraft 1.8.9 ships.
     testImplementation("com.google.code.gson:gson:2.2.4")

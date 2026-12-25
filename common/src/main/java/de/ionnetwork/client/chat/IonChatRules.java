@@ -1,5 +1,7 @@
 package de.ionnetwork.client.chat;
 
+import de.ionnetwork.client.IonRgbText;
+
 import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -134,6 +136,12 @@ public final class IonChatRules {
         StringBuilder active = new StringBuilder();
         for (int i = 0; i + 1 < end; i++) {
             if (raw.charAt(i) != '\u00a7') {
+                continue;
+            }
+            if (i + IonRgbText.CODE_LENGTH <= end && IonRgbText.colorAt(raw, i) >= 0) {
+                active.setLength(0);
+                active.append(raw, i, i + IonRgbText.CODE_LENGTH);
+                i += IonRgbText.CODE_LENGTH - 1;
                 continue;
             }
             char code = Character.toLowerCase(raw.charAt(++i));

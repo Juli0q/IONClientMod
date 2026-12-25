@@ -1,7 +1,9 @@
 package de.ionnetwork.client.forge;
 
 import de.ionnetwork.client.IonClient;
+import de.ionnetwork.client.IonFeatures;
 import de.ionnetwork.client.IonSteamKeyboard;
+import de.ionnetwork.client.hud.IonBossBarHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
@@ -20,12 +22,21 @@ public class IonClientForge {
     public void onInit(FMLInitializationEvent event) {
         IonClient.init("Forge", Loader.instance().getConfigDir());
         MinecraftForge.EVENT_BUS.register(this);
+        IonFeatures.drawsBossBars();
         FeedbackForge feedback = new FeedbackForge();
         MinecraftForge.EVENT_BUS.register(feedback);
         FMLCommonHandler.instance().bus().register(feedback);
         GameForge game = new GameForge();
         MinecraftForge.EVENT_BUS.register(game);
         FMLCommonHandler.instance().bus().register(game);
+    }
+
+    /** The server's boss bars, in the HUD's own boss bar step, so whatever hides or moves that one applies to them too. */
+    @SubscribeEvent
+    public void onRenderBossBars(RenderGameOverlayEvent.Post event) {
+        if (event.type == RenderGameOverlayEvent.ElementType.BOSSHEALTH && IonFeatures.bossBars()) {
+            IonBossBarHud.draw(Minecraft.getMinecraft(), event.resolution);
+        }
     }
 
     /** Moves the chat messages up with the chat input while Steam's keyboard is docked (see GuiChatMixin). */

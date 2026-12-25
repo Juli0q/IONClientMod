@@ -101,11 +101,56 @@ The mod reads both as a 1.9 client would, so the server needs no special casing 
 `IONCLIENT_AUTOTEST=glow ./gradlew :mc-1.8.9:forgeRunClient` opens a flat world, flags a few entities and
 saves `screenshots/ionclient-autotest-glow.png` to eyeball the outline.
 
+## Boss bars, RGB text and long scoreboard text (1.8.9)
+
+Three more things a modern server shows that the 1.8 protocol cannot carry. ViaVersion flattens
+each of them on the way to a 1.8 client, so the server has to say them another way to a client that
+declares it understands:
+
+- **Boss bars.** 1.8 has one bar, the health of a wither or dragon nearby, and ViaRewind shows a
+  modern bar by spawning a wither: pink, uncut, one at a time. The server sends the 1.9 boss bar
+  packet on the `ionclient:bossbar` plugin channel instead (`IonBossBarProtocol`, field for field:
+  add, remove, health, title, colour and notches, flags). The bars are drawn from the top, title
+  above each, until a third of the screen is used, and the filled part slides to a new health in a
+  tenth of a second, all as on a modern client. A wither's own bar keeps the first place. No bar
+  texture ships: the six colours other than pink are the pink bar of the player's resource pack
+  with its colour swapped, so they match the pack.
+- **RGB text.** A chat component may say `"color":"#ffaa00"` (`ChatStyleSerializerMixin`), and plain
+  text may use the code Spigot writes for it, `§x§f§f§a§a§0§0` (`FontRendererMixin`, `IonRgbText`).
+  The second is what reaches the client where the first cannot: ViaBackwards replaces a
+  component's RGB colour with the nearest of the sixteen but does not touch its text, and
+  everything 1.8 keeps as a plain string (scoreboards, item names, the action bar) can only hold
+  codes anyway. Text wrapped onto a second line keeps its colour, and a style with an RGB colour
+  also answers with the nearest of the sixteen where the game asks for one. A vanilla 1.8 client
+  shows such a code as the colour of its last digit.
+- **Long scoreboard text.** 1.8.9 disconnects on a team prefix or suffix over 16 characters, a
+  title over 32 or an entry over 40; a sidebar line is a prefix, an entry and a suffix, so those
+  are what keeps lines short. The limits are lifted in the four scoreboard packets and in the
+  scoreboard (`ScoreboardPacketLimitsMixin`, `ScoreboardLimitsMixin`), which is all a 1.8 server
+  needs to send long lines. A modern server's lines are cut to the 1.8 lengths by ViaBackwards, so
+  it sends a team's whole prefix and suffix, or an objective's whole title, on `ionclient:board`
+  right after the packet with the cut one (`IonBoardProtocol`); that text is shown until a packet
+  sets the team's or objective's own again.
+
+The hooks are optional like every 1.8.9 hook, and a server acts on these three, so none is
+declared blind (`IonFeatures`): before the hello the client reads long strings through the
+scoreboard packets, turns a `#rrggbb` component into text and checks the font's hook has run, and
+only declares what worked. A server that believed in RGB text would otherwise send codes a
+replaced font shows as the wrong colour, and one that believed in long strings would disconnect the
+player. `-Dionclient.bossBars=false`, `-Dionclient.rgb=false` and `-Dionclient.longScoreboard=false`
+turn one off. The LabyMod addon carries none of the three.
+
+`IONCLIENT_AUTOTEST=hud ./gradlew :mc-1.8.9:forgeRunClient` opens a flat world and shows four bars,
+RGB chat (one line long enough to wrap), a title and a sidebar whose packets are read from bytes,
+one line arriving on the board channel; it logs the capability bits and saves
+`screenshots/ionclient-autotest-hud.png`. Should it be disconnected, or not get that far within a
+minute in the world, it saves `ionclient-autotest-hud-failed.png` and quits.
+
 ## Telling the server (both versions)
 
 Right after every Join Game the mod sends a plugin message on `ionclient:hello`: the format version,
 the mod version and a bit set of what the client renders beyond its Minecraft version (glow outlines,
-modern sound names). ION's servers decide per player what to send from the client's protocol version,
+modern sound names, the 1.13 command line, boss bars, RGB text, long scoreboard text). ION's servers decide per player what to send from the client's protocol version,
 which says "1.8" for the 1.8.9 mod, so the hello is what lets IONCore send the glowing flag and modern
 sound names to it. Join Game is sent again on every server switch behind the proxy, so each backend
 hears its own; the channel name is a valid 1.13 identifier within 1.8's 20-character limit, so Velocity

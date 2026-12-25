@@ -51,6 +51,10 @@ public class IonChatRulesTest {
         assertEquals("\u00a7c\u00a7eAlex\u00a7r\u00a7c won", IonChatRules.markLegacy("\u00a7cAlex won", "Alex", ""));
         // The component's own style comes back first, then the codes of the text itself.
         assertEquals("\u00a7lhi \u00a7eAlex\u00a7r\u00a77\u00a7l.", IonChatRules.markLegacy("\u00a7lhi Alex.", "Alex", "\u00a77"));
+        // An RGB colour comes back whole, not as its last digit's colour.
+        String orange = "\u00a7x\u00a7f\u00a7f\u00a7a\u00a7a\u00a70\u00a70";
+        assertEquals(orange + "\u00a7lhi \u00a7eAlex\u00a7r" + orange + "\u00a7l!",
+                IonChatRules.markLegacy(orange + "\u00a7lhi Alex!", "Alex", ""));
         String untouched = "\u00a7anobody here";
         assertSame(untouched, IonChatRules.markLegacy(untouched, "Alex", ""));
     }

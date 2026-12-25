@@ -1,6 +1,21 @@
 package de.ionnetwork.client.mixin;
 
+import de.ionnetwork.client.IonBoardProtocol;
+import de.ionnetwork.client.IonBossBarProtocol;
 import de.ionnetwork.client.IonClient;
+import de.ionnetwork.client.IonClientHello;
+import de.ionnetwork.client.IonFeatures;
+import de.ionnetwork.client.IonRgbText;
+import io.netty.buffer.Unpooled;
+import net.minecraft.client.network.NetHandlerPlayClient;
+import net.minecraft.network.PacketBuffer;
+import net.minecraft.network.play.server.S3BPacketScoreboardObjective;
+import net.minecraft.network.play.server.S3CPacketUpdateScore;
+import net.minecraft.network.play.server.S3DPacketDisplayScoreboard;
+import net.minecraft.network.play.server.S3EPacketTeams;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.IChatComponent;
+import java.util.UUID;
 import de.ionnetwork.client.gui.IonSettingsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -10,6 +25,8 @@ import de.ionnetwork.client.feedback.FeedbackListScreen;
 import de.ionnetwork.client.feedback.FeedbackScreen;
 import de.ionnetwork.client.feedback.FeedbackTarget;
 import net.minecraft.client.gui.GuiChat;
+import net.minecraft.client.gui.GuiDisconnected;
+import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.gui.GuiMultiplayer;
@@ -45,6 +62,12 @@ import java.io.File;
  * on the server-side entities so it arrives through the metadata packet, plays a modern-named sound,
  * and saves {@code ionclient-autotest-glow.png} (third person) and
  * {@code ionclient-autotest-glow-firstperson.png}.
+ *
+ * <p>{@code IONCLIENT_AUTOTEST=hud} opens the same kind of world and shows what a modern server
+ * sends: four boss bars on their channel, RGB text in chat (as a component and as codes in plain
+ * text, one line long enough to wrap), a title, and a sidebar whose packets are read from bytes
+ * with strings past 1.8's limits, one team's text arriving on the board channel. It logs the
+ * capability bits and saves {@code ionclient-autotest-hud.png}.
  */
 @Mixin(Minecraft.class)
 public abstract class DevAutoTestMixin {
@@ -89,6 +112,9 @@ public abstract class DevAutoTestMixin {
     private static final boolean ionclient$GLOW_TEST = "glow".equals(System.getenv("IONCLIENT_AUTOTEST"));
 
     @Unique
+    private static final boolean ionclient$HUD_TEST = "hud".equals(System.getenv("IONCLIENT_AUTOTEST"));
+
+    @Unique
     private static final boolean ionclient$FEEDBACK_TEST = "feedback".equals(System.getenv("IONCLIENT_AUTOTEST"));
 
     @Unique
@@ -117,6 +143,10 @@ public abstract class DevAutoTestMixin {
         }
         if (ionclient$FEEDBACK_TEST) {
             ionclient$feedbackTest();
+            return;
+        }
+        if (ionclient$HUD_TEST) {
+            ionclient$hudTest();
             return;
         }
         if (!ionclient$ENABLED) {
@@ -212,6 +242,198 @@ public abstract class DevAutoTestMixin {
             default:
                 break;
         }
+    }
+
+    /** {@code IONCLIENT_AUTOTEST=hud}: boss bars, RGB text and long scoreboard text, as a modern server sends them. */
+    @Unique
+    private void ionclient$hudTest() {
+        ionclient$glowTicks++;
+        // Never leave a window behind: say why, show it and quit.
+        if (ionclient$glowStep == 99) {
+            if (ionclient$glowTicks == 10) {
+                ionclient$shoot("ionclient-autotest-hud-failed.png");
+                shutdown();
+            }
+            return;
+        }
+        if (currentScreen instanceof GuiDisconnected || ionclient$glowTicks > 1200) {
+            IonClient.LOGGER.error("[autotest] hud FAIL: {}", currentScreen instanceof GuiDisconnected ? "disconnected" : "timed out");
+            ionclient$glowStep(99);
+            return;
+        }
+        switch (ionclient$glowStep) {
+            case 0:
+                if (currentScreen instanceof GuiMainMenu && ionclient$glowTicks >= 80) {
+                    launchIntegratedServer("ionclient-hud", "ionclient-hud",
+                            new WorldSettings(0L, WorldSettings.GameType.CREATIVE, false, false, WorldType.FLAT).enableCommands());
+                    ionclient$glowStep(1);
+                }
+                break;
+            case 1:
+                if (thePlayer != null && currentScreen instanceof GuiIngameMenu) {
+                    displayGuiScreen(null);
+                }
+                if (thePlayer != null && currentScreen == null && ionclient$glowTicks >= 60) {
+                    thePlayer.rotationYaw = 0.0F;
+                    thePlayer.rotationPitch = 10.0F;
+                    // The window is rarely focused in a self-test, and the pause menu would cover the HUD.
+                    gameSettings.pauseOnLostFocus = false;
+                    thePlayer.sendChatMessage("/time set 6000");
+                    thePlayer.sendChatMessage("/gamerule doDaylightCycle false");
+                    ionclient$glowStep(2);
+                }
+                break;
+            case 2:
+                if (ionclient$glowTicks >= 20) {
+                    int capabilities = IonFeatures.capabilities();
+                    int wanted = IonClientHello.CAPABILITY_BOSS_BARS | IonClientHello.CAPABILITY_RGB_TEXT | IonClientHello.CAPABILITY_LONG_SCOREBOARD_TEXT;
+                    IonClient.LOGGER.info("[autotest] capabilities {} ({}), channels {}", Integer.toBinaryString(capabilities),
+                            (capabilities & wanted) == wanted ? "PASS" : "FAIL", IonFeatures.channels());
+                    try {
+                        ionclient$hudContent();
+                        IonClient.LOGGER.info("[autotest] hud content sent (PASS)");
+                    } catch (Exception e) {
+                        IonClient.LOGGER.error("[autotest] hud content FAIL", e);
+                    }
+                    ionclient$glowStep(3);
+                }
+                break;
+            case 3:
+                if (ionclient$glowTicks >= 30) {
+                    ionclient$shoot("ionclient-autotest-hud.png");
+                    IonClient.LOGGER.info("[autotest] done, quitting");
+                    shutdown();
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    @Unique
+    private void ionclient$hudContent() throws java.io.IOException {
+        Minecraft mc = Minecraft.getMinecraft();
+        NetHandlerPlayClient net = thePlayer.sendQueue;
+
+        // Boss bars: one of each kind of thing a 1.8 bar cannot say.
+        String[][] bars = {
+            {"{\"text\":\"Runde 3\",\"color\":\"#8c9eff\",\"bold\":true}", "1.0", "0", "0"},
+            {"{\"text\":\"Challenge: \",\"extra\":[{\"text\":\"12/20 Kills\",\"color\":\"#00b7ec\"}]}", "0.6", "1", "2"},
+            {"\"Karte wird geladen\"", "0.3", "3", "4"},
+            {"{\"text\":\"BuildSwap\",\"color\":\"yellow\"}", "0.85", "4", "1"},
+        };
+        for (int index = 0; index < bars.length; index++) {
+            IonFeatures.handle(IonBossBarProtocol.CHANNEL, IonBossBarProtocol.add(new UUID(7, index), bars[index][0],
+                    Float.parseFloat(bars[index][1]), Integer.parseInt(bars[index][2]), Integer.parseInt(bars[index][3]), 0));
+        }
+        IonFeatures.handle(IonBossBarProtocol.CHANNEL, IonBossBarProtocol.health(new UUID(7, 3), 0.5f));
+
+        // Chat: RGB as a component colour, as codes in plain text, and across a wrap.
+        mc.ingameGUI.getChatGUI().printChatMessage(IChatComponent.Serializer.jsonToComponent(
+                "{\"text\":\"\",\"extra\":[" + ionclient$gradientJson("ION Network", 0x8C9EFF, 0xFF7AD9, true)
+                        + ",{\"text\":\" in sixteen million colours, \",\"color\":\"#ffb74d\"}"
+                        + ",{\"text\":\"and one of the sixteen\",\"color\":\"green\"}]}"));
+        mc.ingameGUI.getChatGUI().printChatMessage(new ChatComponentText(
+                IonRgbText.code(0x4DD0E1) + "Codes in plain text " + IonRgbText.code(0xFF8A65) + "\u00a7lin bold\u00a7r and back to white"));
+        mc.ingameGUI.getChatGUI().printChatMessage(IChatComponent.Serializer.jsonToComponent(
+                "{\"text\":\"A line long enough to wrap keeps its colour on the second line, because the code is carried over whole "
+                        + "and not as the last of its six digits, which would be black here.\",\"color\":\"#e91e63\"}"));
+
+        mc.ingameGUI.displayTitle(null, null, 5, 200, 5);
+        mc.ingameGUI.displayTitle(IChatComponent.Serializer.jsonToComponent(
+                "{\"text\":\"\",\"extra\":[" + ionclient$gradientJson("Bowbash", 0xFFD54F, 0xFF5252, false) + "]}").getFormattedText(), null, 0, 0, 0);
+
+        // The sidebar, through the packets' own decoders.
+        PacketBuffer objective = new PacketBuffer(Unpooled.buffer());
+        objective.writeString("ionclient_board_17");
+        objective.writeByte(0);
+        objective.writeString(ionclient$gradient("ION Network", 0x8C9EFF, 0xFF7AD9) + " \u00a77\u00bb " + IonRgbText.code(0xFFD54F) + "Bowbash");
+        objective.writeString("integer");
+        S3BPacketScoreboardObjective objectivePacket = new S3BPacketScoreboardObjective();
+        objectivePacket.readPacketData(objective);
+        objectivePacket.processPacket(net);
+
+        PacketBuffer display = new PacketBuffer(Unpooled.buffer());
+        display.writeByte(1);
+        display.writeString("ionclient_board_17");
+        S3DPacketDisplayScoreboard displayPacket = new S3DPacketDisplayScoreboard();
+        displayPacket.readPacketData(display);
+        displayPacket.processPacket(net);
+
+        String[] lines = {
+            "\u00a77Karte: " + IonRgbText.code(0x80CBC4) + "Verlassene Sternwarte am Meer",
+            "\u00a77Team: " + ionclient$gradient("Die Unaufhaltsamen", 0xFF5252, 0xFFD54F),
+            "\u00a77Kills: \u00a7f12  \u00a77Tode: \u00a7f3  \u00a77Serie: \u00a7a5",
+            "\u00a78cut to sixteen..",
+        };
+        for (int index = 0; index < lines.length; index++) {
+            String entry = "\u00a7" + index + "\u00a7r";
+            PacketBuffer team = new PacketBuffer(Unpooled.buffer());
+            team.writeString("line" + index);
+            team.writeByte(0);
+            team.writeString("line" + index);
+            team.writeString(lines[index]);
+            team.writeString("");
+            team.writeByte(0);
+            team.writeString("always");
+            team.writeByte(-1);
+            team.writeVarIntToBuffer(1);
+            team.writeString(entry);
+            S3EPacketTeams teamPacket = new S3EPacketTeams();
+            teamPacket.readPacketData(team);
+            teamPacket.processPacket(net);
+
+            PacketBuffer score = new PacketBuffer(Unpooled.buffer());
+            score.writeString(entry);
+            score.writeEnumValue(S3CPacketUpdateScore.Action.CHANGE);
+            score.writeString("ionclient_board_17");
+            score.writeVarIntToBuffer(lines.length - index);
+            S3CPacketUpdateScore scorePacket = new S3CPacketUpdateScore();
+            scorePacket.readPacketData(score);
+            scorePacket.processPacket(net);
+        }
+        // What a modern server adds for the line ViaBackwards cut.
+        IonFeatures.handle(IonBoardProtocol.CHANNEL, IonBoardProtocol.team("line3",
+                "\u00a77From the board channel: " + IonRgbText.code(0xB39DDB) + "the whole line, not sixteen characters", ""));
+    }
+
+    /** {@code text} letter by letter from one colour to another, as codes in plain text. */
+    @Unique
+    private static String ionclient$gradient(String text, int from, int to) {
+        StringBuilder out = new StringBuilder();
+        for (int index = 0; index < text.length(); index++) {
+            out.append(IonRgbText.code(ionclient$mix(from, to, index, text.length()))).append(text.charAt(index));
+        }
+        return out.toString();
+    }
+
+    /** The same as the components of an {@code extra} list. */
+    @Unique
+    private static String ionclient$gradientJson(String text, int from, int to, boolean bold) {
+        StringBuilder out = new StringBuilder();
+        for (int index = 0; index < text.length(); index++) {
+            if (index > 0) {
+                out.append(',');
+            }
+            out.append("{\"text\":\"").append(text.charAt(index)).append("\",\"color\":\"")
+                    .append(IonRgbText.toHex(ionclient$mix(from, to, index, text.length()))).append("\"");
+            if (bold) {
+                out.append(",\"bold\":true");
+            }
+            out.append('}');
+        }
+        return out.toString();
+    }
+
+    @Unique
+    private static int ionclient$mix(int from, int to, int step, int steps) {
+        int rgb = 0;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            int a = from >> shift & 0xFF;
+            int b = to >> shift & 0xFF;
+            rgb |= (a + (b - a) * step / Math.max(1, steps - 1)) << shift;
+        }
+        return rgb;
     }
 
     /**

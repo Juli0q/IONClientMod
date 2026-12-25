@@ -26,8 +26,12 @@ sourceSets {
             "de/ionnetwork/client/glow/**",
             "de/ionnetwork/client/mixin/RendererLivingEntityMixin.java",
             "de/ionnetwork/client/mixin/RenderGlobalMixin.java",
-            // The hello and the 1.13 command line
+            // The hello and the 1.13 command line. IonFeatures tries each of boss bars, RGB text and
+            // long scoreboard text before the hello declares it; their hooks are not taken here, so
+            // under LabyMod it finds none of them and the hello says so.
             "de/ionnetwork/client/mixin/NetHandlerPlayClientMixin.java",
+            "de/ionnetwork/client/IonFeatures.java",
+            "de/ionnetwork/client/hud/IonBoardText.java",
             "de/ionnetwork/client/commands/**",
             "de/ionnetwork/client/mixin/GuiChatMixin.java",
             "de/ionnetwork/client/mixin/GuiTextFieldMixin.java",
