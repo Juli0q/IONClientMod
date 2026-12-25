@@ -179,7 +179,8 @@ public final class FeedbackMarks {
         for (int i = 0; i < lines.size(); i++) {
             font.drawString(lines.get(i), -half, i * 10, 0xFFFFFFFF);
         }
-        GlStateManager.enableLighting();
+        // Lighting stays off, as it was: nothing after the world turns it off again for a spectator, who has
+        // no hand and no hotbar, and the title, action bar and chat would be drawn grey.
         GlStateManager.disableBlend();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.popMatrix();
