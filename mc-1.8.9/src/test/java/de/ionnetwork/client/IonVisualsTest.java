@@ -24,6 +24,7 @@ public class IonVisualsTest {
         IonVisuals.setDamageTilt(true);
         IonVisuals.setLowFire(false);
         IonVisuals.setOwnNameTag(false);
+        IonVisuals.setItemPhysics(false);
         IonVisuals.setClearWeather(false);
         IonVisuals.setTime(IonVisuals.TIME_SERVER);
     }
@@ -36,6 +37,7 @@ public class IonVisualsTest {
         IonVisuals.setDamageTilt(false);
         IonVisuals.setLowFire(true);
         IonVisuals.setOwnNameTag(true);
+        IonVisuals.setItemPhysics(true);
         IonVisuals.setClearWeather(true);
         IonVisuals.setTime(IonVisuals.TIME_SUNSET);
         JsonObject saved = new JsonObject();
@@ -49,6 +51,7 @@ public class IonVisualsTest {
         assertFalse(IonVisuals.dynamicFov());
         assertFalse(IonVisuals.damageTilt());
         assertTrue(IonVisuals.lowFire());
+        assertTrue(IonVisuals.itemPhysics());
         assertTrue(IonVisuals.ownNameTag());
         assertTrue(IonVisuals.clearWeather());
         assertEquals(IonVisuals.TIME_SUNSET, IonVisuals.time());
@@ -64,6 +67,7 @@ public class IonVisualsTest {
         assertTrue(IonVisuals.damageTilt());
         assertFalse(IonVisuals.lowFire());
         assertFalse(IonVisuals.ownNameTag());
+        assertFalse(IonVisuals.itemPhysics());
         assertFalse(IonVisuals.clearWeather());
         assertEquals(-1L, IonVisuals.fixedTime());
     }
@@ -125,6 +129,7 @@ public class IonVisualsTest {
         assertFalse(IonVisuals.dynamicFov());
         assertFalse(IonVisuals.damageTilt());
         assertTrue(IonVisuals.lowFire());
+        assertTrue(IonVisuals.itemPhysics());
         assertTrue(IonVisuals.ownNameTag());
         assertTrue(IonVisuals.clearWeather());
         assertEquals(IonVisuals.TIME_SUNRISE, IonVisuals.time());

@@ -328,6 +328,9 @@ public final class IonSettingsMenu {
                 + "of it.", true, false, IonVisuals::lowFire, IonVisuals::setLowFire));
         view.add(toggle("Own Name Tag", "Shows your name tag over your own head in third person (F5).", true, false,
                 IonVisuals::ownNameTag, IonVisuals::setOwnNameTag));
+        view.add(toggle("Item Physics", "Dropped items tumble as they fall and lie on the ground, piled on top of each "
+                + "other, instead of floating and spinning.", true, false,
+                IonVisuals::itemPhysics, IonVisuals::setItemPhysics));
 
         List<String> times = Collections.unmodifiableList(Arrays.asList("Server", "Sunrise", "Day", "Sunset", "Night"));
         Choice time = new Choice("Time of Day", "The time of day your sky shows. Only what you see changes; the "

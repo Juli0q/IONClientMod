@@ -37,6 +37,7 @@ public final class IonVisuals {
     private static volatile boolean damageTilt = true;
     private static volatile boolean lowFire;
     private static volatile boolean ownNameTag;
+    private static volatile boolean itemPhysics;
     private static volatile boolean clearWeather;
     private static volatile String time = TIME_SERVER;
 
@@ -97,6 +98,15 @@ public final class IonVisuals {
         ownNameTag = value;
     }
 
+    /** Whether dropped items tumble and lie on the ground, see {@link IonItemPhysics}. */
+    public static boolean itemPhysics() {
+        return itemPhysics;
+    }
+
+    public static void setItemPhysics(boolean value) {
+        itemPhysics = value;
+    }
+
     /** Whether rain, snow and the dark sky that comes with them are left out. */
     public static boolean clearWeather() {
         return clearWeather;
@@ -149,6 +159,7 @@ public final class IonVisuals {
         damageTilt = flag(json, "damageTilt", damageTilt);
         lowFire = flag(json, "lowFire", lowFire);
         ownNameTag = flag(json, "ownNameTag", ownNameTag);
+        itemPhysics = flag(json, "itemPhysics", itemPhysics);
         clearWeather = flag(json, "clearWeather", clearWeather);
         JsonElement savedTime = json.get("time");
         if (savedTime != null && savedTime.isJsonPrimitive() && savedTime.getAsJsonPrimitive().isString()) {
@@ -165,6 +176,7 @@ public final class IonVisuals {
         json.addProperty("damageTilt", damageTilt);
         json.addProperty("lowFire", lowFire);
         json.addProperty("ownNameTag", ownNameTag);
+        json.addProperty("itemPhysics", itemPhysics);
         json.addProperty("clearWeather", clearWeather);
         json.addProperty("time", time);
         settings.add("visuals", json);
