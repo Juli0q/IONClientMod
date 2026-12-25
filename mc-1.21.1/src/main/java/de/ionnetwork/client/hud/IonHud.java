@@ -100,8 +100,8 @@ public final class IonHud {
                             Collections.singletonList(HudText.cps(LEFT_CLICKS.count(now), RIGHT_CLICKS.count(now))));
                     break;
                 case COORDS:
-                    box = text(graphics, widget, placer, player == null ? HudText.coords(0, 64, 0, 180)
-                            : HudText.coords(player.getX(), player.getY(), player.getZ(), player.getYRot()));
+                    box = text(graphics, widget, placer, HudText.orName(widget, player == null ? HudText.coords(0, 64, 0, 180)
+                            : HudText.coords(player.getX(), player.getY(), player.getZ(), player.getYRot()), editing));
                     break;
                 case KEYSTROKES:
                     box = keystrokes(graphics, placer, mc);
@@ -113,7 +113,7 @@ public final class IonHud {
                     box = text(graphics, widget, placer, HudText.events(System.currentTimeMillis(), editing));
                     break;
                 case BOW_STATS:
-                    box = text(graphics, widget, placer, HudText.bowStats(editing));
+                    box = text(graphics, widget, placer, HudText.orName(widget, HudText.bowStats(editing), editing));
                     break;
                 case RESOURCES:
                     box = resources(graphics, placer, mc, player, editing);

@@ -382,16 +382,18 @@ at the bottom (the sidebar cannot be removed).
 |---------------------|--------------------------------------------------------------------------|
 | FPS, Ping, CPS, Coordinates | Style: Label ("FPS: 144") or Short ("144 FPS"); Background: OFF or ON |
 | CPS                 | Buttons: Both or Left                                                    |
-| Coordinates         | Facing: ON or OFF                                                        |
-| Sprint Status       | Background: OFF or ON                                                    |
+| Coordinates         | Position: ON or OFF; Facing: ON or OFF                                   |
+| Sprint Status       | Sprint: ON or OFF; Sneak: ON or OFF; Background: OFF or ON               |
 | Keystrokes          | Mouse: Names, Clicks (clicks per second while clicking) or OFF; Jump Bar: ON or OFF |
 | Armor               | Layout: Column or Row; Durability: Number, Percent, Bar or OFF; Held Item: ON or OFF; Arrows: With Bow, Always or OFF |
 | Potion Effects      | Style: Full or Compact (icon and time)                                   |
-| Next Event          | Show: Next or List (up to five); Background: OFF or ON                   |
+| Next Event          | Show: Next, Next 2, Next 3 or Next 5; Background: OFF or ON              |
 | Resources           | Layout: Column or Row                                                    |
-| Bow Stats           | Background: OFF or ON                                                    |
+| Bow Stats           | Style: Label (a line each) or Short (the values in one line); Accuracy: percent and hits, either one, or OFF; Streak: ON or OFF; Longest Hit: ON or OFF; Background: OFF or ON |
 | Sidebar             | Mirrored: OFF or ON; Numbers: ON or OFF                                  |
 | All, the sidebar too | Size: 100%, 125%, 150%, 200%, 50% or 75%, on top of the GUI scale       |
+
+A widget with all its lines off shows nothing in the game, and its name in the editor.
 
 A new setting is a line in `HudOption`, named in its widget's list in `HudWidget`: the panel, the
 settings file and its default follow from that, and the drawing asks `HudLayout.option` for it.
@@ -401,9 +403,10 @@ Size comes with every widget by itself: a widget measures itself at 100%, gets i
 Text widgets are plain shadowed text, the label in periwinkle and the value in white. Unmoved
 widgets stack in the top-left corner without gaps (armor sits at the right edge, potion effects in
 the top-right corner). Drag a widget anywhere in the editor; it snaps to the edges and the centre
-lines, and remembers the screen third it was dropped in and its distance from that edge, so it stays
-put when the window or GUI scale changes. "Reset Positions" sends everything home,
-"Reset Position" in a widget's settings only that one.
+lines, and to the widgets near it, with the space between two lines of text (Shift turns that off). It
+remembers the screen third it was dropped in and its distance from that edge, so it stays put when the
+window or GUI scale changes. "Reset Positions" sends everything home, "Reset Position" in a widget's
+settings only that one.
 
 Next Event, Resources and Bow Stats show nothing where the server says nothing: in the lobby, in other modes, on
 other servers. The editor draws them with sample values.

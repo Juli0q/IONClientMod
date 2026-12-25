@@ -4,6 +4,7 @@ import de.ionnetwork.client.IonBrand;
 import de.ionnetwork.client.IonGameInfo;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -69,16 +70,32 @@ public final class HudText {
         return shortStyle(HudWidget.CPS) ? new Line("", value, " CPS") : Line.labelled("CPS", value);
     }
 
+    /**
+     * {@code lines}, or in the layout editor the widget's name where its settings leave none: it has to
+     * stay in sight there to be clicked and set up again.
+     */
+    public static List<Line> orName(HudWidget widget, List<Line> lines, boolean editing) {
+        return lines.isEmpty() && editing ? Collections.singletonList(new Line("", widget.label, "")) : lines;
+    }
+
     /** The block the player stands in and the way they look, as the debug screen names them; one line when short. */
     public static List<Line> coords(double x, double y, double z, float yaw) {
         List<Line> lines = new ArrayList<>(2);
         String position = floor(x) + " " + floor(y) + " " + floor(z);
+        boolean located = HudLayout.isOn(HudWidget.COORDS, HudOption.POSITION);
         boolean facing = HudLayout.isOn(HudWidget.COORDS, HudOption.FACING);
         if (shortStyle(HudWidget.COORDS)) {
-            lines.add(new Line("", position, facing ? " " + facing(yaw).charAt(0) : ""));
+            String way = facing(yaw).substring(0, 1);
+            if (located) {
+                lines.add(new Line("", position, facing ? " " + way : ""));
+            } else if (facing) {
+                lines.add(new Line("", way, ""));
+            }
             return lines;
         }
-        lines.add(Line.labelled("XYZ", position));
+        if (located) {
+            lines.add(Line.labelled("XYZ", position));
+        }
         if (facing) {
             lines.add(Line.labelled("Facing", facing(yaw)));
         }
@@ -103,10 +120,10 @@ public final class HudText {
     /** What Toggle Sprint and Toggle Sneak hold right now; empty when they hold nothing. */
     public static List<Line> toggled(boolean sprint, boolean sneak) {
         List<Line> lines = new ArrayList<>(2);
-        if (sprint) {
+        if (sprint && HudLayout.isOn(HudWidget.SPRINT, HudOption.SPRINT_LINE)) {
             lines.add(Line.labelled("Sprint", "Toggled"));
         }
-        if (sneak) {
+        if (sneak && HudLayout.isOn(HudWidget.SPRINT, HudOption.SNEAK_LINE)) {
             lines.add(Line.labelled("Sneak", "Toggled"));
         }
         return lines;
@@ -118,7 +135,7 @@ public final class HudText {
      * @param editing in the layout editor, where there is always something to see
      */
     public static List<Line> events(long now, boolean editing) {
-        int most = "list".equals(HudLayout.option(HudWidget.EVENTS, HudOption.EVENTS_SHOWN)) ? MOST_EVENTS : 1;
+        int most = mostEvents();
         List<Line> lines = new ArrayList<>(most);
         for (IonGameInfo.Event event : IonGameInfo.events(now)) {
             if (lines.size() == most) {
@@ -133,6 +150,19 @@ public final class HudText {
             }
         }
         return lines;
+    }
+
+    private static int mostEvents() {
+        switch (HudLayout.option(HudWidget.EVENTS, HudOption.EVENTS_SHOWN)) {
+            case "2":
+                return 2;
+            case "3":
+                return 3;
+            case "list":
+                return MOST_EVENTS;
+            default:
+                return 1;
+        }
     }
 
     /**
@@ -150,10 +180,30 @@ public final class HudText {
 
     private static List<Line> bowStats(int hits, int shots, int streak, double longest) {
         List<Line> lines = new ArrayList<>(3);
-        lines.add(Line.labelled("Accuracy", shots == 0 ? "-" : Math.round(100.0 * hits / shots) + "% (" + hits + "/" + shots + ")"));
-        lines.add(Line.labelled("Streak", String.valueOf(streak)));
-        lines.add(Line.labelled("Longest", longest <= 0 ? "-" : RoundOverlay.metres(longest)));
-        return lines;
+        String accuracy = HudLayout.option(HudWidget.BOW_STATS, HudOption.ACCURACY);
+        if (!"off".equals(accuracy)) {
+            lines.add(Line.labelled("Accuracy", shots == 0 ? "-" : accuracy(accuracy, hits, shots)));
+        }
+        if (HudLayout.isOn(HudWidget.BOW_STATS, HudOption.STREAK)) {
+            lines.add(Line.labelled("Streak", String.valueOf(streak)));
+        }
+        if (HudLayout.isOn(HudWidget.BOW_STATS, HudOption.LONGEST)) {
+            lines.add(Line.labelled("Longest", longest <= 0 ? "-" : RoundOverlay.metres(longest)));
+        }
+        if (lines.isEmpty() || !"short".equals(HudLayout.option(HudWidget.BOW_STATS, HudOption.STATS_STYLE))) {
+            return lines;
+        }
+        StringBuilder values = new StringBuilder();
+        for (Line line : lines) {
+            values.append(values.length() == 0 ? "" : " | ").append(line.value);
+        }
+        return Collections.singletonList(new Line("", values.toString(), ""));
+    }
+
+    private static String accuracy(String format, int hits, int shots) {
+        String percent = Math.round(100.0 * hits / shots) + "%";
+        String counted = hits + "/" + shots;
+        return "percent".equals(format) ? percent : "shots".equals(format) ? counted : percent + " (" + counted + ")";
     }
 
     /** "24s", from a minute on "1:24"; a second that has begun counts whole, so it never says 0. */

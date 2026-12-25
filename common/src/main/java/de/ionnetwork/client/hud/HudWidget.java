@@ -19,9 +19,9 @@ public enum HudWidget {
     CPS("cps", "CPS", "Your clicks per second", "mouse", Home.FLOW, false,
             HudOption.STYLE, HudOption.CPS_BUTTONS, HudOption.BACKGROUND),
     COORDS("coords", "Coordinates", "Your position and the direction you face", "xyz location", Home.FLOW, false,
-            HudOption.STYLE, HudOption.FACING, HudOption.BACKGROUND),
+            HudOption.STYLE, HudOption.POSITION, HudOption.FACING, HudOption.BACKGROUND),
     SPRINT("sprint", "Sprint Status", "When Toggle Sprint or Toggle Sneak is on", "sneaking", Home.FLOW, true,
-            HudOption.BACKGROUND),
+            HudOption.SPRINT_LINE, HudOption.SNEAK_LINE, HudOption.BACKGROUND),
     KEYSTROKES("keystrokes", "Keystrokes", "Your movement keys and mouse buttons", "wasd lmb rmb cps", Home.FLOW, false,
             HudOption.MOUSE, HudOption.JUMP),
     ARMOR("armor", "Armor", "Your armor, held item and arrows", "armour durability bow pvp", Home.RIGHT_MIDDLE, false,
@@ -33,7 +33,8 @@ public enum HudWidget {
     RESOURCES("resources", "Resources", "On ION: the bronze, silver and gold you carry", "bedwars piratecraft currency diamond", Home.FLOW, false,
             HudOption.DIRECTION),
     BOW_STATS("bowstats", "Bow Stats", "On ION: your accuracy, kill streak and longest hit in this round",
-            "bowbash shots hits distance", Home.FLOW, false, HudOption.BACKGROUND),
+            "bowbash shots hits distance", Home.FLOW, false,
+            HudOption.STATS_STYLE, HudOption.ACCURACY, HudOption.STREAK, HudOption.LONGEST, HudOption.BACKGROUND),
     /** Minecraft's own sidebar: neither added nor removed here, but placed like the others. */
     SIDEBAR("sidebar", "Sidebar", "The server's sidebar", "scoreboard", Home.VANILLA, false);
 

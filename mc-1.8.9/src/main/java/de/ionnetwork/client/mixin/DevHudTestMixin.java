@@ -123,7 +123,7 @@ public abstract class DevHudTestMixin {
                     IonGameInfo.handle(IonGameProtocol.timer("gold", "Gold", 24000, 60000, false), now);
                     IonGameInfo.handle(IonGameProtocol.timer("diamond", "Diamond", 70000, 90000, false), now);
                     IonGameInfo.handle(IonGameProtocol.resources(Arrays.asList("minecraft:arrow", "minecraft:iron_ingot", "minecraft:gold_ingot")), now);
-                    HudLayout.setOption(HudWidget.EVENTS, HudOption.EVENTS_SHOWN, 1);
+                    HudLayout.setOption(HudWidget.EVENTS, HudOption.EVENTS_SHOWN, 3);
                     // Clear of the chat the commands above fill.
                     ScaledResolution resolution = new ScaledResolution((Minecraft) (Object) this);
                     HudLayout.drop(HudWidget.EVENTS, 130, 6, 70, 19, resolution.getScaledWidth(), resolution.getScaledHeight());

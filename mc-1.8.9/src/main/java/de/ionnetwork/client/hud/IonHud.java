@@ -88,12 +88,13 @@ public final class IonHud {
                     box = text(widget, placer, Collections.singletonList(HudText.cps(LEFT_CLICKS.count(now), RIGHT_CLICKS.count(now))));
                     break;
                 case COORDS:
-                    box = text(widget, placer, player == null ? HudText.coords(0, 64, 0, 180)
-                            : HudText.coords(player.posX, player.getEntityBoundingBox().minY, player.posZ, player.rotationYaw));
+                    box = text(widget, placer, HudText.orName(widget, player == null ? HudText.coords(0, 64, 0, 180)
+                            : HudText.coords(player.posX, player.getEntityBoundingBox().minY, player.posZ, player.rotationYaw), editing));
                     break;
                 case SPRINT:
                     List<HudText.Line> toggled = HudText.toggled(IonGame.sprintToggled(), IonGame.sneakToggled());
-                    box = text(widget, placer, toggled.isEmpty() && editing ? HudText.toggled(true, false) : toggled);
+                    box = text(widget, placer,
+                            HudText.orName(widget, toggled.isEmpty() && editing ? HudText.toggled(true, true) : toggled, editing));
                     break;
                 case KEYSTROKES:
                     box = keystrokes(placer, mc);
@@ -105,7 +106,7 @@ public final class IonHud {
                     box = text(widget, placer, HudText.events(System.currentTimeMillis(), editing));
                     break;
                 case BOW_STATS:
-                    box = text(widget, placer, HudText.bowStats(editing));
+                    box = text(widget, placer, HudText.orName(widget, HudText.bowStats(editing), editing));
                     break;
                 case RESOURCES:
                     box = resources(placer, mc, player, editing);
