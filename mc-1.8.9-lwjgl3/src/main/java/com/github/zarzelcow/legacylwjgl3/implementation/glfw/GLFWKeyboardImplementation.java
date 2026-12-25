@@ -34,6 +34,11 @@ public class GLFWKeyboardImplementation implements KeyboardImplementation {
     public void createKeyboard() {
         this.keyCallback = GLFWKeyCallback.create((window, glfwKey, scancode, action, mods) -> {
             int key = translateKeyFromGLFW(glfwKey);
+            // TEMPORARY: F3 does not open the debug screen for one user; see where the press goes.
+            if (glfwKey == GLFW.GLFW_KEY_F3 || key == Keyboard.KEY_F3) {
+                System.out.println("[ionclient/f3] glfw key=" + glfwKey + " scancode=" + scancode + " action=" + action
+                        + " mods=" + mods + " -> lwjgl key " + key);
+            }
             if (action == GLFW.GLFW_PRESS) {
                 if (key >= 0 && key < this.key_down_buffer.length) this.key_down_buffer[key] = 1;
             } else if (action == GLFW.GLFW_RELEASE) {
