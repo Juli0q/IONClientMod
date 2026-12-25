@@ -89,6 +89,8 @@ dependencies {
     implementation(files(relocatedBrigadier))
     forgeShade(files(relocatedBrigadier))
     testImplementation("junit:junit:4.13.2")
+    // Minecraft brings Gson at runtime; the tests of the shared settings code need one too (1.8.9's version).
+    testRuntimeOnly("com.google.code.gson:gson:2.2.4")
     implementation("org.spongepowered:mixin:0.8.5")
     forgeShade("org.spongepowered:mixin:0.7.11-SNAPSHOT")
     lwjgl3Bundle(project(":mc-1.8.9-lwjgl3"))

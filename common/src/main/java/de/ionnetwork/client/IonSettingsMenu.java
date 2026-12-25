@@ -1,5 +1,8 @@
 package de.ionnetwork.client;
 
+import de.ionnetwork.client.capes.IonCapeSource;
+import de.ionnetwork.client.capes.IonCapes;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -14,6 +17,9 @@ import java.util.Locale;
  * same everywhere. The look follows vanilla's options screens: a header with the title, a darker
  * band holding two columns of 150px buttons, a footer with Done. The ION accents are the title's
  * "ION" in the logo gradient and the gradient line under the header.
+ *
+ * <p>When the options are taller than the band, the band scrolls like one of vanilla's lists: the
+ * {@link Layout} says how far and where the scrollbar goes, each screen moves and clips its buttons.
  */
 public final class IonSettingsMenu {
 
@@ -47,6 +53,16 @@ public final class IonSettingsMenu {
     public static final int BAND_FILL = 0x70000000;
     public static final int FOOTER_LINE_DARK = 0xBF000000;
     public static final int FOOTER_LINE_LIGHT = 0x33FFFFFF;
+    /** How far one notch of the mouse wheel scrolls: half a row, as in vanilla's lists. */
+    public static final int SCROLL_STEP = ROW_HEIGHT / 2;
+    public static final int SCROLLBAR_WIDTH = 6;
+    public static final int SCROLLBAR_GAP = 4;
+    /** The shortest the scrollbar's thumb gets, as in vanilla's lists. */
+    public static final int THUMB_MIN_HEIGHT = 32;
+    /** Vanilla's scrollbar colours: the track, the thumb, the thumb's lit top-left. */
+    public static final int SCROLLBAR_TRACK = 0xFF000000;
+    public static final int SCROLLBAR_THUMB = 0xFF808080;
+    public static final int SCROLLBAR_THUMB_LIGHT = 0xFFC0C0C0;
 
     // ---- options ----------------------------------------------------------------------------
 
@@ -155,6 +171,7 @@ public final class IonSettingsMenu {
         if (!display.isEmpty()) {
             sections.add(new Section("Display", display.toArray(new Item[0])));
         }
+        sections.add(new Section("Capes", cape(IonCapeSource.OPTIFINE), cape(IonCapeSource.LABYMOD), cape(IonCapeSource.MINECRAFT_CAPES)));
         sections.add(new Section("Steam Deck", steamKeyboard(), chatLift()));
         sections.add(new Section("Beta Feedback", feedbackNotices()));
         sections.add(new Section(IonBrand.SERVER_NAME,
@@ -229,6 +246,51 @@ public final class IonSettingsMenu {
     private static Choice pin() {
         return toggle("Pinned Server", "Keeps " + IonBrand.SERVER_NAME + " at the top of your multiplayer server list.",
                 true, false, IonSettings::pinServer, IonSettings::setPinServer);
+    }
+
+    private static Choice cape(IonCapeSource source) {
+        boolean elsewhere = IonCapes.shownByGame(source);
+        String tooltip;
+        switch (source) {
+            case OPTIFINE:
+                tooltip = elsewhere ? "OptiFine is installed and shows its capes itself."
+                        : "Shows the OptiFine capes of the players around you, and your own. Asks optifine.net about each "
+                        + "player by name.";
+                break;
+            case LABYMOD:
+                tooltip = "Shows the LabyMod cloaks of the players around you, and your own. Asks labymod.net about each "
+                        + "player by UUID.";
+                break;
+            default:
+                tooltip = "Shows capes from minecraftcapes.net on the players around you, and your own. Asks it about "
+                        + "each player by UUID. Animated capes stand still.";
+                break;
+        }
+        if (!elsewhere) {
+            tooltip += " A player with several capes wears the OptiFine one first, then LabyMod, then MinecraftCapes.";
+        }
+        return toggle(source.displayName, tooltip, !elsewhere, false, () -> {
+            switch (source) {
+                case OPTIFINE:
+                    return IonSettings.optifineCapes();
+                case LABYMOD:
+                    return IonSettings.labyModCapes();
+                default:
+                    return IonSettings.minecraftCapes();
+            }
+        }, value -> {
+            switch (source) {
+                case OPTIFINE:
+                    IonSettings.setOptifineCapes(value);
+                    break;
+                case LABYMOD:
+                    IonSettings.setLabyModCapes(value);
+                    break;
+                default:
+                    IonSettings.setMinecraftCapes(value);
+                    break;
+            }
+        });
     }
 
     private static Choice modernTextures() {
@@ -355,15 +417,60 @@ public final class IonSettingsMenu {
         }
     }
 
-    /** The placed headings and buttons of one screen size. */
+    /**
+     * The placed headings and buttons of one screen size, where they are before any scrolling: a
+     * screen draws them {@code scroll} pixels higher, clipped to the band.
+     */
     public static final class Layout {
         public final List<Heading> headings = new ArrayList<>();
         public final List<Slot> slots = new ArrayList<>();
+        /** The band between header and footer, which is all that scrolls. */
+        public final int bandTop;
+        public final int bandBottom;
+        /** How far the band scrolls; 0 when everything fits and there is no scrollbar. */
+        public final int maxScroll;
+        /** The scrollbar's left edge, right of the buttons. It fills the band's height. */
+        public final int scrollbarX;
+
+        Layout(int bandTop, int bandBottom, int maxScroll, int scrollbarX) {
+            this.bandTop = bandTop;
+            this.bandBottom = bandBottom;
+            this.maxScroll = maxScroll;
+            this.scrollbarX = scrollbarX;
+        }
+
+        public int clamp(int scroll) {
+            return Math.max(0, Math.min(maxScroll, scroll));
+        }
+
+        /** The thumb's height: the share of the options that the band shows. */
+        public int thumbHeight() {
+            int band = bandBottom - bandTop;
+            int height = band * band / (band + maxScroll);
+            return Math.max(Math.min(THUMB_MIN_HEIGHT, band), Math.min(height, band));
+        }
+
+        /** The thumb's top edge when scrolled by {@code scroll}. */
+        public int thumbY(int scroll) {
+            int travel = bandBottom - bandTop - thumbHeight();
+            return maxScroll == 0 ? bandTop : bandTop + clamp(scroll) * travel / maxScroll;
+        }
+
+        /** The scroll that puts the thumb's top edge at {@code thumbY}, for dragging it. */
+        public int scrollAt(int thumbY) {
+            int travel = bandBottom - bandTop - thumbHeight();
+            if (travel <= 0) {
+                return 0;
+            }
+            // Rounded up, the inverse of thumbY's rounding down, so the ends are reached exactly.
+            return clamp(((thumbY - bandTop) * maxScroll + travel - 1) / travel);
+        }
     }
 
     /**
-     * Places the sections in two columns, centred in the band between header and footer (or from
-     * its top when they do not fit). A section's buttons fill left to right, top to bottom.
+     * Places the sections in two columns, centred in the band between header and footer, or from
+     * its top when they do not fit, in which case the band scrolls ({@link Layout#maxScroll}). A
+     * section's buttons fill left to right, top to bottom.
      */
     public static Layout layout(List<Section> sections, int screenWidth, int screenHeight) {
         int bandTop = HEADER_HEIGHT;
@@ -375,7 +482,9 @@ public final class IonSettingsMenu {
         int y = bandTop + Math.max(SECTION_GAP, (bandHeight - contentHeight) / 2);
         int left = screenWidth / 2 - BUTTON_WIDTH - COLUMN_GAP / 2;
 
-        Layout layout = new Layout();
+        // Scrolled to its end, the last row keeps the gap to the footer that the first has to the header.
+        int maxScroll = Math.max(0, y + contentHeight + SECTION_GAP - (bandTop + bandHeight));
+        Layout layout = new Layout(bandTop, bandTop + bandHeight, maxScroll, left + 2 * BUTTON_WIDTH + COLUMN_GAP + SCROLLBAR_GAP);
         for (Section section : sections) {
             layout.headings.add(new Heading(section.title, left, y));
             y += HEADING_HEIGHT;

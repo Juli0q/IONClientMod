@@ -11,6 +11,8 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.resources.I18n;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
 import java.net.URI;
@@ -20,6 +22,10 @@ import java.util.List;
 /**
  * ION Client's settings, opened from the "ION Client..." button in Options (or Forge's mod list).
  * Laid out by {@link IonSettingsMenu}; saved when the screen closes, like vanilla's options.
+ *
+ * <p>When the options do not fit between header and footer they scroll, by mouse wheel, the arrow
+ * keys or the scrollbar. The buttons stay plain {@link GuiButton}s that are moved and clipped to
+ * the band, so the screen draws and clicks them itself instead of leaving that to {@link GuiScreen}.
  */
 public class IonSettingsScreen extends GuiScreen {
 
@@ -30,6 +36,11 @@ public class IonSettingsScreen extends GuiScreen {
     private IonSettingsMenu.Layout layout;
     /** The link waiting on vanilla's "open this link?" prompt. */
     private String pendingLink;
+    /** How far the options are scrolled up; survives the screen being laid out again. */
+    private int scroll;
+    private boolean draggingThumb;
+    /** Where on the thumb the mouse holds it, from its top edge. */
+    private int thumbGrab;
 
     public IonSettingsScreen(GuiScreen parent) {
         this.parent = parent;
@@ -40,20 +51,84 @@ public class IonSettingsScreen extends GuiScreen {
         buttonList.clear();
         items.clear();
         layout = IonSettingsMenu.layout(IonSettingsMenu.sections(IonDisplayScale.get(), ModernTextures.enabled()), width, height);
+        scroll = layout.clamp(scroll);
+        draggingThumb = false;
         for (IonSettingsMenu.Slot slot : layout.slots) {
             GuiButton button;
             if (slot.item instanceof IonSettingsMenu.Choice) {
                 IonSettingsMenu.Choice choice = (IonSettingsMenu.Choice) slot.item;
-                button = new GuiButton(items.size(), slot.x, slot.y, slot.width, IonSettingsMenu.BUTTON_HEIGHT, choice.message());
+                button = new GuiButton(items.size(), slot.x, slot.y - scroll, slot.width, IonSettingsMenu.BUTTON_HEIGHT, choice.message());
                 button.enabled = choice.enabled();
             } else {
-                button = new GuiButton(items.size(), slot.x, slot.y, slot.width, IonSettingsMenu.BUTTON_HEIGHT, slot.item.label);
+                button = new GuiButton(items.size(), slot.x, slot.y - scroll, slot.width, IonSettingsMenu.BUTTON_HEIGHT, slot.item.label);
             }
             items.add(slot.item);
             buttonList.add(button);
         }
         buttonList.add(new GuiButton(DONE_ID, width / 2 - IonSettingsMenu.DONE_WIDTH / 2, IonSettingsMenu.doneY(height),
                 IonSettingsMenu.DONE_WIDTH, IonSettingsMenu.BUTTON_HEIGHT, I18n.format("gui.done")));
+    }
+
+    /** Scrolls the options to {@code target} pixels, or as near as they go. */
+    public void scrollTo(int target) {
+        scroll = layout.clamp(target);
+        for (int i = 0; i < layout.slots.size(); i++) {
+            buttonList.get(i).yPosition = layout.slots.get(i).y - scroll;
+        }
+    }
+
+    private boolean inBand(int mouseY) {
+        return mouseY >= layout.bandTop && mouseY < layout.bandBottom;
+    }
+
+    @Override
+    public void handleMouseInput() {
+        super.handleMouseInput();
+        int wheel = Mouse.getEventDWheel();
+        if (wheel != 0) {
+            scrollTo(scroll - Integer.signum(wheel) * IonSettingsMenu.SCROLL_STEP);
+        }
+    }
+
+    /**
+     * {@link GuiScreen} would click every button under the mouse, also the part of one that is
+     * scrolled out of the band and lies under the header or over Done.
+     */
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
+        if (mouseButton != 0) {
+            return;
+        }
+        if (layout.maxScroll > 0 && inBand(mouseY) && mouseX >= layout.scrollbarX
+                && mouseX < layout.scrollbarX + IonSettingsMenu.SCROLLBAR_WIDTH) {
+            int thumbY = layout.thumbY(scroll);
+            boolean onThumb = mouseY >= thumbY && mouseY < thumbY + layout.thumbHeight();
+            // A click beside the thumb brings its middle there.
+            thumbGrab = onThumb ? mouseY - thumbY : layout.thumbHeight() / 2;
+            draggingThumb = true;
+            scrollTo(layout.scrollAt(mouseY - thumbGrab));
+            return;
+        }
+        for (GuiButton button : buttonList) {
+            if ((button.id == DONE_ID || inBand(mouseY)) && button.mousePressed(mc, mouseX, mouseY)) {
+                button.playPressSound(mc.getSoundHandler());
+                actionPerformed(button);
+                return;
+            }
+        }
+    }
+
+    @Override
+    protected void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
+        if (draggingThumb) {
+            scrollTo(layout.scrollAt(mouseY - thumbGrab));
+        }
+    }
+
+    @Override
+    protected void mouseReleased(int mouseX, int mouseY, int state) {
+        draggingThumb = false;
+        super.mouseReleased(mouseX, mouseY, state);
     }
 
     @Override
@@ -96,6 +171,14 @@ public class IonSettingsScreen extends GuiScreen {
             close();
             return;
         }
+        if (keyCode == Keyboard.KEY_UP || keyCode == Keyboard.KEY_DOWN) {
+            scrollTo(scroll + (keyCode == Keyboard.KEY_UP ? -1 : 1) * IonSettingsMenu.SCROLL_STEP);
+            return;
+        }
+        if (keyCode == Keyboard.KEY_PRIOR || keyCode == Keyboard.KEY_NEXT) {
+            scrollTo(scroll + (keyCode == Keyboard.KEY_PRIOR ? -1 : 1) * (layout.bandBottom - layout.bandTop));
+            return;
+        }
         super.keyTyped(typedChar, keyCode);
     }
 
@@ -127,11 +210,38 @@ public class IonSettingsScreen extends GuiScreen {
         int titleWidth = IonBrandText.width(fontRendererObj, IonSettingsMenu.TITLE_REST);
         IonBrandText.draw(fontRendererObj, IonSettingsMenu.TITLE_REST, (width - titleWidth) / 2,
                 (IonSettingsMenu.HEADER_HEIGHT - fontRendererObj.FONT_HEIGHT) / 2, 0xFFFFFF);
-        for (IonSettingsMenu.Heading heading : layout.headings) {
-            fontRendererObj.drawStringWithShadow(heading.text, heading.x, heading.y, IonSettingsMenu.HEADING_COLOR);
-        }
 
-        super.drawScreen(mouseX, mouseY, partialTicks);
+        // The band's contents, clipped to it. Scissor works in window pixels, counted from the bottom.
+        double scale = (double) mc.displayHeight / height;
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(0, (int) Math.round((height - bandBottom) * scale), mc.displayWidth, (int) Math.round((bandBottom - bandTop) * scale));
+        for (IonSettingsMenu.Heading heading : layout.headings) {
+            fontRendererObj.drawStringWithShadow(heading.text, heading.x, heading.y - scroll, IonSettingsMenu.HEADING_COLOR);
+        }
+        // A button only lights up under the mouse where it can be seen.
+        int hoverY = inBand(mouseY) ? mouseY : Integer.MIN_VALUE;
+        GuiButton done = null;
+        for (GuiButton button : buttonList) {
+            if (button.id == DONE_ID) {
+                done = button;
+            } else {
+                button.drawButton(mc, mouseX, hoverY);
+            }
+        }
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+
+        if (layout.maxScroll > 0) {
+            int barLeft = layout.scrollbarX;
+            int barRight = barLeft + IonSettingsMenu.SCROLLBAR_WIDTH;
+            int thumbTop = layout.thumbY(scroll);
+            int thumbBottom = thumbTop + layout.thumbHeight();
+            drawRect(barLeft, bandTop, barRight, bandBottom, IonSettingsMenu.SCROLLBAR_TRACK);
+            drawRect(barLeft, thumbTop, barRight, thumbBottom, IonSettingsMenu.SCROLLBAR_THUMB);
+            drawRect(barLeft, thumbTop, barRight - 1, thumbBottom - 1, IonSettingsMenu.SCROLLBAR_THUMB_LIGHT);
+        }
+        if (done != null) {
+            done.drawButton(mc, mouseX, mouseY);
+        }
 
         for (GuiButton button : buttonList) {
             if (button.id != DONE_ID && button.isMouseOver()) {

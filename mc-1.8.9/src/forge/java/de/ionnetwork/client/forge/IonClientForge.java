@@ -2,6 +2,7 @@ package de.ionnetwork.client.forge;
 
 import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.IonSteamKeyboard;
+import de.ionnetwork.client.capes.CapeTextures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
@@ -19,6 +20,7 @@ public class IonClientForge {
     @Mod.EventHandler
     public void onInit(FMLInitializationEvent event) {
         IonClient.init("Forge", Loader.instance().getConfigDir());
+        CapeTextures.init();
         MinecraftForge.EVENT_BUS.register(this);
         FeedbackForge feedback = new FeedbackForge();
         MinecraftForge.EVENT_BUS.register(feedback);

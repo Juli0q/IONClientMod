@@ -25,6 +25,7 @@
     "MinecraftScreenMixin",
     "ModernTexturesMixin",
     "NetHandlerPlayClientMixin",
+    "NetworkPlayerInfoMixin",
     "RenderGlobalMixin",
     "RendererLivingEntityMixin",
     "ResourcePackRepositoryMixin",

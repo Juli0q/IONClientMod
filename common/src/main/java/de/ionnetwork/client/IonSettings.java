@@ -45,6 +45,9 @@ public final class IonSettings {
     private static volatile int chatLift = 60;
     private static volatile boolean feedbackNotices = true;
     private static volatile boolean feedbackMarkers = true;
+    private static volatile boolean optifineCapes = true;
+    private static volatile boolean labyModCapes = true;
+    private static volatile boolean minecraftCapes = true;
 
     private IonSettings() {
     }
@@ -74,6 +77,33 @@ public final class IonSettings {
 
     public static void setFeedbackMarkers(boolean value) {
         feedbackMarkers = value;
+    }
+
+    /** Whether players' OptiFine capes are shown (see {@link de.ionnetwork.client.capes.IonCapeSource}). */
+    public static boolean optifineCapes() {
+        return optifineCapes;
+    }
+
+    public static void setOptifineCapes(boolean value) {
+        optifineCapes = value;
+    }
+
+    /** Whether players' LabyMod cloaks are shown. */
+    public static boolean labyModCapes() {
+        return labyModCapes;
+    }
+
+    public static void setLabyModCapes(boolean value) {
+        labyModCapes = value;
+    }
+
+    /** Whether players' capes from minecraftcapes.net are shown. */
+    public static boolean minecraftCapes() {
+        return minecraftCapes;
+    }
+
+    public static void setMinecraftCapes(boolean value) {
+        minecraftCapes = value;
     }
 
     /** Whether the main menu shows the ION coin balance. */
@@ -165,6 +195,9 @@ public final class IonSettings {
         chatLift = integer(json, "chatLift", chatLift);
         feedbackNotices = bool(json, "feedbackNotices", feedbackNotices);
         feedbackMarkers = bool(json, "feedbackMarkers", feedbackMarkers);
+        optifineCapes = bool(json, "optifineCapes", optifineCapes);
+        labyModCapes = bool(json, "labyModCapes", labyModCapes);
+        minecraftCapes = bool(json, "minecraftCapes", minecraftCapes);
     }
 
     /** Writes the settings back to the file {@link #load} read. Does nothing before that. */
@@ -183,6 +216,9 @@ public final class IonSettings {
         json.addProperty("chatLift", chatLift);
         json.addProperty("feedbackNotices", feedbackNotices);
         json.addProperty("feedbackMarkers", feedbackMarkers);
+        json.addProperty("optifineCapes", optifineCapes);
+        json.addProperty("labyModCapes", labyModCapes);
+        json.addProperty("minecraftCapes", minecraftCapes);
 
         File dir = target.getParentFile();
         if (dir != null && !dir.isDirectory() && !dir.mkdirs()) {
