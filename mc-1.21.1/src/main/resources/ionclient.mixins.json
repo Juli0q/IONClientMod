@@ -14,6 +14,7 @@
     "ChatScreenCopyMixin",
     "ClientPacketListenerMixin",
     "ClientPacketListenerChatMixin",
+    "ClientCommonPacketListenerMixin",
     "ClientLevelDataMixin",
     "CubeMapMixin",
     "DevAutoTestMixin",

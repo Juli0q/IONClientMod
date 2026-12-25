@@ -46,6 +46,8 @@ public final class IonClientHello {
     public static final int CAPABILITY_RGB_TEXT = 1 << 5;
     /** Reads scoreboard strings past 1.8's 16, 32 and 40 characters (team prefix and suffix, titles, entries). */
     public static final int CAPABILITY_LONG_SCOREBOARD_TEXT = 1 << 6;
+    /** Shows what the server says about the running round on {@link IonGameProtocol#CHANNEL}. */
+    public static final int CAPABILITY_GAME_INFO = 1 << 7;
     /** Has the blocks below y 0 and from y 256 up, from the TALL messages on {@link IonBlocksProtocol#CHANNEL}. */
     public static final int CAPABILITY_TALL_WORLDS = 1 << 8;
 

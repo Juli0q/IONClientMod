@@ -2,6 +2,8 @@ package de.ionnetwork.client.mixin;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import de.ionnetwork.client.IonClient;
+import de.ionnetwork.client.IonGameInfo;
+import de.ionnetwork.client.IonGameProtocol;
 import de.ionnetwork.client.IonSettings;
 import de.ionnetwork.client.IonSettingsMenu;
 import de.ionnetwork.client.game.IonGame;
@@ -40,6 +42,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.stream.Stream;
 
@@ -133,6 +136,15 @@ public abstract class DevHudTestMixin {
                             "scoreboard players set Coins ion 1250", "scoreboard players set ion-network.de ion 0"}) {
                         player.connection.sendCommand(command);
                     }
+                    // What a Bedwars round would say on the game channel.
+                    long now = System.currentTimeMillis();
+                    IonGameInfo.handle(IonGameProtocol.timer("gold", "Gold", 24000, 60000, false), now);
+                    IonGameInfo.handle(IonGameProtocol.timer("diamond", "Diamond", 70000, 90000, false), now);
+                    IonGameInfo.handle(IonGameProtocol.resources(Arrays.asList("minecraft:arrow", "minecraft:iron_ingot", "minecraft:gold_ingot")), now);
+                    HudLayout.setOption(HudWidget.EVENTS, HudOption.EVENTS_SHOWN, 1);
+                    // Clear of the chat the commands above fill.
+                    HudLayout.drop(HudWidget.EVENTS, 130, 6, 70, 19, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+                    HudLayout.drop(HudWidget.RESOURCES, 130, 36, 40, 48, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
                     for (HudWidget widget : HudWidget.values()) {
                         HudLayout.setOn(widget, true);
                     }
@@ -259,16 +271,45 @@ public abstract class DevHudTestMixin {
                     ionclient$next();
                 }
             }
-            case 12, 13, 14 -> {
+            case 12, 13, 14, 15 -> {
                 if (ionclient$hudTicks >= 10) {
-                    String[] pages = {null, IonSettingsMenu.PAGE_GAMEPLAY, IonSettingsMenu.PAGE_CHAT};
+                    String[] pages = {null, IonSettingsMenu.PAGE_GAMEPLAY, IonSettingsMenu.PAGE_CHAT, IonSettingsMenu.PAGE_GAME_MODES};
                     int shown = ionclient$hudStep - 12;
                     ionclient$shoot("ionclient-hud-settings-" + (pages[shown] == null ? "main" : pages[shown]) + ".png");
                     setScreen(shown + 1 < pages.length ? new IonSettingsScreen(null, pages[shown + 1]) : null);
                     ionclient$next();
                 }
             }
-            case 15 -> {
+            case 16 -> {
+                if (ionclient$hudTicks == 1) {
+                    // The rest of a Bowbash round, which needs the hearts and the bar of survival.
+                    HudLayout.resetPositions();
+                    player.connection.sendCommand("gamemode survival");
+                    player.connection.sendCommand("xp set @p 12 levels");
+                    player.connection.sendCommand("xp set @p 9 points");
+                } else if (ionclient$hudTicks == 30) {
+                    long now = System.currentTimeMillis();
+                    IonGameInfo.handle(IonGameProtocol.stats(5, 0, 40, 17, 412, 3), now);
+                    IonGameInfo.handle(IonGameProtocol.kit(8, 8, false), now);
+                    IonGameInfo.handle(IonGameProtocol.hit(412, true), now);
+                    IonGameInfo.handle(IonGameProtocol.damage(60), now);
+                } else if (ionclient$hudTicks == 34) {
+                    ionclient$shoot("ionclient-hud-round.png");
+                } else if (ionclient$hudTicks == 60) {
+                    long now = System.currentTimeMillis();
+                    IonGameInfo.handle(IonGameProtocol.stats(5, 1, 41, 18, 412, 0), now);
+                    IonGameInfo.handle(IonGameProtocol.kit(3, 8, true), now);
+                    IonGameInfo.handle(IonGameProtocol.hit(125, false), now);
+                    IonGameInfo.handle(IonGameProtocol.damage(200), now);
+                } else if (ionclient$hudTicks == 64) {
+                    ionclient$shoot("ionclient-hud-round-deathmatch.png");
+                    IonGameInfo.clear();
+                } else if (ionclient$hudTicks >= 70) {
+                    ionclient$shoot("ionclient-hud-round-over.png");
+                    ionclient$next();
+                }
+            }
+            case 17 -> {
                 if (ionclient$hudTicks >= 5) {
                     ionclient$restoreDefaults();
                     IonClient.LOGGER.info("[autotest] done, quitting");

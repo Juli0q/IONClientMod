@@ -34,6 +34,8 @@ public enum HudOption {
             "bow", "With Bow", "always", "Always", "off", "OFF"),
     EFFECT_STYLE("style", "Style", "Full: name, level and time. Compact: only the icon and the time.",
             "full", "Full", "compact", "Compact"),
+    EVENTS_SHOWN("show", "Show", "Only the next event, or a list of the next few.",
+            "next", "Next", "list", "List"),
     /** Every widget has this one, after its own; {@link HudLayout#scale} turns it into a factor. */
     SIZE("size", "Size", "How large it is drawn, on top of your GUI scale.",
             "100", "100%", "125", "125%", "150", "150%", "200", "200%", "50", "50%", "75", "75%");

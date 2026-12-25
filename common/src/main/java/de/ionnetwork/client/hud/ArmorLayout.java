@@ -20,13 +20,16 @@ public final class ArmorLayout {
     /** How far apart the items are. */
     private final int step;
 
-    /** @param noteWidths the drawn width of each item's note, 0 for none */
-    public ArmorLayout(int[] noteWidths) {
+    /**
+     * @param widget     whose Layout setting counts: the armor's, or the resource counter's, which is arranged alike
+     * @param noteWidths the drawn width of each item's note, 0 for none
+     */
+    public ArmorLayout(HudWidget widget, int[] noteWidths) {
         int widest = 0;
         for (int noteWidth : noteWidths) {
             widest = Math.max(widest, noteWidth);
         }
-        row = "row".equals(HudLayout.option(HudWidget.ARMOR, HudOption.DIRECTION));
+        row = "row".equals(HudLayout.option(widget, HudOption.DIRECTION));
         if (row) {
             int cell = Math.max(ITEM, widest);
             step = cell + NOTE_GAP;

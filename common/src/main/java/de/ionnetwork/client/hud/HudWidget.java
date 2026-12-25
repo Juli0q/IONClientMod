@@ -28,6 +28,12 @@ public enum HudWidget {
             HudOption.DIRECTION, HudOption.DURABILITY, HudOption.HELD, HudOption.ARROWS),
     POTIONS("potions", "Potion Effects", "Your active effects and their time left", "status", Home.TOP_RIGHT, false,
             HudOption.EFFECT_STYLE),
+    EVENTS("events", "Next Event", "On ION: when the round's next items or event come", "timer countdown spawn wave gold bowbash bedwars",
+            Home.FLOW, false, HudOption.EVENTS_SHOWN, HudOption.BACKGROUND),
+    RESOURCES("resources", "Resources", "On ION: the bronze, silver and gold you carry", "bedwars piratecraft currency diamond", Home.FLOW, false,
+            HudOption.DIRECTION),
+    BOW_STATS("bowstats", "Bow Stats", "On ION: your accuracy, kill streak and longest hit in this round",
+            "bowbash shots hits distance", Home.FLOW, false, HudOption.BACKGROUND),
     /** Minecraft's own sidebar: neither added nor removed here, but placed like the others. */
     SIDEBAR("sidebar", "Sidebar", "The server's sidebar", "scoreboard", Home.VANILLA, false);
 
