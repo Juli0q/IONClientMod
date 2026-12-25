@@ -479,6 +479,11 @@ sounds and the breaking are that block's.
 - **Names.** ViaVersion calls such items "1.19.4 Cherry Planks". They get the game's own (English) name back,
   items that are no blocks included; names given by a player or a server stay.
 
+- **Height.** With Ionium installed, blocks from y -64 to 319 show and can be stood on, broken and placed, where
+  1.8 ends at 0 and 255. `TallWorld` keeps the extra sections beside the chunk's own sixteen, with the light the
+  server sends for them. Without Ionium the mod does not ask for them and the world stays as it was: neither
+  vanilla's renderer nor OptiFine's can draw them. `-Dionclient.tallWorlds=false` turns it off.
+
 Decorated pots, heads, banners, conduits and copper golem statues have no block model in the modern game
 and keep the 1.8 look. The LabyMod addon does not draw modern blocks and does not claim to
 (`IonBlocks` in `labymod/`).
@@ -497,7 +502,9 @@ python3 mc-1.8.9/tools/generate_modern_block_items.py <IONPlugins checkout> <26.
 `IONCLIENT_AUTOTEST=modernblocks` checks all of it against IONPlugins' `ModernBlocksTestServer` (Minestom behind
 ViaProxy, port with `-Dionclient.autotest.server=127.0.0.1:25599`) and saves
 `screenshots/ionclient-modernblocks-*.png`. It works with the built jar as well, which is how to try it next to
-OptiFine or Ionium.
+OptiFine or Ionium. `IONCLIENT_AUTOTEST=tallworld` does the same for the blocks below 0 and above 255 on the same
+server and saves `ionclient-tallworld-*.png`; it needs Ionium, or `-Dionclient.tallWorlds=force` for everything but
+the pictures. Start the server afresh for every run, the test breaks and places blocks.
 
 ## The coins API
 

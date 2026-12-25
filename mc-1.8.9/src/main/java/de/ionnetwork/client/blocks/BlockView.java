@@ -44,6 +44,22 @@ public final class BlockView {
                     : list == IonBlocksProtocol.LIST_MODERN ? Boolean.TRUE : null;
             changed();
         }
+
+        @Override
+        public void tallChunk(int chunkX, int chunkZ, int minSection, int maxSection, List<IonBlocksProtocol.TallSection> sections) {
+            TallWorld.replaceChunk(Minecraft.getMinecraft().theWorld, chunkX, chunkZ, minSection, maxSection, sections);
+        }
+
+        @Override
+        public void tallBlocks(int sectionX, int sectionZ, IonBlocksProtocol.Section section, char[] legacy) {
+            ModernPlacing.named(sectionX, sectionZ, section);
+            TallWorld.update(Minecraft.getMinecraft().theWorld, sectionX, sectionZ, section, legacy);
+        }
+
+        @Override
+        public void tallLight(int chunkX, int chunkZ, List<IonBlocksProtocol.TallSection> sections) {
+            TallWorld.light(Minecraft.getMinecraft().theWorld, chunkX, chunkZ, sections);
+        }
     };
 
     private BlockView() {
@@ -67,6 +83,7 @@ public final class BlockView {
         announced = false;
         protocol = 0;
         version = "";
+        TallWorld.reset();
         ModernOverlay.clear();
         ModernPlacing.clear();
         changed();

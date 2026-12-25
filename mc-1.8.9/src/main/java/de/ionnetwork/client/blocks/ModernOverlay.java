@@ -26,7 +26,9 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
  */
 public final class ModernOverlay {
 
-    private static final int SECTIONS = 16;
+    /** The lowest section there can be, and how many from there up; the ones around 1.8's own are {@link TallWorld}'s. */
+    private static final int LOWEST = IonBlocksProtocol.TALL_MIN_SECTION;
+    private static final int SECTIONS = IonBlocksProtocol.TALL_MAX_SECTION - LOWEST;
     private static final int SECTION_SIZE = 4096;
 
     /** One section's modern blocks: {@code cells} holds 1 + the index into {@code states}, or 0. */
@@ -53,11 +55,11 @@ public final class ModernOverlay {
 
     /** What to draw at a position where the world holds {@code raw}. */
     public static IBlockState swap(IBlockState raw, int x, int y, int z) {
-        if (!shown || CHUNKS.isEmpty() || y < 0 || y >= SECTIONS << 4) {
+        if (!shown || CHUNKS.isEmpty() || y < LOWEST << 4 || y >= LOWEST + SECTIONS << 4) {
             return raw;
         }
         AtomicReferenceArray<Section> chunk = CHUNKS.get(key(x >> 4, z >> 4));
-        Section section = chunk == null ? null : chunk.get(y >> 4);
+        Section section = chunk == null ? null : chunk.get((y >> 4) - LOWEST);
         if (section == null) {
             return raw;
         }
@@ -104,7 +106,7 @@ public final class ModernOverlay {
         AtomicReferenceArray<Section> before = CHUNKS.remove(key(chunkX, chunkZ));
         for (int y = 0; before != null && y < SECTIONS; y++) {
             if (before.get(y) != null) {
-                redraw(world, chunkX, y, chunkZ);
+                redraw(world, chunkX, y + LOWEST, chunkZ);
             }
         }
         for (IonBlocksProtocol.Section section : sections) {
@@ -122,7 +124,7 @@ public final class ModernOverlay {
     private static void apply(World world, Chunk chunk, IonBlocksProtocol.Section update, boolean wholeSection) {
         long key = key(chunk.xPosition, chunk.zPosition);
         AtomicReferenceArray<Section> sections = CHUNKS.get(key);
-        Section before = sections == null ? null : sections.get(update.y);
+        Section before = sections == null ? null : sections.get(update.y - LOWEST);
         List<ModernBlockState> states = new ArrayList<ModernBlockState>();
         char[] cells = new char[SECTION_SIZE];
         if (before != null) {
@@ -160,7 +162,7 @@ public final class ModernOverlay {
             sections = new AtomicReferenceArray<Section>(SECTIONS);
             CHUNKS.put(key, sections);
         }
-        sections.set(update.y, after);
+        sections.set(update.y - LOWEST, after);
         if (wholeSection) {
             redraw(world, chunk.xPosition, update.y, chunk.zPosition);
         } else if (shown && update.positions.length == 1) {
@@ -218,7 +220,7 @@ public final class ModernOverlay {
         for (Map.Entry<Long, AtomicReferenceArray<Section>> chunk : CHUNKS.entrySet()) {
             for (int y = 0; y < SECTIONS; y++) {
                 if (chunk.getValue().get(y) != null) {
-                    redraw(world, (int) (chunk.getKey() >> 32), y, (int) (long) chunk.getKey());
+                    redraw(world, (int) (chunk.getKey() >> 32), y + LOWEST, (int) (long) chunk.getKey());
                 }
             }
         }
