@@ -4,6 +4,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import de.ionnetwork.client.game.IonGameModes;
 import de.ionnetwork.client.game.IonVisuals;
 import de.ionnetwork.client.hud.HudLayout;
 
@@ -366,6 +367,7 @@ public final class IonSettings {
         sidebarMirrored = bool(json, "sidebarMirrored", sidebarMirrored);
         HudLayout.read(json);
         IonVisuals.read(json);
+        IonGameModes.read(json);
         optifineCapes = bool(json, "optifineCapes", optifineCapes);
         labyModCapes = bool(json, "labyModCapes", labyModCapes);
         minecraftCapes = bool(json, "minecraftCapes", minecraftCapes);
@@ -403,6 +405,7 @@ public final class IonSettings {
         json.addProperty("sidebarMirrored", sidebarMirrored);
         HudLayout.write(json);
         IonVisuals.write(json);
+        IonGameModes.write(json);
         json.addProperty("optifineCapes", optifineCapes);
         json.addProperty("labyModCapes", labyModCapes);
         json.addProperty("minecraftCapes", minecraftCapes);

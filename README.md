@@ -45,7 +45,8 @@ options screens, with "ION" in the logo gradient and a gradient line under the h
 | Modern Blocks | ON / OFF, 1.8.9 only; draws blocks newer than 1.8 where the server names them | ON |
 
 plus buttons under "Game" that open the HUD editor and pages of their own (Gameplay, Chat & Tab List, see
-[HUD, zoom and chat](#hud-zoom-and-chat-both-versions); Capes, see [Capes](#capes-both-versions)),
+[HUD, zoom and chat](#hud-zoom-and-chat-both-versions); Capes, see [Capes](#capes-both-versions);
+Game Modes, see [Game modes](#game-modes-both-versions)),
 and links to the website and Discord.
 Changes apply right away (the server list on its next load) and are saved to
 `config/ionclient.json` when the screen closes. The wording and layout live in `common/`
@@ -197,13 +198,41 @@ minute in the world, it saves `ionclient-autotest-hud-failed.png` and quits.
 
 Right after every Join Game the mod sends a plugin message on `ionclient:hello`: the format version,
 the mod version and a bit set of what the client renders beyond its Minecraft version (glow outlines,
-modern sound names, the 1.13 command line, modern blocks, boss bars, RGB text, long scoreboard text). ION's servers decide per player what to send from the client's protocol version,
+modern sound names, the 1.13 command line, modern blocks, boss bars, RGB text, long scoreboard text, the round's info). ION's servers decide per player what to send from the client's protocol version,
 which says "1.8" for the 1.8.9 mod, so the hello is what lets IONCore send the glowing flag and modern
 sound names to it. Join Game is sent again on every server switch behind the proxy, so each backend
 hears its own; the channel name is a valid 1.13 identifier within 1.8's 20-character limit, so Velocity
 and ViaVersion pass it through unchanged. The encoder is `common/.../IonClientHello.java`; the server
 side is `IonClientContract` in IONPlugins' `core/utilities`, read by IONCore (Spigot), IONCore-Velocity
 and the Minestom nodes into `ClientProfiles`.
+
+**The round's info** comes back on `ionclient:game`: the timers of the Next Event widget, the items the
+Resources widget counts, the player's kit items and numbers, their hits and the shots that hit them
+(`IonGameProtocol`, the server's `IonGameContract`). The server names a
+timer once, in the player's language, and `IonGameInfo` counts it down; the server speaks up again only
+when that would be wrong (a pause, lag, a changed interval). A new timer on the server therefore needs
+no new client. Everything is forgotten on Join Game. On 1.8.9 the channel is in the REGISTER message; on
+1.21.1 the hello's capability bit is enough, since each mod loader has its own type for that message.
+
+## Game modes (both versions)
+
+What ION's rounds draw at fixed places of the HUD, each with its own switch on the settings' Game Modes
+page, all ON by default. They only appear when the server says so, which so far is in Bowbash:
+
+- **Kit Items on XP Bar**: "3/8" in the level's place. The bar itself is the game's, filled by the server
+  as the next item charges. A shine runs along it while no more items fit, and it pulses red once none are
+  charged any more (deathmatch).
+- **Flawless Hearts**: hardcore's hearts until the first death of the round.
+- **Hit Marker**: four strokes around the crosshair for a second when a shot hits someone, with the
+  distance; in gold for a kit item.
+- **Damage Direction**: a red arc around the crosshair that points to whoever fired the shot, and turns
+  with the player.
+
+`RoundOverlay` holds the timing and geometry for both versions, `IonRoundHud` draws it. 1.21.1 hooks the
+game's own methods in `GuiHudMixin`. 1.8.9 uses Forge's overlay events, and changes the level and the
+world's hardcore flag for just the moment the game draws the part.
+
+These came from the Bowbash mod, which they replace.
 
 ## Beta feedback (both versions)
 
@@ -342,6 +371,9 @@ Clicking a widget in the editor opens its settings beside it, with "Remove" at t
 | Keystrokes     | W A S D, both mouse buttons and jump, lit while held                     |
 | Armor          | armor and held item with their remaining durability, arrows under a bow  |
 | Potion Effects | icon, name, level and time left; on 1.21.1 it replaces the corner icons  |
+| Next Event     | on ION: when the round's next items, crystals or reveal come             |
+| Resources      | on ION: what the player carries of the items a Bedwars or PirateCraft round is played for |
+| Bow Stats      | on ION: accuracy, kill streak and longest hit in this Bowbash round      |
 
 | Widget              | Settings (the default first)                                             |
 |---------------------|--------------------------------------------------------------------------|
@@ -352,6 +384,9 @@ Clicking a widget in the editor opens its settings beside it, with "Remove" at t
 | Keystrokes          | Mouse: Names, Clicks (clicks per second while clicking) or OFF; Jump Bar: ON or OFF |
 | Armor               | Layout: Column or Row; Durability: Number, Percent, Bar or OFF; Held Item: ON or OFF; Arrows: With Bow, Always or OFF |
 | Potion Effects      | Style: Full or Compact (icon and time)                                   |
+| Next Event          | Show: Next or List (up to five); Background: OFF or ON                   |
+| Resources           | Layout: Column or Row                                                    |
+| Bow Stats           | Background: OFF or ON                                                    |
 | Sidebar             | Mirrored: OFF or ON; Numbers: ON or OFF                                  |
 
 A new setting is a line in `HudOption`, named in its widget's list in `HudWidget`: the panel, the
@@ -362,6 +397,9 @@ widgets stack in the top-left corner without gaps (armor sits at the right edge,
 the top-right corner). Drag a widget anywhere in the editor; it snaps to the edges and the centre
 lines, and remembers the screen third it was dropped in and its distance from that edge, so it stays
 put when the window or GUI scale changes. "Reset Positions" sends everything home.
+
+Next Event, Resources and Bow Stats show nothing where the server says nothing: in the lobby, in other modes, on
+other servers. The editor draws them with sample values.
 
 **The sidebar** is always in the editor, to be dragged like a widget. "Mirrored" flips it for the left
 side of the screen (scores at its left, names ending at its right). "Numbers: OFF" (also on the chat
@@ -398,8 +436,8 @@ mixins into `GameRenderer`, `MouseHandler`, `LightTexture`, `Gui`, `ChatComponen
 `IONCLIENT_AUTOTEST=widgets` opens a flat world with armor, a bow, effects and a sidebar, switches
 everything on and saves `screenshots/ionclient-hud-*.png`: the widgets, the editor, a widget's settings
 panel, the list of widgets to add, the sidebar
-mirrored and without numbers, the chat, the tab list, the zoom, Fullbright at night and the
-settings pages.
+mirrored and without numbers, the chat, the tab list, the zoom, Fullbright at night, the
+settings pages, and a made-up Bowbash round (`-round`, `-round-deathmatch`, `-round-over`).
 
 ## Modern textures (1.8.9)
 

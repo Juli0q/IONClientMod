@@ -23,10 +23,11 @@ public record IonHelloPayload(byte[] bytes) implements CustomPacketPayload {
                 return new IonHelloPayload(bytes);
             });
 
-    /** The hello of this build: the 1.21.1 client has both capabilities natively, so it declares both. */
+    /** The hello of this build: 1.21.1 has the first two capabilities natively, the round's info is the mod's. */
     public static IonHelloPayload of(String modVersion) {
         return new IonHelloPayload(IonClientHello.encode(modVersion,
-                IonClientHello.CAPABILITY_GLOW_OUTLINES | IonClientHello.CAPABILITY_MODERN_SOUND_NAMES));
+                IonClientHello.CAPABILITY_GLOW_OUTLINES | IonClientHello.CAPABILITY_MODERN_SOUND_NAMES
+                        | IonClientHello.CAPABILITY_GAME_INFO));
     }
 
     @Override

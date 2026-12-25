@@ -4,12 +4,14 @@ import de.ionnetwork.client.game.IonGame;
 import de.ionnetwork.client.game.IonZoom;
 import de.ionnetwork.client.hud.HudEditorScreen;
 import de.ionnetwork.client.hud.IonHud;
+import de.ionnetwork.client.hud.IonRoundHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.client.event.MouseEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -47,6 +49,7 @@ public final class GameForge {
     @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.START) {
+            IonRoundHud.restore();
             held();
         }
     }
@@ -88,9 +91,24 @@ public final class GameForge {
         }
     }
 
+    /** Last of all mods, so that none of them can still keep the game from drawing the part. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onHudPart(RenderGameOverlayEvent.Pre event) {
+        if (event.type == RenderGameOverlayEvent.ElementType.EXPERIENCE) {
+            IonRoundHud.beforeExperience();
+        } else if (event.type == RenderGameOverlayEvent.ElementType.HEALTH) {
+            IonRoundHud.beforeHearts();
+        }
+    }
+
     @SubscribeEvent
     public void onHud(RenderGameOverlayEvent.Post event) {
-        if (event.type == RenderGameOverlayEvent.ElementType.ALL) {
+        if (event.type == RenderGameOverlayEvent.ElementType.EXPERIENCE) {
+            IonRoundHud.afterExperience(event.resolution.getScaledWidth(), event.resolution.getScaledHeight());
+        } else if (event.type == RenderGameOverlayEvent.ElementType.HEALTH) {
+            IonRoundHud.restore();
+        } else if (event.type == RenderGameOverlayEvent.ElementType.ALL) {
+            IonRoundHud.drawCrosshair(event.resolution.getScaledWidth(), event.resolution.getScaledHeight());
             IonHud.drawInGame(event.resolution.getScaledWidth(), event.resolution.getScaledHeight());
         }
     }

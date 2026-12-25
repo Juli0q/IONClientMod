@@ -6,8 +6,10 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
@@ -106,6 +108,15 @@ public final class IonHud {
                     break;
                 case ARMOR:
                     box = armor(graphics, placer, mc, player, editing);
+                    break;
+                case EVENTS:
+                    box = text(graphics, widget, placer, HudText.events(System.currentTimeMillis(), editing));
+                    break;
+                case BOW_STATS:
+                    box = text(graphics, widget, placer, HudText.bowStats(editing));
+                    break;
+                case RESOURCES:
+                    box = resources(graphics, placer, mc, player, editing);
                     break;
                 default:
                     box = effects(graphics, placer, mc, player, editing);
@@ -262,7 +273,7 @@ public final class IonHud {
         for (int i = 0; i < noteWidths.length; i++) {
             noteWidths[i] = font.width(items.get(i).note);
         }
-        ArmorLayout layout = new ArmorLayout(noteWidths);
+        ArmorLayout layout = new ArmorLayout(HudWidget.ARMOR, noteWidths);
         int[] at = placer.place(HudWidget.ARMOR, layout.width, layout.height);
         for (int i = 0; i < items.size(); i++) {
             Worn item = items.get(i);
@@ -278,6 +289,37 @@ public final class IonHud {
                     ArmorLayout.noteColor(item.left, item.max), true);
         }
         return new HudDrag.Box(HudWidget.ARMOR, at[0], at[1], layout.width, layout.height);
+    }
+
+    /** How much the player carries of each item the round is played for. */
+    private static HudDrag.Box resources(GuiGraphics graphics, HudLayout.Placer placer, Minecraft mc, Player player, boolean editing) {
+        List<ItemStack> stacks = new ArrayList<>();
+        List<String> counts = new ArrayList<>();
+        List<String> names = ResourceCounter.items(editing);
+        for (int i = 0; i < names.size(); i++) {
+            ResourceLocation name = ResourceLocation.tryParse(names.get(i));
+            Item item = name == null ? Items.AIR : BuiltInRegistries.ITEM.get(name);
+            if (item == Items.AIR) {
+                continue;
+            }
+            stacks.add(new ItemStack(item));
+            counts.add(String.valueOf(ResourceCounter.count(i, player == null ? 0 : player.getInventory().countItem(item))));
+        }
+        if (stacks.isEmpty()) {
+            return null;
+        }
+        Font font = mc.font;
+        int[] widths = new int[stacks.size()];
+        for (int i = 0; i < widths.length; i++) {
+            widths[i] = font.width(counts.get(i));
+        }
+        ArmorLayout layout = new ArmorLayout(HudWidget.RESOURCES, widths);
+        int[] at = placer.place(HudWidget.RESOURCES, layout.width, layout.height);
+        for (int i = 0; i < stacks.size(); i++) {
+            graphics.renderItem(stacks.get(i), at[0] + layout.itemX(i), at[1] + layout.itemY(i));
+            graphics.drawString(font, counts.get(i), at[0] + layout.noteX(i, widths[i]), at[1] + layout.noteY(i), HudText.VALUE_COLOR, true);
+        }
+        return new HudDrag.Box(HudWidget.RESOURCES, at[0], at[1], layout.width, layout.height);
     }
 
     private static void add(List<Worn> items, ItemStack stack) {

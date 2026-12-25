@@ -1,6 +1,7 @@
 package de.ionnetwork.client.hud;
 
 import de.ionnetwork.client.IonBrand;
+import de.ionnetwork.client.IonGameInfo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +19,9 @@ public final class HudText {
     /** The room around the text when it has a background. */
     public static final int PADDING = 3;
     public static final int BACKGROUND_FILL = Keystrokes.UP_FILL;
+
+    /** The longest the list of events gets. */
+    static final int MOST_EVENTS = 5;
 
     private HudText() {
     }
@@ -106,6 +110,56 @@ public final class HudText {
             lines.add(Line.labelled("Sneak", "Toggled"));
         }
         return lines;
+    }
+
+    /**
+     * The round's next event, or the next few; empty where the server names none.
+     *
+     * @param editing in the layout editor, where there is always something to see
+     */
+    public static List<Line> events(long now, boolean editing) {
+        int most = "list".equals(HudLayout.option(HudWidget.EVENTS, HudOption.EVENTS_SHOWN)) ? MOST_EVENTS : 1;
+        List<Line> lines = new ArrayList<>(most);
+        for (IonGameInfo.Event event : IonGameInfo.events(now)) {
+            if (lines.size() == most) {
+                break;
+            }
+            lines.add(Line.labelled(event.label, timeLeft(event.millisLeft)));
+        }
+        if (lines.isEmpty() && editing) {
+            lines.add(Line.labelled("Gold", "24s"));
+            if (most > 1) {
+                lines.add(Line.labelled("Diamond", "1:10"));
+            }
+        }
+        return lines;
+    }
+
+    /**
+     * How the player's shots go in this round; empty outside one.
+     *
+     * @param editing in the layout editor, where there is always something to see
+     */
+    public static List<Line> bowStats(boolean editing) {
+        IonGameInfo.Stats stats = IonGameInfo.stats();
+        if (stats == null) {
+            return editing ? bowStats(17, 40, 3, 41.2) : new ArrayList<>();
+        }
+        return bowStats(stats.hits, stats.shots, stats.streak, stats.longest);
+    }
+
+    private static List<Line> bowStats(int hits, int shots, int streak, double longest) {
+        List<Line> lines = new ArrayList<>(3);
+        lines.add(Line.labelled("Accuracy", shots == 0 ? "-" : Math.round(100.0 * hits / shots) + "% (" + hits + "/" + shots + ")"));
+        lines.add(Line.labelled("Streak", String.valueOf(streak)));
+        lines.add(Line.labelled("Longest", longest <= 0 ? "-" : RoundOverlay.metres(longest)));
+        return lines;
+    }
+
+    /** "24s", from a minute on "1:24"; a second that has begun counts whole, so it never says 0. */
+    static String timeLeft(long millis) {
+        long seconds = (millis + 999) / 1000;
+        return seconds < 60 ? seconds + "s" : seconds / 60 + (seconds % 60 < 10 ? ":0" : ":") + seconds % 60;
     }
 
     private static int floor(double value) {

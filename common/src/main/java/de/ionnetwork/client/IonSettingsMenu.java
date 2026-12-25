@@ -2,6 +2,7 @@ package de.ionnetwork.client;
 
 import de.ionnetwork.client.capes.IonCapeSource;
 import de.ionnetwork.client.capes.IonCapes;
+import de.ionnetwork.client.game.IonGameModes;
 import de.ionnetwork.client.game.IonVisuals;
 import de.ionnetwork.client.hud.HudLayout;
 import de.ionnetwork.client.hud.HudOption;
@@ -188,6 +189,7 @@ public final class IonSettingsMenu {
     public static final String PAGE_CHAT = "chat";
     public static final String PAGE_VISUALS = "visuals";
     public static final String PAGE_CAPES = "capes";
+    public static final String PAGE_GAME_MODES = "gamemodes";
     /** Opens the screen in which HUD widgets are added, set up and dragged into place. */
     public static final String ACTION_HUD_EDITOR = "hud_editor";
 
@@ -227,7 +229,9 @@ public final class IonSettingsMenu {
                 new Page("Chat & Tab List...", PAGE_CHAT, "Timestamps, repeated messages, copying, your name in chat, "
                         + "ping numbers in the tab list and the sidebar's score numbers."),
                 new Page("Capes...", PAGE_CAPES, "The capes players wear at OptiFine, LabyMod and MinecraftCapes, shown "
-                        + "on them and on you, each service on its own switch.")));
+                        + "on them and on you, each service on its own switch."),
+                new Page("Game Modes...", PAGE_GAME_MODES, "What ION's rounds add to the crosshair, the hearts and the "
+                        + "experience bar. More for them is in the HUD's widgets.")));
         sections.add(new Section("Steam Deck", steamKeyboard(), chatLift()));
         sections.add(new Section("Beta Feedback", feedbackNotices()));
         sections.add(new Section(IonBrand.SERVER_NAME,
@@ -239,7 +243,8 @@ public final class IonSettingsMenu {
     /** A page's title, shown after the screen's own ("ION Client · Capes"). */
     public static String pageTitle(String page) {
         return PAGE_GAMEPLAY.equals(page) ? "Gameplay"
-                : PAGE_VISUALS.equals(page) ? "Visuals" : PAGE_CAPES.equals(page) ? "Capes" : "Chat & Tab List";
+                : PAGE_VISUALS.equals(page) ? "Visuals" : PAGE_CAPES.equals(page) ? "Capes"
+                : PAGE_GAME_MODES.equals(page) ? "Game Modes" : "Chat & Tab List";
     }
 
     /**
@@ -269,6 +274,17 @@ public final class IonSettingsMenu {
             }
         } else if (PAGE_VISUALS.equals(page)) {
             sections.addAll(visuals(legacy));
+        } else if (PAGE_GAME_MODES.equals(page)) {
+            sections.add(new Section("Bowbash",
+                    toggle("Kit Items on XP Bar", "Counts your kit items (\"3/8\") where the level is. The bar shines while no "
+                            + "more fit, and pulses red once none are charged any more.", true, false,
+                            IonGameModes::kitBar, IonGameModes::setKitBar),
+                    toggle("Flawless Hearts", "Your hearts look like hardcore's until your first death of the round.",
+                            true, false, IonGameModes::flawlessHearts, IonGameModes::setFlawlessHearts),
+                    toggle("Hit Marker", "Marks the crosshair when your shot hits someone and says from how far, in gold "
+                            + "for a kit item.", true, false, IonGameModes::hitMarker, IonGameModes::setHitMarker),
+                    toggle("Damage Direction", "A red arc around the crosshair points to where a shot that hit you came from.",
+                            true, false, IonGameModes::damageDirection, IonGameModes::setDamageDirection)));
         } else if (PAGE_CAPES.equals(page)) {
             sections.add(new Section("Services", cape(IonCapeSource.OPTIFINE), cape(IonCapeSource.LABYMOD),
                     cape(IonCapeSource.MINECRAFT_CAPES)));

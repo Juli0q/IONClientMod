@@ -12,6 +12,7 @@ import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemBow;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
@@ -99,6 +100,15 @@ public final class IonHud {
                     break;
                 case ARMOR:
                     box = armor(placer, mc, player, editing);
+                    break;
+                case EVENTS:
+                    box = text(widget, placer, HudText.events(System.currentTimeMillis(), editing));
+                    break;
+                case BOW_STATS:
+                    box = text(widget, placer, HudText.bowStats(editing));
+                    break;
+                case RESOURCES:
+                    box = resources(placer, mc, player, editing);
                     break;
                 default:
                     box = effects(placer, mc, player, editing);
@@ -254,7 +264,7 @@ public final class IonHud {
         for (int i = 0; i < noteWidths.length; i++) {
             noteWidths[i] = font.getStringWidth(items.get(i).note);
         }
-        ArmorLayout layout = new ArmorLayout(noteWidths);
+        ArmorLayout layout = new ArmorLayout(HudWidget.ARMOR, noteWidths);
         int[] at = placer.place(HudWidget.ARMOR, layout.width, layout.height);
 
         GlStateManager.enableRescaleNormal();
@@ -283,6 +293,53 @@ public final class IonHud {
                     ArmorLayout.noteColor(item.left, item.max));
         }
         return new HudDrag.Box(HudWidget.ARMOR, at[0], at[1], layout.width, layout.height);
+    }
+
+    /** How much the player carries of each item the round is played for. */
+    private static HudDrag.Box resources(HudLayout.Placer placer, Minecraft mc, EntityPlayer player, boolean editing) {
+        List<ItemStack> stacks = new ArrayList<>();
+        List<String> counts = new ArrayList<>();
+        List<String> names = ResourceCounter.items(editing);
+        for (int i = 0; i < names.size(); i++) {
+            Item item = Item.getByNameOrId(names.get(i));
+            if (item == null) {
+                continue;
+            }
+            int carried = 0;
+            if (player != null) {
+                for (ItemStack stack : player.inventory.mainInventory) {
+                    if (stack != null && stack.getItem() == item) {
+                        carried += stack.stackSize;
+                    }
+                }
+            }
+            stacks.add(new ItemStack(item));
+            counts.add(String.valueOf(ResourceCounter.count(i, carried)));
+        }
+        if (stacks.isEmpty()) {
+            return null;
+        }
+        FontRenderer font = mc.fontRendererObj;
+        int[] widths = new int[stacks.size()];
+        for (int i = 0; i < widths.length; i++) {
+            widths[i] = font.getStringWidth(counts.get(i));
+        }
+        ArmorLayout layout = new ArmorLayout(HudWidget.RESOURCES, widths);
+        int[] at = placer.place(HudWidget.RESOURCES, layout.width, layout.height);
+        GlStateManager.enableRescaleNormal();
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        RenderHelper.enableGUIStandardItemLighting();
+        for (int i = 0; i < stacks.size(); i++) {
+            mc.getRenderItem().renderItemAndEffectIntoGUI(stacks.get(i), at[0] + layout.itemX(i), at[1] + layout.itemY(i));
+        }
+        RenderHelper.disableStandardItemLighting();
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.disableBlend();
+        for (int i = 0; i < stacks.size(); i++) {
+            font.drawStringWithShadow(counts.get(i), at[0] + layout.noteX(i, widths[i]), at[1] + layout.noteY(i), HudText.VALUE_COLOR);
+        }
+        return new HudDrag.Box(HudWidget.RESOURCES, at[0], at[1], layout.width, layout.height);
     }
 
     private static void add(List<Worn> items, ItemStack stack) {

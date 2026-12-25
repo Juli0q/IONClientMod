@@ -33,7 +33,9 @@ public enum HudOption {
     ARROWS("arrows", "Arrows", "How many arrows you carry: while you hold a bow, or whenever you have some.",
             "bow", "With Bow", "always", "Always", "off", "OFF"),
     EFFECT_STYLE("style", "Style", "Full: name, level and time. Compact: only the icon and the time.",
-            "full", "Full", "compact", "Compact");
+            "full", "Full", "compact", "Compact"),
+    EVENTS_SHOWN("show", "Show", "Only the next event, or a list of the next few.",
+            "next", "Next", "list", "List");
 
     /** The key in the settings file, unique within one widget. */
     public final String id;

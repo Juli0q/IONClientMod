@@ -182,11 +182,11 @@ public class HudLayoutTest {
         assertEquals("", ArmorLayout.note(80, 160, 1));
         assertTrue(ArmorLayout.slotStyle());
         assertFalse(ArmorLayout.bar());
-        ArmorLayout column = new ArmorLayout(new int[4]);
+        ArmorLayout column = new ArmorLayout(HudWidget.ARMOR, new int[4]);
         assertEquals(16, column.width);
         assertEquals(64, column.height);
         set(HudWidget.ARMOR, HudOption.DIRECTION, "row");
-        ArmorLayout row = new ArmorLayout(new int[4]);
+        ArmorLayout row = new ArmorLayout(HudWidget.ARMOR, new int[4]);
         assertEquals(4 * 16 + 3 * 2, row.width);
         assertEquals(16, row.height);
         assertEquals(18, row.itemX(1));
@@ -195,7 +195,7 @@ public class HudLayoutTest {
     @Test
     public void armorNotesStandUnderTheItemsInARow() {
         set(HudWidget.ARMOR, HudOption.DIRECTION, "row");
-        ArmorLayout row = new ArmorLayout(new int[] {24, 0});
+        ArmorLayout row = new ArmorLayout(HudWidget.ARMOR, new int[] {24, 0});
         assertEquals(25, row.height);
         assertEquals(24 + 2 + 24, row.width);
         assertEquals(4, row.itemX(0));

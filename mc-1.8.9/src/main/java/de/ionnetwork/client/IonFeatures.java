@@ -58,7 +58,8 @@ public final class IonFeatures {
 
     /** The capability bits for the hello. */
     public static int capabilities() {
-        int bits = IonClientHello.CAPABILITY_GLOW_OUTLINES | IonClientHello.CAPABILITY_MODERN_SOUND_NAMES | IonClientHello.CAPABILITY_COMMANDS;
+        int bits = IonClientHello.CAPABILITY_GLOW_OUTLINES | IonClientHello.CAPABILITY_MODERN_SOUND_NAMES | IonClientHello.CAPABILITY_COMMANDS
+                | IonClientHello.CAPABILITY_GAME_INFO;
         if (IonBlocks.ready()) {
             bits |= IonClientHello.CAPABILITY_MODERN_BLOCKS;
         }
@@ -78,6 +79,7 @@ public final class IonFeatures {
     public static List<String> channels() {
         List<String> channels = new ArrayList<String>();
         channels.add(IonCommandsProtocol.CHANNEL);
+        channels.add(IonGameProtocol.CHANNEL);
         if (IonBlocks.ready()) {
             channels.add(IonBlocksProtocol.CHANNEL);
         }
@@ -197,9 +199,10 @@ public final class IonFeatures {
 
     // -- the channels --
 
-    /** Forgets what the last server sent: every Join Game is a new server as far as its bars go. */
+    /** Forgets what the last server sent: every Join Game is a new server as far as its bars and its round go. */
     public static void joined() {
         IonBossBars.clear();
+        IonGameInfo.clear();
     }
 
     /** Handles a plugin message on the client thread; false when the channel is not one of these. */
@@ -208,6 +211,10 @@ public final class IonFeatures {
             if (bossBars()) {
                 IonBossBars.handle(payload, IonFeatures::titleText, System.currentTimeMillis());
             }
+            return true;
+        }
+        if (IonGameProtocol.CHANNEL.equals(channel)) {
+            IonGameInfo.handle(payload, System.currentTimeMillis());
             return true;
         }
         if (IonBoardProtocol.CHANNEL.equals(channel)) {
