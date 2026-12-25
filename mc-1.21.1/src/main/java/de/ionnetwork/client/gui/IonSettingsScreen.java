@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.IonSettings;
 import de.ionnetwork.client.IonSettingsMenu;
+import de.ionnetwork.client.hud.HudEditorScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -20,7 +21,8 @@ import java.util.List;
 
 /**
  * ION Client's settings, opened from the "ION Client..." button in Options (or the loader's mod
- * list). Laid out by {@link IonSettingsMenu}; saved when the screen closes, like vanilla's options.
+ * list), and each of the pages its "Game" buttons open. Laid out by {@link IonSettingsMenu}; saved
+ * when the screen closes, like vanilla's options.
  */
 public class IonSettingsScreen extends Screen {
 
@@ -29,16 +31,24 @@ public class IonSettingsScreen extends Screen {
     private static final ResourceLocation INWORLD_LIST_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/inworld_menu_list_background.png");
 
     private final Screen parent;
+    /** The page shown, or null for the main screen. */
+    private final String page;
     private IonSettingsMenu.Layout layout;
 
     public IonSettingsScreen(Screen parent) {
-        super(IonBrandText.of(IonSettingsMenu.TITLE_REST));
+        this(parent, null);
+    }
+
+    public IonSettingsScreen(Screen parent, String page) {
+        super(IonBrandText.of(IonSettingsMenu.TITLE_REST + (page == null ? "" : " \u00b7 " + IonSettingsMenu.pageTitle(page))));
         this.parent = parent;
+        this.page = page;
     }
 
     @Override
     protected void init() {
-        layout = IonSettingsMenu.layout(IonSettingsMenu.sections(0, false), width, height);
+        layout = IonSettingsMenu.layout(page == null ? IonSettingsMenu.sections(0, false) : IonSettingsMenu.page(page, false, true),
+                width, height);
         for (IonSettingsMenu.Slot slot : layout.slots) {
             if (slot.item instanceof IonSettingsMenu.Choice) {
                 addRenderableWidget(cycleButton((IonSettingsMenu.Choice) slot.item, slot));
@@ -48,12 +58,26 @@ public class IonSettingsScreen extends Screen {
                         .tooltip(Tooltip.create(Component.literal(link.tooltip())))
                         .bounds(slot.x, slot.y, slot.width, IonSettingsMenu.BUTTON_HEIGHT)
                         .build());
+            } else if (slot.item instanceof IonSettingsMenu.Page) {
+                String id = ((IonSettingsMenu.Page) slot.item).id;
+                addRenderableWidget(opener(slot, () -> new IonSettingsScreen(this, id)));
+            } else if (slot.item instanceof IonSettingsMenu.Action
+                    && IonSettingsMenu.ACTION_HUD_EDITOR.equals(((IonSettingsMenu.Action) slot.item).id)) {
+                addRenderableWidget(opener(slot, () -> new HudEditorScreen(this)));
             }
         }
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
                 .bounds(width / 2 - IonSettingsMenu.DONE_WIDTH / 2, IonSettingsMenu.doneY(height), IonSettingsMenu.DONE_WIDTH,
                         IonSettingsMenu.BUTTON_HEIGHT)
                 .build());
+    }
+
+    /** A button that opens another screen, which comes back to this one. */
+    private Button opener(IonSettingsMenu.Slot slot, java.util.function.Supplier<Screen> screen) {
+        return Button.builder(Component.literal(slot.item.label), button -> minecraft.setScreen(screen.get()))
+                .tooltip(Tooltip.create(Component.literal(slot.item.tooltip())))
+                .bounds(slot.x, slot.y, slot.width, IonSettingsMenu.BUTTON_HEIGHT)
+                .build();
     }
 
     private static CycleButton<Integer> cycleButton(IonSettingsMenu.Choice choice, IonSettingsMenu.Slot slot) {

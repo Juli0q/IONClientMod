@@ -6,6 +6,7 @@ import com.google.gson.JsonPrimitive;
 import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.mixin.GuiContainerAccessor;
 import de.ionnetwork.client.mixin.GuiIngameAccessor;
+import de.ionnetwork.client.chat.IonChatRules;
 import de.ionnetwork.client.mixin.GuiNewChatAccessor;
 import de.ionnetwork.client.mixin.GuiPlayerTabOverlayAccessor;
 import de.ionnetwork.client.mixin.GuiScreenAccessor;
@@ -352,7 +353,8 @@ public final class FeedbackGame {
             formatted.append(lines.get(i).getChatComponent().getFormattedText());
         }
         // A line that already has feedback ends in " ✎#3" (FeedbackMarks.markChat): match the line itself.
-        String text = FeedbackText.plain(plain.toString()).replaceFirst(" \u270e#\\d+(,#\\d+)*$", "");
+        // The timestamp and repeat count the chat additions put around it are not the message either.
+        String text = IonChatRules.undecorate(FeedbackText.plain(plain.toString())).replaceFirst(" \u270e#\\d+(,#\\d+)*$", "");
         JsonObject data = new JsonObject();
         data.addProperty("text", text);
         data.addProperty("formatted", formatted.toString());

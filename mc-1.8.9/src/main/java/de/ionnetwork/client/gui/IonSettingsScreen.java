@@ -3,6 +3,8 @@ package de.ionnetwork.client.gui;
 import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.IonSettings;
 import de.ionnetwork.client.IonSettingsMenu;
+import de.ionnetwork.client.game.IonGame;
+import de.ionnetwork.client.hud.HudEditorScreen;
 import de.ionnetwork.client.textures.ModernTextures;
 import de.ionnetwork.client.textures.ModernTexturesSelection;
 import net.minecraft.client.gui.GuiButton;
@@ -18,28 +20,37 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ION Client's settings, opened from the "ION Client..." button in Options (or Forge's mod list).
- * Laid out by {@link IonSettingsMenu}; saved when the screen closes, like vanilla's options.
+ * ION Client's settings, opened from the "ION Client..." button in Options (or Forge's mod list),
+ * and each of the pages its "Game" buttons open. Laid out by {@link IonSettingsMenu}; saved when
+ * the screen closes, like vanilla's options.
  */
 public class IonSettingsScreen extends GuiScreen {
 
     private static final int DONE_ID = 200;
 
     private final GuiScreen parent;
+    /** The page shown, or null for the main screen. */
+    private final String page;
     private final List<IonSettingsMenu.Item> items = new ArrayList<>();
     private IonSettingsMenu.Layout layout;
     /** The link waiting on vanilla's "open this link?" prompt. */
     private String pendingLink;
 
     public IonSettingsScreen(GuiScreen parent) {
+        this(parent, null);
+    }
+
+    public IonSettingsScreen(GuiScreen parent, String page) {
         this.parent = parent;
+        this.page = page;
     }
 
     @Override
     public void initGui() {
         buttonList.clear();
         items.clear();
-        layout = IonSettingsMenu.layout(IonSettingsMenu.sections(IonDisplayScale.get(), ModernTextures.enabled()), width, height);
+        layout = IonSettingsMenu.layout(page == null ? IonSettingsMenu.sections(IonDisplayScale.get(), ModernTextures.enabled())
+                : IonSettingsMenu.page(page, true, IonGame.zoomAvailable()), width, height);
         for (IonSettingsMenu.Slot slot : layout.slots) {
             GuiButton button;
             if (slot.item instanceof IonSettingsMenu.Choice) {
@@ -78,6 +89,11 @@ public class IonSettingsScreen extends GuiScreen {
         } else if (item instanceof IonSettingsMenu.Link) {
             pendingLink = ((IonSettingsMenu.Link) item).url;
             mc.displayGuiScreen(new GuiConfirmOpenLink(this, pendingLink, button.id, false));
+        } else if (item instanceof IonSettingsMenu.Page) {
+            mc.displayGuiScreen(new IonSettingsScreen(this, ((IonSettingsMenu.Page) item).id));
+        } else if (item instanceof IonSettingsMenu.Action
+                && IonSettingsMenu.ACTION_HUD_EDITOR.equals(((IonSettingsMenu.Action) item).id)) {
+            mc.displayGuiScreen(new HudEditorScreen(this));
         }
     }
 
@@ -101,7 +117,9 @@ public class IonSettingsScreen extends GuiScreen {
 
     /** Leaves the screen; a changed Modern Textures choice reloads the resources now, as Resource Packs' Done does. */
     private void close() {
-        ModernTexturesSelection.apply(mc);
+        if (page == null) {
+            ModernTexturesSelection.apply(mc);
+        }
         mc.displayGuiScreen(parent);
     }
 
@@ -124,8 +142,9 @@ public class IonSettingsScreen extends GuiScreen {
         drawRect(0, bandBottom, width, bandBottom + 1, IonSettingsMenu.FOOTER_LINE_DARK);
         drawRect(0, bandBottom + 1, width, bandBottom + 2, IonSettingsMenu.FOOTER_LINE_LIGHT);
 
-        int titleWidth = IonBrandText.width(fontRendererObj, IonSettingsMenu.TITLE_REST);
-        IonBrandText.draw(fontRendererObj, IonSettingsMenu.TITLE_REST, (width - titleWidth) / 2,
+        String title = IonSettingsMenu.TITLE_REST + (page == null ? "" : " \u00b7 " + IonSettingsMenu.pageTitle(page));
+        int titleWidth = IonBrandText.width(fontRendererObj, title);
+        IonBrandText.draw(fontRendererObj, title, (width - titleWidth) / 2,
                 (IonSettingsMenu.HEADER_HEIGHT - fontRendererObj.FONT_HEIGHT) / 2, 0xFFFFFF);
         for (IonSettingsMenu.Heading heading : layout.headings) {
             fontRendererObj.drawStringWithShadow(heading.text, heading.x, heading.y, IonSettingsMenu.HEADING_COLOR);

@@ -1,0 +1,234 @@
+package de.ionnetwork.client.hud;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * Which HUD widgets are on and where each one sits, kept in the settings file under {@code hud}.
+ *
+ * <p>A widget the player never moved has no position of its own: it sits at its
+ * {@link HudWidget.Home}, and the ones that share the top-left corner stack there without gaps,
+ * whichever of them are on. A dragged widget remembers the screen third it was dropped in and its
+ * distance from that edge (or from the centre line), so it stays put when the window or the GUI
+ * scale changes.
+ */
+public final class HudLayout {
+
+    /** The gap to the screen edge and between stacked widgets. */
+    public static final int MARGIN = 2;
+    /** How close, in GUI pixels, a dragged widget snaps to an edge or the centre line. */
+    public static final int SNAP = 4;
+
+    private static final int START = 0;
+    private static final int CENTRE = 1;
+    private static final int END = 2;
+
+    private static final class Entry {
+        volatile boolean on;
+        volatile boolean placed;
+        volatile int anchorX;
+        volatile int anchorY;
+        volatile int dx;
+        volatile int dy;
+    }
+
+    private static final Map<HudWidget, Entry> ENTRIES = new EnumMap<>(HudWidget.class);
+
+    static {
+        for (HudWidget widget : HudWidget.values()) {
+            ENTRIES.put(widget, new Entry());
+        }
+    }
+
+    private HudLayout() {
+    }
+
+    public static boolean on(HudWidget widget) {
+        return ENTRIES.get(widget).on;
+    }
+
+    public static void setOn(HudWidget widget, boolean on) {
+        ENTRIES.get(widget).on = on;
+    }
+
+    /** Whether the player has dragged {@code widget} somewhere, away from its home. */
+    public static boolean placed(HudWidget widget) {
+        return ENTRIES.get(widget).placed;
+    }
+
+    /** Whether any widget is on, so a frame with none costs nothing. */
+    public static boolean anyOn() {
+        for (Entry entry : ENTRIES.values()) {
+            if (entry.on) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Puts every widget back at its home. */
+    public static void resetPositions() {
+        for (Entry entry : ENTRIES.values()) {
+            entry.placed = false;
+        }
+    }
+
+    /**
+     * Places one frame's widgets. Ask for them in {@link HudWidget} order: the unmoved ones in the
+     * top-left corner take their place in the stack as they are asked for.
+     */
+    public static final class Placer {
+        private final int screenWidth;
+        private final int screenHeight;
+        private int flowY = MARGIN;
+
+        public Placer(int screenWidth, int screenHeight) {
+            this.screenWidth = screenWidth;
+            this.screenHeight = screenHeight;
+        }
+
+        /** The top-left corner of {@code widget}, drawn {@code width} by {@code height}. */
+        public int[] place(HudWidget widget, int width, int height) {
+            return place(widget, width, height, MARGIN, MARGIN);
+        }
+
+        /**
+         * The same for one of the game's own HUD parts, which sits at {@code (homeX, homeY)} until
+         * it is dragged.
+         */
+        public int[] place(HudWidget widget, int width, int height, int homeX, int homeY) {
+            Entry entry = ENTRIES.get(widget);
+            int x;
+            int y;
+            if (entry.placed) {
+                x = along(entry.anchorX, entry.dx, width, screenWidth);
+                y = along(entry.anchorY, entry.dy, height, screenHeight);
+            } else if (widget.home == HudWidget.Home.VANILLA) {
+                return new int[] {homeX, homeY};
+            } else if (widget.home == HudWidget.Home.FLOW) {
+                x = MARGIN;
+                y = flowY;
+                flowY += height + MARGIN;
+            } else if (widget.home == HudWidget.Home.TOP_RIGHT) {
+                x = screenWidth - width - MARGIN;
+                y = MARGIN;
+            } else {
+                x = screenWidth - width - MARGIN;
+                y = (screenHeight - height) / 2;
+            }
+            return new int[] {clamp(x, width, screenWidth), clamp(y, height, screenHeight)};
+        }
+    }
+
+    /**
+     * Where a widget being dragged to {@code (x, y)} goes: kept on the screen, and pulled onto an
+     * edge's margin or the centre line when it comes close.
+     */
+    public static int[] snap(int x, int y, int width, int height, int screenWidth, int screenHeight) {
+        return new int[] {snapAxis(clamp(x, width, screenWidth), width, screenWidth),
+                snapAxis(clamp(y, height, screenHeight), height, screenHeight)};
+    }
+
+    /** Remembers {@code (x, y)} as the widget's place, by the screen third its centre is in. */
+    public static void drop(HudWidget widget, int x, int y, int width, int height, int screenWidth, int screenHeight) {
+        Entry entry = ENTRIES.get(widget);
+        entry.anchorX = third(x + width / 2, screenWidth);
+        entry.anchorY = third(y + height / 2, screenHeight);
+        entry.dx = offset(entry.anchorX, x, width, screenWidth);
+        entry.dy = offset(entry.anchorY, y, height, screenHeight);
+        entry.placed = true;
+    }
+
+    private static int third(int centre, int screen) {
+        return centre < screen / 3 ? START : centre > screen - screen / 3 ? END : CENTRE;
+    }
+
+    private static int offset(int anchor, int position, int size, int screen) {
+        return anchor == START ? position : anchor == END ? screen - size - position : position - (screen - size) / 2;
+    }
+
+    private static int along(int anchor, int offset, int size, int screen) {
+        return anchor == START ? offset : anchor == END ? screen - size - offset : (screen - size) / 2 + offset;
+    }
+
+    private static int clamp(int position, int size, int screen) {
+        return Math.max(0, Math.min(position, Math.max(0, screen - size)));
+    }
+
+    private static int snapAxis(int position, int size, int screen) {
+        int far = screen - size - MARGIN;
+        int centre = (screen - size) / 2;
+        if (Math.abs(position - MARGIN) <= SNAP) {
+            return MARGIN;
+        }
+        if (far >= 0 && Math.abs(position - far) <= SNAP) {
+            return far;
+        }
+        if (Math.abs(position - centre) <= SNAP) {
+            return centre;
+        }
+        return position;
+    }
+
+    // ---- the settings file ------------------------------------------------------------------
+
+    /** Reads the {@code hud} object of the settings file; anything missing keeps its default. */
+    public static void read(JsonObject settings) {
+        JsonElement hud = settings.get("hud");
+        if (hud == null || !hud.isJsonObject()) {
+            return;
+        }
+        for (HudWidget widget : HudWidget.values()) {
+            JsonElement saved = hud.getAsJsonObject().get(widget.id);
+            if (saved == null || !saved.isJsonObject()) {
+                continue;
+            }
+            JsonObject json = saved.getAsJsonObject();
+            Entry entry = ENTRIES.get(widget);
+            entry.on = flag(json, "on", entry.on);
+            Integer anchorX = number(json, "anchorX");
+            Integer anchorY = number(json, "anchorY");
+            Integer dx = number(json, "x");
+            Integer dy = number(json, "y");
+            if (anchorX != null && anchorY != null && dx != null && dy != null
+                    && anchorX >= START && anchorX <= END && anchorY >= START && anchorY <= END) {
+                entry.anchorX = anchorX;
+                entry.anchorY = anchorY;
+                entry.dx = dx;
+                entry.dy = dy;
+                entry.placed = true;
+            }
+        }
+    }
+
+    /** Adds the {@code hud} object to the settings being saved. */
+    public static void write(JsonObject settings) {
+        JsonObject hud = new JsonObject();
+        for (HudWidget widget : HudWidget.values()) {
+            Entry entry = ENTRIES.get(widget);
+            JsonObject json = new JsonObject();
+            json.addProperty("on", entry.on);
+            if (entry.placed) {
+                json.addProperty("anchorX", entry.anchorX);
+                json.addProperty("anchorY", entry.anchorY);
+                json.addProperty("x", entry.dx);
+                json.addProperty("y", entry.dy);
+            }
+            hud.add(widget.id, json);
+        }
+        settings.add("hud", hud);
+    }
+
+    private static boolean flag(JsonObject json, String key, boolean fallback) {
+        JsonElement value = json.get(key);
+        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isBoolean() ? value.getAsBoolean() : fallback;
+    }
+
+    private static Integer number(JsonObject json, String key) {
+        JsonElement value = json.get(key);
+        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() ? value.getAsInt() : null;
+    }
+}

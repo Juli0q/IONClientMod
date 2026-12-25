@@ -89,6 +89,8 @@ dependencies {
     implementation(files(relocatedBrigadier))
     forgeShade(files(relocatedBrigadier))
     testImplementation("junit:junit:4.13.2")
+    // The settings classes read and write JSON; the tests get the Gson that Minecraft 1.8.9 ships.
+    testImplementation("com.google.code.gson:gson:2.2.4")
     implementation("org.spongepowered:mixin:0.8.5")
     forgeShade("org.spongepowered:mixin:0.7.11-SNAPSHOT")
     lwjgl3Bundle(project(":mc-1.8.9-lwjgl3"))

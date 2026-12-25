@@ -43,9 +43,11 @@ options screens, with "ION" in the logo gradient and a gradient line under the h
 | Desktop Scale | ON / OFF, 1.8.9 only; active under LWJGL3 on a scaled desktop | ON |
 | Modern Textures | ON / OFF, 1.8.9 only; selects the "ION Modern Textures" resource pack | ON |
 
-plus links to the website and Discord. Changes apply right away (the server list on its next
-load) and are saved to `config/ionclient.json` when the screen closes. The wording and layout
-live in `common/` (`IonSettings`, `IonSettingsMenu`); each version only draws them.
+plus three buttons under "Game" that open pages of their own (HUD, Gameplay, Chat & Tab List, see
+[HUD, zoom and chat](#hud-zoom-and-chat-both-versions)), and links to the website and Discord.
+Changes apply right away (the server list on its next load) and are saved to
+`config/ionclient.json` when the screen closes. The wording and layout live in `common/`
+(`IonSettings`, `IonSettingsMenu`); each version only draws them.
 
 ## OptiFine and other coremods (1.8.9)
 
@@ -181,6 +183,69 @@ note and the pen: `ionclient-feedback-markers.png`) and steps aside (`-tag.png`)
 the chat line the way a click would (and logs it, with a long message that has to come back
 whole), sends the picked slot and shows its mark (`-slotmark.png`), presses F7 on the commented
 wall (`-open.png`: its thread), and shows the pause menu, one comment opened and the settings.
+
+## HUD, zoom and chat (both versions)
+
+What players otherwise install LabyMod or OptiFine for. Everything here is off until it is switched
+on in the settings, except the zoom key and right-click copy. None of it is in the LabyMod addon,
+which leaves these to LabyMod.
+
+**HUD widgets** (ION Client > HUD...). Each has its own switch:
+
+| Widget         | Shows                                                                    |
+|----------------|--------------------------------------------------------------------------|
+| FPS            | frames per second                                                        |
+| Ping           | the player's own ping, as the tab list knows it                          |
+| CPS            | left and right clicks per second                                         |
+| Coordinates    | the block position and the direction faced                               |
+| Sprint Status  | 1.8.9: what Toggle Sprint and Toggle Sneak hold right now                |
+| Keystrokes     | W A S D, both mouse buttons and jump, lit while held                     |
+| Armor          | armor and held item with their remaining durability, arrows under a bow  |
+| Potion Effects | icon, name, level and time left; on 1.21.1 it replaces the corner icons  |
+
+Text widgets are plain shadowed text, the label in periwinkle and the value in white. Unmoved
+widgets stack in the top-left corner without gaps (armor sits at the right edge, potion effects in
+the top-right corner). "Edit Layout..." (or the unbound "Edit HUD Layout" key) opens the editor:
+drag a widget anywhere; it snaps to the edges and the centre lines, and remembers the screen third
+it was dropped in and its distance from that edge, so it stays put when the window or GUI scale
+changes. "Reset" sends everything home.
+
+**The sidebar** can be dragged in the same editor, and "Mirror Sidebar" flips it for the left side
+of the screen (scores at its left, names ending at its right). "Sidebar Numbers: OFF" on the chat
+page leaves the red scores out and narrows the sidebar to its names. Untouched, the game draws its
+own sidebar; once it is moved, mirrored or without numbers the mod draws it instead, with vanilla's
+measurements (`SidebarLayout`).
+
+**Gameplay** (ION Client > Gameplay...):
+
+- **Zoom.** Hold C (rebindable; left out beside OptiFine on 1.8.9, which has its own on that
+  key). The field of view is divided by the Zoom Level (4x by default), the mouse turns slower
+  by as much, and the wheel zooms further in and out until the key is let go.
+- **Fullbright.** The light map is built with a brightness far past the slider's end; the
+  Brightness setting itself is not touched. Also on the unbound "Fullbright" key.
+- **Toggle Sprint, Toggle Sneak** (1.8.9; 1.21.1 has both in vanilla's Controls).
+
+**Chat & Tab List** (ION Client > Chat & Tab List...):
+
+- **Timestamps**: `[14:05]` in grey in front of every message.
+- **Stack Repeats**: a message that comes several times in a row is shown once, with `[x3]`.
+- **Right-Click Copy** (on by default): a right click on a chat message copies its text.
+- **Name Mention**: the player's name in yellow, optionally with a sound. The echo of what the
+  player just sent does not count.
+- **Ping Numbers**: the tab list shows the ping as a number in place of the bars, in the bars'
+  colour.
+
+The rules live in `common/` (`hud/`, `game/`, `chat/`) and are unit-tested from `mc-1.8.9`
+(`HudLayoutTest`, `IonChatRulesTest`, `IonZoomTest`); each version only draws and hooks. On 1.8.9 the
+hooks are `GameForge` (keys, mouse, the HUD pass) and mixins into `EntityRenderer` (field of view,
+mouse speed, light map), `GuiNewChat`, `GuiChat`, `GuiPlayerTabOverlay` and `GuiIngame`; on 1.21.1
+mixins into `GameRenderer`, `MouseHandler`, `LightTexture`, `Gui`, `ChatComponent`, `ChatScreen` and
+`PlayerTabOverlay`, with the keys added to `Options` the way the feedback key is.
+
+`IONCLIENT_AUTOTEST=hud` opens a flat world with armor, a bow, effects and a sidebar, switches
+everything on and saves `screenshots/ionclient-hud-*.png`: the widgets, the editor, the sidebar
+mirrored and without numbers, the chat, the tab list, the zoom, Fullbright at night and the
+settings pages.
 
 ## Modern textures (1.8.9)
 

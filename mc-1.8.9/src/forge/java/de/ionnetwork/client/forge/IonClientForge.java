@@ -23,6 +23,9 @@ public class IonClientForge {
         FeedbackForge feedback = new FeedbackForge();
         MinecraftForge.EVENT_BUS.register(feedback);
         FMLCommonHandler.instance().bus().register(feedback);
+        GameForge game = new GameForge();
+        MinecraftForge.EVENT_BUS.register(game);
+        FMLCommonHandler.instance().bus().register(game);
     }
 
     /** Moves the chat messages up with the chat input while Steam's keyboard is docked (see GuiChatMixin). */

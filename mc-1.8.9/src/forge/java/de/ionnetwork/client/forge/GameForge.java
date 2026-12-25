@@ -1,0 +1,97 @@
+package de.ionnetwork.client.forge;
+
+import de.ionnetwork.client.game.IonGame;
+import de.ionnetwork.client.game.IonZoom;
+import de.ionnetwork.client.hud.HudEditorScreen;
+import de.ionnetwork.client.hud.IonHud;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraftforge.client.event.MouseEvent;
+import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraftforge.fml.client.FMLClientHandler;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.InputEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import org.lwjgl.input.Keyboard;
+
+/**
+ * The HUD widgets and the gameplay keys on 1.8.9: Zoom (C), Fullbright and Edit HUD Layout (both
+ * unbound), in Controls under "ION Client". The zoom key is left out beside OptiFine, which has
+ * its own on the same key.
+ */
+public final class GameForge {
+
+    private static final String CATEGORY = "ION Client";
+
+    private final KeyBinding zoom;
+    private final KeyBinding fullbright = new KeyBinding("Fullbright", Keyboard.KEY_NONE, CATEGORY);
+    private final KeyBinding editor = new KeyBinding("Edit HUD Layout", Keyboard.KEY_NONE, CATEGORY);
+
+    public GameForge() {
+        zoom = FMLClientHandler.instance().hasOptifine() ? null : new KeyBinding("Zoom", Keyboard.KEY_C, CATEGORY);
+        if (zoom != null) {
+            ClientRegistry.registerKeyBinding(zoom);
+        }
+        ClientRegistry.registerKeyBinding(fullbright);
+        ClientRegistry.registerKeyBinding(editor);
+        IonGame.setZoomAvailable(zoom != null);
+    }
+
+    /** What is held right now: the zoom key, and the keys Toggle Sprint and Toggle Sneak hold. */
+    private void held() {
+        IonZoom.hold(zoom != null && zoom.isKeyDown() && Minecraft.getMinecraft().currentScreen == null);
+        IonGame.holdToggles();
+    }
+
+    @SubscribeEvent
+    public void onTick(TickEvent.ClientTickEvent event) {
+        if (event.phase == TickEvent.Phase.START) {
+            held();
+        }
+    }
+
+    @SubscribeEvent
+    public void onKey(InputEvent.KeyInputEvent event) {
+        held();
+        Minecraft mc = Minecraft.getMinecraft();
+        boolean inWorld = mc.currentScreen == null && mc.thePlayer != null;
+        if (fullbright.isPressed() && inWorld) {
+            IonGame.flipFullbright();
+        }
+        if (editor.isPressed() && inWorld) {
+            mc.displayGuiScreen(new HudEditorScreen(null));
+        }
+    }
+
+    @SubscribeEvent
+    public void onMouseKey(InputEvent.MouseInputEvent event) {
+        held();
+    }
+
+    /** In the world: clicks count for the CPS widget, and the wheel zooms while the zoom key is held. */
+    @SubscribeEvent
+    public void onMouse(MouseEvent event) {
+        if (Minecraft.getMinecraft().currentScreen != null) {
+            return;
+        }
+        if (event.dwheel != 0 && IonZoom.scroll(event.dwheel)) {
+            event.setCanceled(true);
+            return;
+        }
+        if (event.buttonstate) {
+            if (event.button == 0) {
+                IonHud.LEFT_CLICKS.click(System.currentTimeMillis());
+            } else if (event.button == 1) {
+                IonHud.RIGHT_CLICKS.click(System.currentTimeMillis());
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void onHud(RenderGameOverlayEvent.Post event) {
+        if (event.type == RenderGameOverlayEvent.ElementType.ALL) {
+            IonHud.drawInGame(event.resolution.getScaledWidth(), event.resolution.getScaledHeight());
+        }
+    }
+}

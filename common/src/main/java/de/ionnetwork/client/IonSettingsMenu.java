@@ -1,5 +1,9 @@
 package de.ionnetwork.client;
 
+import de.ionnetwork.client.game.IonVisuals;
+import de.ionnetwork.client.hud.HudLayout;
+import de.ionnetwork.client.hud.HudWidget;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -130,6 +134,47 @@ public final class IonSettingsMenu {
         }
     }
 
+    /** A button that opens one of the settings' own pages (see {@link #page}). */
+    public static final class Page extends Item {
+        public final String id;
+        private final String tooltip;
+
+        Page(String label, String id, String tooltip) {
+            super(label);
+            this.id = id;
+            this.tooltip = tooltip;
+        }
+
+        @Override
+        public String tooltip() {
+            return tooltip;
+        }
+    }
+
+    /** A button the version's screen acts on itself, told apart by its id. */
+    public static final class Action extends Item {
+        public final String id;
+        private final String tooltip;
+
+        Action(String label, String id, String tooltip) {
+            super(label);
+            this.id = id;
+            this.tooltip = tooltip;
+        }
+
+        @Override
+        public String tooltip() {
+            return tooltip;
+        }
+    }
+
+    public static final String PAGE_HUD = "hud";
+    public static final String PAGE_GAMEPLAY = "gameplay";
+    public static final String PAGE_CHAT = "chat";
+    public static final String PAGE_VISUALS = "visuals";
+    /** Opens the screen in which the HUD widgets are dragged into place. */
+    public static final String ACTION_HUD_EDITOR = "hud_editor";
+
     private static final String ON = "ON";
     private static final String OFF = "OFF";
     private static final List<String> ON_OFF = Collections.unmodifiableList(Arrays.asList(ON, OFF));
@@ -155,12 +200,201 @@ public final class IonSettingsMenu {
         if (!display.isEmpty()) {
             sections.add(new Section("Display", display.toArray(new Item[0])));
         }
+        sections.add(new Section("Game",
+                new Page("HUD...", PAGE_HUD, "FPS, ping, clicks per second, coordinates, keystrokes, armor and potion "
+                        + "effects on screen, each on its own switch, placed where you drag it. The sidebar can be "
+                        + "moved and mirrored there too."),
+                new Page("Gameplay...", PAGE_GAMEPLAY, "Zoom, full brightness and the sprint and sneak toggles."),
+                new Page("Visuals...", PAGE_VISUALS, "How your own screen is drawn: view bobbing, the fire while you burn, "
+                        + "your name tag in third person, and the sky's time and weather."),
+                new Page("Chat & Tab List...", PAGE_CHAT, "Timestamps, repeated messages, copying, your name in chat, "
+                        + "ping numbers in the tab list and the sidebar's score numbers.")));
         sections.add(new Section("Steam Deck", steamKeyboard(), chatLift()));
         sections.add(new Section("Beta Feedback", feedbackNotices()));
         sections.add(new Section(IonBrand.SERVER_NAME,
                 new Link("Website", IonBrand.WEBSITE),
                 new Link("Discord", IonBrand.DISCORD_INVITE)));
         return sections;
+    }
+
+    /** A page's title, shown after the screen's own ("ION Client · HUD"). */
+    public static String pageTitle(String page) {
+        return PAGE_HUD.equals(page) ? "HUD" : PAGE_GAMEPLAY.equals(page) ? "Gameplay"
+                : PAGE_VISUALS.equals(page) ? "Visuals" : "Chat & Tab List";
+    }
+
+    /**
+     * The sections of one of the pages the main screen's "Game" buttons open.
+     *
+     * @param legacy whether this is 1.8.9, which gets what later versions have in vanilla (the sprint and
+     *               sneak toggles)
+     * @param zoom   whether this mod's zoom key exists (not beside OptiFine, which brings its own)
+     */
+    public static List<Section> page(String page, boolean legacy, boolean zoom) {
+        List<Section> sections = new ArrayList<>();
+        if (PAGE_HUD.equals(page)) {
+            List<Item> widgets = new ArrayList<>();
+            for (HudWidget widget : HudWidget.values()) {
+                if (!widget.builtIn() && (legacy || !widget.legacyOnly)) {
+                    widgets.add(toggle(widget.label, widget.tooltip, true, false,
+                            () -> HudLayout.on(widget), on -> HudLayout.setOn(widget, on)));
+                }
+            }
+            sections.add(new Section("Widgets", widgets.toArray(new Item[0])));
+            sections.add(new Section("Layout",
+                    new Action("Edit Layout...", ACTION_HUD_EDITOR,
+                            "Drag the widgets that are switched on, and the server's sidebar, to where you want them."),
+                    toggle("Mirror Sidebar", "Flips the sidebar for the left side of the screen: the scores at its left, "
+                            + "the names ending at its right. Move it there in Edit Layout.", true, false,
+                            IonSettings::sidebarMirrored, IonSettings::setSidebarMirrored)));
+        } else if (PAGE_GAMEPLAY.equals(page)) {
+            if (zoom) {
+                sections.add(new Section("Zoom", zoomLevel(), toggle("Scroll to Zoom",
+                        "While you hold the zoom key, the mouse wheel zooms further in and back out instead of "
+                                + "changing the hotbar slot.", true, false, IonSettings::zoomScroll, IonSettings::setZoomScroll)));
+            }
+            sections.add(new Section("View", toggle("Fullbright", "Draws the world at full brightness, however dark it is. "
+                    + "The Fullbright key (unbound, see Controls) switches it too.", true, false,
+                    IonSettings::fullbright, IonSettings::setFullbright)));
+            if (legacy) {
+                sections.add(new Section("Movement",
+                        toggle("Toggle Sprint", "A press of the sprint key keeps you sprinting until you press it again.",
+                                true, false, IonSettings::toggleSprint, IonSettings::setToggleSprint),
+                        toggle("Toggle Sneak", "A press of the sneak key keeps you sneaking until you press it again.",
+                                true, false, IonSettings::toggleSneak, IonSettings::setToggleSneak)));
+            }
+        } else if (PAGE_VISUALS.equals(page)) {
+            sections.addAll(visuals(legacy));
+        } else {
+            sections.add(new Section("Chat",
+                    toggle("Timestamps", "Starts every chat message with the time it arrived.", true, false,
+                            IonSettings::chatTimestamps, IonSettings::setChatTimestamps),
+                    toggle("Stack Repeats", "Shows a message that comes several times in a row once, with a count.",
+                            true, false, IonSettings::chatStacking, IonSettings::setChatStacking),
+                    toggle("Right-Click Copy", "A right click on a chat message copies its text.", true, false,
+                            IonSettings::chatCopy, IonSettings::setChatCopy),
+                    mention()));
+            sections.add(new Section("Tab List & Sidebar",
+                    toggle("Ping Numbers", "Shows each player's ping in the tab list as a number instead of bars.",
+                            true, false, IonSettings::tabPing, IonSettings::setTabPing),
+                    toggle("Sidebar Numbers", "The red score numbers at the right of the sidebar.", true, false,
+                            () -> !IonSettings.hideScoreNumbers(), on -> IonSettings.setHideScoreNumbers(!on))));
+        }
+        return sections;
+    }
+
+    /**
+     * The Visuals page. 1.8.9 gets three options more, for what later versions have in vanilla's own
+     * settings: Menu Background Blur, FOV Effects and Damage Tilt.
+     */
+    private static List<Section> visuals(boolean legacy) {
+        List<Item> view = new ArrayList<>();
+        if (legacy) {
+            view.add(toggle("Menu Blur", "Blurs the world behind inventories and menus, as newer Minecraft versions do.",
+                    true, false, IonVisuals::menuBlur, IonVisuals::setMenuBlur));
+        }
+        view.add(toggle("Minimal Bobbing", "With View Bobbing on (see Video Settings), only your hand sways as you "
+                + "walk; the world stays still.", true, false, IonVisuals::minimalBobbing, IonVisuals::setMinimalBobbing));
+        if (legacy) {
+            view.add(toggle("Dynamic FOV", "The field of view widening when you sprint, fly or have a speed effect. "
+                    + "OFF keeps it still; drawing a bow still zooms in.", true, false,
+                    IonVisuals::dynamicFov, IonVisuals::setDynamicFov));
+            view.add(toggle("Damage Tilt", "The camera's jolt when you take damage.", true, false,
+                    IonVisuals::damageTilt, IonVisuals::setDamageTilt));
+        }
+        view.add(toggle("Low Fire", "Draws the flames that cover the screen while you burn lower, so they hide less "
+                + "of it.", true, false, IonVisuals::lowFire, IonVisuals::setLowFire));
+        view.add(toggle("Own Name Tag", "Shows your name tag over your own head in third person (F5).", true, false,
+                IonVisuals::ownNameTag, IonVisuals::setOwnNameTag));
+
+        List<String> times = Collections.unmodifiableList(Arrays.asList("Server", "Sunrise", "Day", "Sunset", "Night"));
+        Choice time = new Choice("Time of Day", "The time of day your sky shows. Only what you see changes; the "
+                + "server's clock runs on.", true, false) {
+            @Override
+            public List<String> values() {
+                return times;
+            }
+
+            @Override
+            public int selected() {
+                int index = IonVisuals.TIMES.indexOf(IonVisuals.time());
+                return index < 0 ? 0 : index;
+            }
+
+            @Override
+            public void select(int index) {
+                IonVisuals.setTime(IonVisuals.TIMES.get(index));
+            }
+        };
+        List<String> weathers = Collections.unmodifiableList(Arrays.asList("Server", "Clear"));
+        Choice weather = new Choice("Weather", "Clear leaves out rain and snow, and the dark sky that comes with them, "
+                + "on your screen only.", true, false) {
+            @Override
+            public List<String> values() {
+                return weathers;
+            }
+
+            @Override
+            public int selected() {
+                return IonVisuals.clearWeather() ? 1 : 0;
+            }
+
+            @Override
+            public void select(int index) {
+                IonVisuals.setClearWeather(index == 1);
+            }
+        };
+        return Arrays.asList(new Section("View", view.toArray(new Item[0])), new Section("Sky", time, weather));
+    }
+
+    private static final List<Integer> ZOOM_LEVELS = Collections.unmodifiableList(Arrays.asList(2, 3, 4, 5, 6, 8, 10));
+
+    private static Choice zoomLevel() {
+        List<String> values = new ArrayList<>();
+        for (int level : ZOOM_LEVELS) {
+            values.add(level + "x");
+        }
+        List<String> names = Collections.unmodifiableList(values);
+        return new Choice("Zoom Level", "How far the zoom key (C, see Controls) zooms in while you hold it.", true, false) {
+            @Override
+            public List<String> values() {
+                return names;
+            }
+
+            @Override
+            public int selected() {
+                int index = ZOOM_LEVELS.indexOf(IonSettings.zoomLevel());
+                return index < 0 ? ZOOM_LEVELS.indexOf(4) : index;
+            }
+
+            @Override
+            public void select(int index) {
+                IonSettings.setZoomLevel(ZOOM_LEVELS.get(index));
+            }
+        };
+    }
+
+    private static Choice mention() {
+        List<String> keys = Arrays.asList(IonSettings.MENTION_OFF, IonSettings.MENTION_HIGHLIGHT, IonSettings.MENTION_SOUND);
+        List<String> values = Collections.unmodifiableList(Arrays.asList(OFF, "Highlight", "Highlight + Sound"));
+        return new Choice("Name Mention", "When a chat message names you: your name in yellow, and a sound if you like.",
+                true, false) {
+            @Override
+            public List<String> values() {
+                return values;
+            }
+
+            @Override
+            public int selected() {
+                int index = keys.indexOf(IonSettings.chatMention());
+                return index < 0 ? 0 : index;
+            }
+
+            @Override
+            public void select(int index) {
+                IonSettings.setChatMention(keys.get(index));
+            }
+        };
     }
 
     private static Choice panorama() {
@@ -371,6 +605,9 @@ public final class IonSettingsMenu {
         if (contentHeight(sections) > bandHeight) {
             sections = folded(sections);
         }
+        if (contentHeight(sections) > bandHeight) {
+            return flat(sections, screenWidth, bandTop, bandHeight);
+        }
         int contentHeight = contentHeight(sections);
         int y = bandTop + Math.max(SECTION_GAP, (bandHeight - contentHeight) / 2);
         int left = screenWidth / 2 - BUTTON_WIDTH - COLUMN_GAP / 2;
@@ -386,6 +623,25 @@ public final class IonSettingsMenu {
                         y + row * ROW_HEIGHT, BUTTON_WIDTH));
             }
             y += rows(section) * ROW_HEIGHT + SECTION_GAP;
+        }
+        return layout;
+    }
+
+    /**
+     * For a screen too short even for the folded sections: every button in one grid, without the
+     * headings.
+     */
+    private static Layout flat(List<Section> sections, int screenWidth, int bandTop, int bandHeight) {
+        List<Item> items = new ArrayList<>();
+        for (Section section : sections) {
+            items.addAll(section.items);
+        }
+        int height = (items.size() + 1) / 2 * ROW_HEIGHT - (ROW_HEIGHT - BUTTON_HEIGHT);
+        int y = bandTop + Math.max(SECTION_GAP, (bandHeight - height) / 2);
+        int left = screenWidth / 2 - BUTTON_WIDTH - COLUMN_GAP / 2;
+        Layout layout = new Layout();
+        for (int i = 0; i < items.size(); i++) {
+            layout.slots.add(new Slot(items.get(i), left + i % 2 * (BUTTON_WIDTH + COLUMN_GAP), y + i / 2 * ROW_HEIGHT, BUTTON_WIDTH));
         }
         return layout;
     }

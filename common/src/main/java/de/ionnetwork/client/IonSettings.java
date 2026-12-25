@@ -4,6 +4,8 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import de.ionnetwork.client.game.IonVisuals;
+import de.ionnetwork.client.hud.HudLayout;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -35,6 +37,13 @@ public final class IonSettings {
     /** {@link #panorama()} value: Minecraft's own panorama. */
     public static final String VANILLA_PANORAMA = "vanilla";
 
+    /** {@link #chatMention()} value: messages that name the player are left as they are. */
+    public static final String MENTION_OFF = "off";
+    /** {@link #chatMention()} value: the player's name is shown in yellow. */
+    public static final String MENTION_HIGHLIGHT = "highlight";
+    /** {@link #chatMention()} value: the name in yellow, and a sound. */
+    public static final String MENTION_SOUND = "sound";
+
     private static volatile File file;
     private static volatile String panorama = RANDOM_PANORAMA;
     private static volatile boolean showCoins = true;
@@ -45,8 +54,128 @@ public final class IonSettings {
     private static volatile int chatLift = 60;
     private static volatile boolean feedbackNotices = true;
     private static volatile boolean feedbackMarkers = true;
+    private static volatile int zoomLevel = 4;
+    private static volatile boolean zoomScroll = true;
+    private static volatile boolean fullbright;
+    private static volatile boolean toggleSprint;
+    private static volatile boolean toggleSneak;
+    private static volatile boolean chatTimestamps;
+    private static volatile boolean chatStacking;
+    private static volatile boolean chatCopy = true;
+    private static volatile String chatMention = MENTION_OFF;
+    private static volatile boolean tabPing;
+    private static volatile boolean hideScoreNumbers;
+    private static volatile boolean sidebarMirrored;
 
     private IonSettings() {
+    }
+
+    /** Whether the sidebar is drawn mirrored: the scores at its left, the names ending at its right. */
+    public static boolean sidebarMirrored() {
+        return sidebarMirrored;
+    }
+
+    public static void setSidebarMirrored(boolean value) {
+        sidebarMirrored = value;
+    }
+
+    /** How many times the zoom key magnifies when it is pressed (the wheel changes it while held). */
+    public static int zoomLevel() {
+        return zoomLevel;
+    }
+
+    public static void setZoomLevel(int value) {
+        zoomLevel = value;
+    }
+
+    /** Whether the mouse wheel zooms in and out while the zoom key is held. */
+    public static boolean zoomScroll() {
+        return zoomScroll;
+    }
+
+    public static void setZoomScroll(boolean value) {
+        zoomScroll = value;
+    }
+
+    /** Whether the world is drawn at full brightness, whatever its light level. */
+    public static boolean fullbright() {
+        return fullbright;
+    }
+
+    public static void setFullbright(boolean value) {
+        fullbright = value;
+    }
+
+    /** 1.8.9 only: whether a press of the sprint key keeps it held until the next press. */
+    public static boolean toggleSprint() {
+        return toggleSprint;
+    }
+
+    public static void setToggleSprint(boolean value) {
+        toggleSprint = value;
+    }
+
+    /** 1.8.9 only: whether a press of the sneak key keeps it held until the next press. */
+    public static boolean toggleSneak() {
+        return toggleSneak;
+    }
+
+    public static void setToggleSneak(boolean value) {
+        toggleSneak = value;
+    }
+
+    /** Whether chat messages start with the time they arrived. */
+    public static boolean chatTimestamps() {
+        return chatTimestamps;
+    }
+
+    public static void setChatTimestamps(boolean value) {
+        chatTimestamps = value;
+    }
+
+    /** Whether a message repeated in a row is shown once, with a count. */
+    public static boolean chatStacking() {
+        return chatStacking;
+    }
+
+    public static void setChatStacking(boolean value) {
+        chatStacking = value;
+    }
+
+    /** Whether a right click on a chat message copies it. */
+    public static boolean chatCopy() {
+        return chatCopy;
+    }
+
+    public static void setChatCopy(boolean value) {
+        chatCopy = value;
+    }
+
+    /** {@link #MENTION_OFF}, {@link #MENTION_HIGHLIGHT} or {@link #MENTION_SOUND}. */
+    public static String chatMention() {
+        return chatMention;
+    }
+
+    public static void setChatMention(String value) {
+        chatMention = value;
+    }
+
+    /** Whether the tab list shows each player's ping as a number instead of bars. */
+    public static boolean tabPing() {
+        return tabPing;
+    }
+
+    public static void setTabPing(boolean value) {
+        tabPing = value;
+    }
+
+    /** Whether the sidebar's score numbers are left out. */
+    public static boolean hideScoreNumbers() {
+        return hideScoreNumbers;
+    }
+
+    public static void setHideScoreNumbers(boolean value) {
+        hideScoreNumbers = value;
     }
 
     /** {@link #RANDOM_PANORAMA}, {@link #VANILLA_PANORAMA} or one of {@link IonPanoramas#SETS}. */
@@ -165,6 +294,20 @@ public final class IonSettings {
         chatLift = integer(json, "chatLift", chatLift);
         feedbackNotices = bool(json, "feedbackNotices", feedbackNotices);
         feedbackMarkers = bool(json, "feedbackMarkers", feedbackMarkers);
+        zoomLevel = Math.max(2, Math.min(integer(json, "zoomLevel", zoomLevel), 20));
+        zoomScroll = bool(json, "zoomScroll", zoomScroll);
+        fullbright = bool(json, "fullbright", fullbright);
+        toggleSprint = bool(json, "toggleSprint", toggleSprint);
+        toggleSneak = bool(json, "toggleSneak", toggleSneak);
+        chatTimestamps = bool(json, "chatTimestamps", chatTimestamps);
+        chatStacking = bool(json, "chatStacking", chatStacking);
+        chatCopy = bool(json, "chatCopy", chatCopy);
+        chatMention = string(json, "chatMention", chatMention);
+        tabPing = bool(json, "tabPing", tabPing);
+        hideScoreNumbers = bool(json, "hideScoreNumbers", hideScoreNumbers);
+        sidebarMirrored = bool(json, "sidebarMirrored", sidebarMirrored);
+        HudLayout.read(json);
+        IonVisuals.read(json);
     }
 
     /** Writes the settings back to the file {@link #load} read. Does nothing before that. */
@@ -183,6 +326,20 @@ public final class IonSettings {
         json.addProperty("chatLift", chatLift);
         json.addProperty("feedbackNotices", feedbackNotices);
         json.addProperty("feedbackMarkers", feedbackMarkers);
+        json.addProperty("zoomLevel", zoomLevel);
+        json.addProperty("zoomScroll", zoomScroll);
+        json.addProperty("fullbright", fullbright);
+        json.addProperty("toggleSprint", toggleSprint);
+        json.addProperty("toggleSneak", toggleSneak);
+        json.addProperty("chatTimestamps", chatTimestamps);
+        json.addProperty("chatStacking", chatStacking);
+        json.addProperty("chatCopy", chatCopy);
+        json.addProperty("chatMention", chatMention);
+        json.addProperty("tabPing", tabPing);
+        json.addProperty("hideScoreNumbers", hideScoreNumbers);
+        json.addProperty("sidebarMirrored", sidebarMirrored);
+        HudLayout.write(json);
+        IonVisuals.write(json);
 
         File dir = target.getParentFile();
         if (dir != null && !dir.isDirectory() && !dir.mkdirs()) {

@@ -9,6 +9,7 @@ import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.IonSteamKeyboard;
 import de.ionnetwork.client.mixin.AbstractContainerScreenAccessor;
 import de.ionnetwork.client.mixin.BossHealthOverlayAccessor;
+import de.ionnetwork.client.chat.IonChatRules;
 import de.ionnetwork.client.mixin.ChatComponentAccessor;
 import de.ionnetwork.client.mixin.GuiAccessor;
 import de.ionnetwork.client.mixin.PlayerTabOverlayAccessor;
@@ -397,7 +398,8 @@ public final class FeedbackGame {
         }
         GuiMessage hit = messages.get(message);
         // A line already carrying our " ✎#12" is about the line, not the mark.
-        String text = FeedbackText.plain(hit.content().getString()).replaceFirst(FeedbackMarks.PEN, "");
+        // Nor about the timestamp and repeat count the chat additions put around it.
+        String text = IonChatRules.undecorate(FeedbackText.plain(hit.content().getString())).replaceFirst(FeedbackMarks.PEN, "");
         JsonObject data = new JsonObject();
         data.addProperty("text", text);
         data.addProperty("formatted", legacy(hit.content()));

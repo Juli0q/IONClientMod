@@ -14,6 +14,10 @@ public interface GuiNewChatAccessor {
     @Accessor("drawnChatLines")
     List<ChatLine> ionclient$drawnLines();
 
+    /** The messages themselves, unwrapped, newest first: what a right click copies. */
+    @Accessor("chatLines")
+    List<ChatLine> ionclient$messages();
+
     @Accessor("scrollPos")
     int ionclient$scrollPos();
 }
