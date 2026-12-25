@@ -21,6 +21,7 @@ public class IonVisualsTest {
         IonVisuals.setMenuBlur(false);
         IonVisuals.setMinimalBobbing(false);
         IonVisuals.setDynamicFov(true);
+        IonVisuals.setFovStrength(100);
         IonVisuals.setDamageTilt(true);
         IonVisuals.setLowFire(false);
         IonVisuals.setOwnNameTag(false);
@@ -34,6 +35,7 @@ public class IonVisualsTest {
         IonVisuals.setMenuBlur(true);
         IonVisuals.setMinimalBobbing(true);
         IonVisuals.setDynamicFov(false);
+        IonVisuals.setFovStrength(40);
         IonVisuals.setDamageTilt(false);
         IonVisuals.setLowFire(true);
         IonVisuals.setOwnNameTag(true);
@@ -49,6 +51,7 @@ public class IonVisualsTest {
         assertTrue(IonVisuals.menuBlur());
         assertTrue(IonVisuals.minimalBobbing());
         assertFalse(IonVisuals.dynamicFov());
+        assertEquals(40, IonVisuals.fovStrength());
         assertFalse(IonVisuals.damageTilt());
         assertTrue(IonVisuals.lowFire());
         assertTrue(IonVisuals.itemPhysics());
@@ -64,6 +67,7 @@ public class IonVisualsTest {
         assertFalse(IonVisuals.menuBlur());
         assertFalse(IonVisuals.minimalBobbing());
         assertTrue(IonVisuals.dynamicFov());
+        assertEquals(100, IonVisuals.fovStrength());
         assertTrue(IonVisuals.damageTilt());
         assertFalse(IonVisuals.lowFire());
         assertFalse(IonVisuals.ownNameTag());
@@ -77,12 +81,25 @@ public class IonVisualsTest {
         JsonObject visuals = new JsonObject();
         visuals.addProperty("lowFire", "yes");
         visuals.addProperty("time", "teatime");
+        visuals.addProperty("fovStrength", 900);
         visuals.addProperty("ownNameTag", true);
         IonVisuals.read(settings(visuals));
 
         assertFalse(IonVisuals.lowFire());
+        assertEquals(100, IonVisuals.fovStrength());
         assertEquals(IonVisuals.TIME_SERVER, IonVisuals.time());
         assertTrue(IonVisuals.ownNameTag());
+    }
+
+    @Test
+    public void fovStrengthScalesMovementButNotTheBow() {
+        assertEquals(1.5F, IonVisuals.fovModifier(1.5F, 1.0F), 0.0F);
+        IonVisuals.setFovStrength(50);
+        assertEquals(1.25F, IonVisuals.fovModifier(1.5F, 1.0F), 1.0E-5F);
+        assertEquals(0.85F, IonVisuals.fovModifier(0.85F, 0.85F), 1.0E-5F);
+        assertEquals(1.25F * 0.85F, IonVisuals.fovModifier(1.5F * 0.85F, 0.85F), 1.0E-5F);
+        IonVisuals.setDynamicFov(false);
+        assertEquals(0.85F, IonVisuals.fovModifier(1.5F * 0.85F, 0.85F), 0.0F);
     }
 
     @Test
@@ -105,9 +122,10 @@ public class IonVisualsTest {
 
         assertTrue(legacy.containsAll(modern));
         legacy.removeAll(modern);
-        assertEquals(3, legacy.size());
+        assertEquals(4, legacy.size());
         assertTrue(legacy.contains("Menu Blur"));
         assertTrue(legacy.contains("Dynamic FOV"));
+        assertTrue(legacy.contains("FOV Strength"));
         assertTrue(legacy.contains("Damage Tilt"));
         assertTrue(modern.contains("Minimal Bobbing"));
         assertTrue(modern.contains("Time of Day"));
@@ -127,6 +145,7 @@ public class IonVisualsTest {
         assertTrue(IonVisuals.menuBlur());
         assertTrue(IonVisuals.minimalBobbing());
         assertFalse(IonVisuals.dynamicFov());
+        assertEquals(90, IonVisuals.fovStrength());
         assertFalse(IonVisuals.damageTilt());
         assertTrue(IonVisuals.lowFire());
         assertTrue(IonVisuals.itemPhysics());

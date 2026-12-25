@@ -324,7 +324,7 @@ public final class IonSettingsMenu {
     }
 
     /**
-     * The Visuals page. 1.8.9 gets three options more, for what later versions have in vanilla's own
+     * The Visuals page. 1.8.9 gets four options more, for what later versions have in vanilla's own
      * settings: Menu Background Blur, FOV Effects and Damage Tilt.
      */
     private static List<Section> visuals(boolean legacy) {
@@ -339,6 +339,7 @@ public final class IonSettingsMenu {
             view.add(toggle("Dynamic FOV", "The field of view widening when you sprint, fly or have a speed effect. "
                     + "OFF keeps it still; drawing a bow still zooms in.", true, false,
                     IonVisuals::dynamicFov, IonVisuals::setDynamicFov));
+            view.add(fovStrength());
             view.add(toggle("Damage Tilt", "The camera's jolt when you take damage.", true, false,
                     IonVisuals::damageTilt, IonVisuals::setDamageTilt));
         }
@@ -388,6 +389,31 @@ public final class IonSettingsMenu {
             }
         };
         return Arrays.asList(new Section("View", view.toArray(new Item[0])), new Section("Sky", time, weather));
+    }
+
+    private static Choice fovStrength() {
+        List<String> values = new ArrayList<>();
+        for (int percent : IonVisuals.FOV_STRENGTHS) {
+            values.add(percent + "%");
+        }
+        List<String> names = Collections.unmodifiableList(values);
+        return new Choice("FOV Strength", "How far Dynamic FOV changes the field of view when you sprint, fly or have a "
+                + "speed effect. 100% is Minecraft's own amount; shift-click goes back up.", true, false) {
+            @Override
+            public List<String> values() {
+                return names;
+            }
+
+            @Override
+            public int selected() {
+                return Math.max(0, IonVisuals.FOV_STRENGTHS.indexOf(IonVisuals.fovStrength()));
+            }
+
+            @Override
+            public void select(int index) {
+                IonVisuals.setFovStrength(IonVisuals.FOV_STRENGTHS.get(index));
+            }
+        };
     }
 
     private static final List<Integer> ZOOM_LEVELS = Collections.unmodifiableList(Arrays.asList(2, 3, 4, 5, 6, 8, 10));

@@ -31,9 +31,14 @@ public final class IonVisuals {
     /** How far the first-person fire is moved down, in the units its quads are drawn in (1 is the screen's height). */
     public static final float LOW_FIRE_DROP = 0.3F;
 
+    /** Every {@link #fovStrength()} value in percent, in the order the settings screen cycles through them. */
+    public static final List<Integer> FOV_STRENGTHS = Collections.unmodifiableList(
+            Arrays.asList(100, 90, 80, 70, 60, 50, 40, 30, 20, 10));
+
     private static volatile boolean menuBlur;
     private static volatile boolean minimalBobbing;
     private static volatile boolean dynamicFov = true;
+    private static volatile int fovStrength = 100;
     private static volatile boolean damageTilt = true;
     private static volatile boolean lowFire;
     private static volatile boolean ownNameTag;
@@ -69,6 +74,31 @@ public final class IonVisuals {
 
     public static void setDynamicFov(boolean value) {
         dynamicFov = value;
+    }
+
+    /** 1.8.9 only: how much of the game's own change of the field of view is kept, in percent; one of {@link #FOV_STRENGTHS}. */
+    public static int fovStrength() {
+        return fovStrength;
+    }
+
+    public static void setFovStrength(int percent) {
+        fovStrength = FOV_STRENGTHS.contains(percent) ? percent : 100;
+    }
+
+    /**
+     * The factor the field of view is multiplied by, after Dynamic FOV and its strength.
+     *
+     * @param vanilla the game's own factor, from movement and the bow together
+     * @param bow     the bow's part of it (1 when none is drawn), which is always kept whole
+     */
+    public static float fovModifier(float vanilla, float bow) {
+        if (!dynamicFov) {
+            return bow;
+        }
+        if (fovStrength == 100) {
+            return vanilla;
+        }
+        return bow * (1.0F + (vanilla / bow - 1.0F) * fovStrength / 100.0F);
     }
 
     /** 1.8.9 only: whether the camera tilts when the player is hurt. */
@@ -156,6 +186,10 @@ public final class IonVisuals {
         menuBlur = flag(json, "menuBlur", menuBlur);
         minimalBobbing = flag(json, "minimalBobbing", minimalBobbing);
         dynamicFov = flag(json, "dynamicFov", dynamicFov);
+        JsonElement savedStrength = json.get("fovStrength");
+        if (savedStrength != null && savedStrength.isJsonPrimitive() && savedStrength.getAsJsonPrimitive().isNumber()) {
+            setFovStrength(savedStrength.getAsInt());
+        }
         damageTilt = flag(json, "damageTilt", damageTilt);
         lowFire = flag(json, "lowFire", lowFire);
         ownNameTag = flag(json, "ownNameTag", ownNameTag);
@@ -173,6 +207,7 @@ public final class IonVisuals {
         json.addProperty("menuBlur", menuBlur);
         json.addProperty("minimalBobbing", minimalBobbing);
         json.addProperty("dynamicFov", dynamicFov);
+        json.addProperty("fovStrength", fovStrength);
         json.addProperty("damageTilt", damageTilt);
         json.addProperty("lowFire", lowFire);
         json.addProperty("ownNameTag", ownNameTag);

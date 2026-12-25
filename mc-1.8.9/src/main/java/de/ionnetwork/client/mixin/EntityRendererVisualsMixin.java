@@ -56,19 +56,17 @@ public abstract class EntityRendererVisualsMixin {
     }
 
     /**
-     * With Dynamic FOV off, speed, sprinting and flying no longer widen the view. The bow still
-     * narrows it as it is drawn, by vanilla's own curve.
+     * Dynamic FOV and FOV Strength: how far speed, sprinting and flying change the view. The bow
+     * always narrows it in full as it is drawn, by vanilla's own curve.
      */
     @Redirect(method = "updateFovModifierHand",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/AbstractClientPlayer;getFovModifier()F"))
     private float ionclient$dynamicFov(AbstractClientPlayer player) {
-        if (IonVisuals.dynamicFov()) {
-            return player.getFovModifier();
-        }
+        float bow = 1.0F;
         if (player.isUsingItem() && player.getItemInUse() != null && player.getItemInUse().getItem() == Items.bow) {
             float drawn = Math.min(player.getItemInUseDuration() / 20.0F, 1.0F);
-            return 1.0F - drawn * drawn * 0.15F;
+            bow = 1.0F - drawn * drawn * 0.15F;
         }
-        return 1.0F;
+        return IonVisuals.fovModifier(player.getFovModifier(), bow);
     }
 }
