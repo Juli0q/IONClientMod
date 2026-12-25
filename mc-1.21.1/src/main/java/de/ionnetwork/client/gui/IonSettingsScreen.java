@@ -6,9 +6,11 @@ import de.ionnetwork.client.IonSettings;
 import de.ionnetwork.client.IonSettingsMenu;
 import de.ionnetwork.client.hud.HudEditorScreen;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -23,6 +25,10 @@ import java.util.List;
  * ION Client's settings, opened from the "ION Client..." button in Options (or the loader's mod
  * list), and each of the pages its "Game" buttons open. Laid out by {@link IonSettingsMenu}; saved
  * when the screen closes, like vanilla's options.
+ *
+ * <p>When the options do not fit between header and footer they scroll, by mouse wheel, by moving
+ * the keyboard focus or with the scrollbar. The buttons are plain widgets that are moved and clipped
+ * to the band, so the screen draws them itself and keeps clicks outside the band away from them.
  */
 public class IonSettingsScreen extends Screen {
 
@@ -34,6 +40,14 @@ public class IonSettingsScreen extends Screen {
     /** The page shown, or null for the main screen. */
     private final String page;
     private IonSettingsMenu.Layout layout;
+    /** The option buttons, in the order of the layout's slots. */
+    private final List<AbstractWidget> options = new ArrayList<>();
+    private Button done;
+    /** How far the options are scrolled up; survives the screen being laid out again. */
+    private int scroll;
+    private boolean draggingThumb;
+    /** Where on the thumb the mouse holds it, from its top edge. */
+    private int thumbGrab;
 
     public IonSettingsScreen(Screen parent) {
         this(parent, null);
@@ -49,27 +63,108 @@ public class IonSettingsScreen extends Screen {
     protected void init() {
         layout = IonSettingsMenu.layout(page == null ? IonSettingsMenu.sections(0, false) : IonSettingsMenu.page(page, false, true),
                 width, height);
+        options.clear();
+        draggingThumb = false;
         for (IonSettingsMenu.Slot slot : layout.slots) {
+            AbstractWidget option;
             if (slot.item instanceof IonSettingsMenu.Choice) {
-                addRenderableWidget(cycleButton((IonSettingsMenu.Choice) slot.item, slot));
+                option = cycleButton((IonSettingsMenu.Choice) slot.item, slot);
             } else if (slot.item instanceof IonSettingsMenu.Link) {
                 IonSettingsMenu.Link link = (IonSettingsMenu.Link) slot.item;
-                addRenderableWidget(Button.builder(Component.literal(link.label), ConfirmLinkScreen.confirmLink(this, link.url, true))
+                option = Button.builder(Component.literal(link.label), ConfirmLinkScreen.confirmLink(this, link.url, true))
                         .tooltip(Tooltip.create(Component.literal(link.tooltip())))
                         .bounds(slot.x, slot.y, slot.width, IonSettingsMenu.BUTTON_HEIGHT)
-                        .build());
+                        .build();
             } else if (slot.item instanceof IonSettingsMenu.Page) {
                 String id = ((IonSettingsMenu.Page) slot.item).id;
-                addRenderableWidget(opener(slot, () -> new IonSettingsScreen(this, id)));
+                option = opener(slot, () -> new IonSettingsScreen(this, id));
             } else if (slot.item instanceof IonSettingsMenu.Action
                     && IonSettingsMenu.ACTION_HUD_EDITOR.equals(((IonSettingsMenu.Action) slot.item).id)) {
-                addRenderableWidget(opener(slot, () -> new HudEditorScreen(this)));
+                option = opener(slot, () -> new HudEditorScreen(this));
+            } else {
+                throw new IllegalStateException("No button for the setting " + slot.item.label);
             }
+            // Not a renderable: render() draws the options itself, clipped to the band.
+            options.add(addWidget(option));
         }
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
+        done = addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
                 .bounds(width / 2 - IonSettingsMenu.DONE_WIDTH / 2, IonSettingsMenu.doneY(height), IonSettingsMenu.DONE_WIDTH,
                         IonSettingsMenu.BUTTON_HEIGHT)
                 .build());
+        scrollTo(scroll);
+    }
+
+    /** Scrolls the options to {@code target} pixels, or as near as they go. */
+    public void scrollTo(int target) {
+        scroll = layout.clamp(target);
+        for (int i = 0; i < options.size(); i++) {
+            options.get(i).setY(layout.slots.get(i).y - scroll);
+        }
+    }
+
+    private boolean inBand(double mouseY) {
+        return mouseY >= layout.bandTop && mouseY < layout.bandBottom;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        scrollTo(scroll - (int) Math.round(scrollY * IonSettingsMenu.SCROLL_STEP));
+        return true;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && layout.maxScroll > 0 && inBand(mouseY) && mouseX >= layout.scrollbarX
+                && mouseX < layout.scrollbarX + IonSettingsMenu.SCROLLBAR_WIDTH) {
+            int thumbY = layout.thumbY(scroll);
+            boolean onThumb = mouseY >= thumbY && mouseY < thumbY + layout.thumbHeight();
+            // A click beside the thumb brings its middle there.
+            thumbGrab = onThumb ? (int) mouseY - thumbY : layout.thumbHeight() / 2;
+            draggingThumb = true;
+            scrollTo(layout.scrollAt((int) mouseY - thumbGrab));
+            return true;
+        }
+        if (!inBand(mouseY)) {
+            // An option scrolled half out of the band still reaches under the header or over Done.
+            if (done.mouseClicked(mouseX, mouseY, button)) {
+                setFocused(done);
+                return true;
+            }
+            return false;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (draggingThumb) {
+            scrollTo(layout.scrollAt((int) mouseY - thumbGrab));
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        draggingThumb = false;
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    /** Tab and the arrow keys can reach an option that is scrolled out of sight: bring it back in. */
+    @Override
+    public void setFocused(GuiEventListener focused) {
+        super.setFocused(focused);
+        int index = options.indexOf(focused);
+        if (index < 0 || layout.maxScroll == 0) {
+            return;
+        }
+        int top = layout.slots.get(index).y;
+        int bottom = top + IonSettingsMenu.BUTTON_HEIGHT;
+        if (top - scroll < layout.bandTop + IonSettingsMenu.SECTION_GAP) {
+            scrollTo(top - layout.bandTop - IonSettingsMenu.SECTION_GAP);
+        } else if (bottom - scroll > layout.bandBottom - IonSettingsMenu.SECTION_GAP) {
+            scrollTo(bottom - layout.bandBottom + IonSettingsMenu.SECTION_GAP);
+        }
     }
 
     /** A button that opens another screen, which comes back to this one. */
@@ -131,8 +226,25 @@ public class IonSettingsScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, width / 2, (IonSettingsMenu.HEADER_HEIGHT - font.lineHeight) / 2, 0xFFFFFF);
+
+        // The band's contents, clipped to it; a widget only counts as hovered inside the clip.
+        graphics.enableScissor(0, layout.bandTop, width, layout.bandBottom);
         for (IonSettingsMenu.Heading heading : layout.headings) {
-            graphics.drawString(font, heading.text, heading.x, heading.y, IonSettingsMenu.HEADING_COLOR, true);
+            graphics.drawString(font, heading.text, heading.x, heading.y - scroll, IonSettingsMenu.HEADING_COLOR, true);
+        }
+        for (AbstractWidget option : options) {
+            option.render(graphics, mouseX, mouseY, partialTick);
+        }
+        graphics.disableScissor();
+
+        if (layout.maxScroll > 0) {
+            int barLeft = layout.scrollbarX;
+            int barRight = barLeft + IonSettingsMenu.SCROLLBAR_WIDTH;
+            int thumbTop = layout.thumbY(scroll);
+            int thumbBottom = thumbTop + layout.thumbHeight();
+            graphics.fill(barLeft, layout.bandTop, barRight, layout.bandBottom, IonSettingsMenu.SCROLLBAR_TRACK);
+            graphics.fill(barLeft, thumbTop, barRight, thumbBottom, IonSettingsMenu.SCROLLBAR_THUMB);
+            graphics.fill(barLeft, thumbTop, barRight - 1, thumbBottom - 1, IonSettingsMenu.SCROLLBAR_THUMB_LIGHT);
         }
     }
 }

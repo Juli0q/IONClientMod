@@ -43,11 +43,57 @@ options screens, with "ION" in the logo gradient and a gradient line under the h
 | Desktop Scale | ON / OFF, 1.8.9 only; active under LWJGL3 on a scaled desktop | ON |
 | Modern Textures | ON / OFF, 1.8.9 only; selects the "ION Modern Textures" resource pack | ON |
 
-plus three buttons under "Game" that open pages of their own (HUD, Gameplay, Chat & Tab List, see
-[HUD, zoom and chat](#hud-zoom-and-chat-both-versions)), and links to the website and Discord.
+plus buttons under "Game" that open pages of their own (HUD, Gameplay, Chat & Tab List, see
+[HUD, zoom and chat](#hud-zoom-and-chat-both-versions); Capes, see [Capes](#capes-both-versions)),
+and links to the website and Discord.
 Changes apply right away (the server list on its next load) and are saved to
 `config/ionclient.json` when the screen closes. The wording and layout live in `common/`
 (`IonSettings`, `IonSettingsMenu`); each version only draws them.
+
+A screen too short for the options first folds one-option sections into their neighbours, then
+drops the headings. When even that does not fit, the headings stay and the band between header
+and footer scrolls like one of vanilla's lists: mouse wheel, the scrollbar right of the buttons,
+and the arrow and page keys on 1.8.9 or the keyboard focus on 1.21.1. `IonSettingsMenu` lays
+everything out once and says how far the band scrolls; the screens move their buttons and clip
+them to the band. The pages scroll the same way.
+
+## Capes (both versions)
+
+Players wear the cape they have at OptiFine, LabyMod or MinecraftCapes, on any server and without
+those mods installed. That goes for the players around you and for yourself in third person.
+
+| Service | Asked by | Answer |
+|---------|----------|--------|
+| OptiFine | name: `http://s.optifine.net/capes/<name>.png` | the image, 46x22 or 92x44; 404 without a cape |
+| LabyMod | UUID: `https://dl.labymod.net/capes/<uuid>` | the image, 22x17 or a multiple; 404 without one |
+| MinecraftCapes | UUID: `https://api.minecraftcapes.net/profile/<uuid>` | a profile whose `cape_url` names the image |
+
+None of the three documents an API; these are the addresses their own mods use, as they answered
+in December 2026. They are asked in that order and the first cape found is worn, over the player's
+Minecraft cape. Each service has its own switch (ON by default) on the settings' Capes page.
+
+- **The image.** Vanilla draws a cape from a 64x32 texture. None of the services sends that, but
+  all send its top-left part, so `IonCapeImage` copies the image to the top-left of the smallest
+  64x32-shaped canvas that holds it (HD capes get a larger one, up to 1024x512). An animated
+  MinecraftCapes cape stands still on its first frame.
+- **Who is asked about.** Only players that are drawn, when they are first drawn, and only real
+  accounts: a version 4 UUID and a valid name. NPCs and offline-mode players are skipped. The answer,
+  cape or none, is kept for half an hour (`IonCapeCache`), for at most 512 players. A service that
+  cannot be reached is left alone for a minute, so a dead one does not cost every player in a lobby
+  a timeout.
+- **What is sent.** The player's name or UUID in the address, to the services that are switched on.
+  Nothing about you beyond the request itself.
+- **1.8.9.** `NetworkPlayerInfoMixin` answers the cape layer's question for the texture. With
+  OptiFine installed its own capes are left to it (the switch is locked), and its "Show Capes"
+  turns these off too.
+- **1.21.1.** `AbstractClientPlayerMixin` swaps the cape in the player's skin. An elytra is
+  textured from the cape there; a LabyMod cloak has no elytra part, so the wings keep what the
+  player had.
+- **LabyMod addon.** Not included: LabyMod draws cloaks itself.
+
+`IONCLIENT_AUTOTEST=capes` with `IONCLIENT_DEV_UUID` and `IONCLIENT_DEV_NAME` set to an account
+that has a cape opens a flat world and saves `screenshots/ionclient-autotest-cape.png`, the player
+from behind (and `ionclient-autotest-cape-elytra.png` on 1.21.1).
 
 ## OptiFine and other coremods (1.8.9)
 
@@ -401,10 +447,10 @@ pinned entry is selected.
 With `IONCLIENT_AUTOTEST=1` in the environment the client saves
 `screenshots/ionclient-autotest-title.png` from the main menu, then opens the multiplayer screen
 on its own, waits for the ping, writes `screenshots/ionclient-autotest.png`, then shows Options
-and the ION Client settings (`ionclient-autotest-options.png`, `ionclient-autotest-settings.png`)
-and quits. That is how the displays are checked without a person at the keyboard. Dev sessions are offline and
-have no ION profile, so `IONCLIENT_DEV_UUID` and `IONCLIENT_DEV_NAME` point the coin lookup at
-a real account.
+and the ION Client settings (`ionclient-autotest-options.png`, `ionclient-autotest-settings.png`,
+and scrolled to the end `ionclient-autotest-settings-scrolled.png`) and quits. That is how the displays are checked without a person at the keyboard. Dev sessions are offline and
+have no ION profile, so `IONCLIENT_DEV_UUID` and `IONCLIENT_DEV_NAME` point the coin lookup (and
+the cape lookup for your own player) at a real account.
 
 ### Capturing panoramas
 

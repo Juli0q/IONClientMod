@@ -66,6 +66,9 @@ public final class IonSettings {
     private static volatile boolean tabPing;
     private static volatile boolean hideScoreNumbers;
     private static volatile boolean sidebarMirrored;
+    private static volatile boolean optifineCapes = true;
+    private static volatile boolean labyModCapes = true;
+    private static volatile boolean minecraftCapes = true;
 
     private IonSettings() {
     }
@@ -205,6 +208,33 @@ public final class IonSettings {
         feedbackMarkers = value;
     }
 
+    /** Whether players' OptiFine capes are shown (see {@link de.ionnetwork.client.capes.IonCapeSource}). */
+    public static boolean optifineCapes() {
+        return optifineCapes;
+    }
+
+    public static void setOptifineCapes(boolean value) {
+        optifineCapes = value;
+    }
+
+    /** Whether players' LabyMod cloaks are shown. */
+    public static boolean labyModCapes() {
+        return labyModCapes;
+    }
+
+    public static void setLabyModCapes(boolean value) {
+        labyModCapes = value;
+    }
+
+    /** Whether players' capes from minecraftcapes.net are shown. */
+    public static boolean minecraftCapes() {
+        return minecraftCapes;
+    }
+
+    public static void setMinecraftCapes(boolean value) {
+        minecraftCapes = value;
+    }
+
     /** Whether the main menu shows the ION coin balance. */
     public static boolean showCoins() {
         return showCoins;
@@ -308,6 +338,9 @@ public final class IonSettings {
         sidebarMirrored = bool(json, "sidebarMirrored", sidebarMirrored);
         HudLayout.read(json);
         IonVisuals.read(json);
+        optifineCapes = bool(json, "optifineCapes", optifineCapes);
+        labyModCapes = bool(json, "labyModCapes", labyModCapes);
+        minecraftCapes = bool(json, "minecraftCapes", minecraftCapes);
     }
 
     /** Writes the settings back to the file {@link #load} read. Does nothing before that. */
@@ -340,6 +373,9 @@ public final class IonSettings {
         json.addProperty("sidebarMirrored", sidebarMirrored);
         HudLayout.write(json);
         IonVisuals.write(json);
+        json.addProperty("optifineCapes", optifineCapes);
+        json.addProperty("labyModCapes", labyModCapes);
+        json.addProperty("minecraftCapes", minecraftCapes);
 
         File dir = target.getParentFile();
         if (dir != null && !dir.isDirectory() && !dir.mkdirs()) {

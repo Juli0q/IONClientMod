@@ -41,6 +41,7 @@
     "ModernTexturesMixin",
     "NetHandlerPlayClientMixin",
     "OwnNameTagMixin",
+    "NetworkPlayerInfoMixin",
     "RenderGlobalMixin",
     "RendererLivingEntityMixin",
     "ResourcePackRepositoryMixin",

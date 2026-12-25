@@ -33,8 +33,15 @@ import java.time.format.DateTimeFormatter;
  * {@code -Dionclient.autotest=true} is passed): once the title screen is up it opens the
  * multiplayer screen, waits for the ping, saves {@code screenshots/ionclient-autotest.png}, then
  * shows Options and the ION Client settings ({@code ionclient-autotest-options.png},
- * {@code ionclient-autotest-settings.png}) and quits. Used to eyeball the pinned entry and the
- * settings without a person at the keyboard.
+ * {@code ionclient-autotest-settings.png}, and scrolled to its end
+ * {@code ionclient-autotest-settings-scrolled.png}) and quits. Used to eyeball the pinned entry and
+ * the settings without a person at the keyboard.
+ *
+ * <p>{@code IONCLIENT_AUTOTEST=capes} opens a flat creative world and saves
+ * {@code ionclient-autotest-cape.png}, the player from behind, and
+ * {@code ionclient-autotest-cape-elytra.png}, the same wearing an elytra. The dev session is offline
+ * and has no cape anywhere, so name a real account with {@code IONCLIENT_DEV_UUID} and
+ * {@code IONCLIENT_DEV_NAME}.
  *
  * <p>Panorama capture, inert unless {@code IONCLIENT_PANORAMA=1} is set or a file named
  * {@code ionclient-panorama} exists in the game directory (handy under a launcher): pressing F6
@@ -78,6 +85,9 @@ public abstract class DevAutoTestMixin {
 
     @Unique
     private static final boolean ionclient$FEEDBACK_TEST = "feedback".equals(System.getenv("IONCLIENT_AUTOTEST"));
+
+    @Unique
+    private static final boolean ionclient$CAPES_TEST = "capes".equals(System.getenv("IONCLIENT_AUTOTEST"));
 
     @Unique
     private static volatile String ionclient$sent;
@@ -247,6 +257,10 @@ public abstract class DevAutoTestMixin {
             ionclient$feedbackTest();
             return;
         }
+        if (ionclient$CAPES_TEST) {
+            ionclient$capesTest();
+            return;
+        }
         if (!ionclient$ENABLED) {
             return;
         }
@@ -268,10 +282,74 @@ public abstract class DevAutoTestMixin {
             ionclient$shoot("ionclient-autotest-options.png");
             setScreen(new IonSettingsScreen(screen));
             ionclient$ticksOnScreen = 0;
-        } else if (screen instanceof IonSettingsScreen && ++ionclient$ticksOnScreen == 20) {
-            ionclient$shoot("ionclient-autotest-settings.png");
-            IonClient.LOGGER.info("[autotest] done, quitting");
-            stop();
+        } else if (screen instanceof IonSettingsScreen settings) {
+            ionclient$ticksOnScreen++;
+            if (ionclient$ticksOnScreen == 20) {
+                ionclient$shoot("ionclient-autotest-settings.png");
+                settings.scrollTo(Integer.MAX_VALUE);
+            } else if (ionclient$ticksOnScreen == 30) {
+                ionclient$shoot("ionclient-autotest-settings-scrolled.png");
+                IonClient.LOGGER.info("[autotest] done, quitting");
+                stop();
+            }
+        }
+    }
+
+    @Unique
+    private void ionclient$capesTest() {
+        Minecraft mc = (Minecraft) (Object) this;
+        ionclient$stepTicks++;
+        // Unattended: a window that loses focus must not pause the game under the test's feet.
+        options.pauseOnLostFocus = false;
+        if (ionclient$step >= 1 && screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
+            setScreen(null);
+        }
+        switch (ionclient$step) {
+            case 0 -> {
+                if (screen instanceof TitleScreen && ionclient$stepTicks >= 80) {
+                    ionclient$deleteWorld(new File(gameDirectory, "saves/ionclient-capes"));
+                    net.minecraft.world.level.GameRules rules = new net.minecraft.world.level.GameRules();
+                    rules.getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, null);
+                    rules.getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, null);
+                    rules.getRule(net.minecraft.world.level.GameRules.RULE_WEATHER_CYCLE).set(false, null);
+                    net.minecraft.world.level.LevelSettings settings = new net.minecraft.world.level.LevelSettings("ionclient-capes",
+                            net.minecraft.world.level.GameType.CREATIVE, false, net.minecraft.world.Difficulty.PEACEFUL, true, rules,
+                            net.minecraft.world.level.WorldDataConfiguration.DEFAULT);
+                    mc.createWorldOpenFlows().createFreshLevel("ionclient-capes", settings,
+                            new net.minecraft.world.level.levelgen.WorldOptions(0L, false, false),
+                            registries -> registries.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
+                                    .getHolderOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.FLAT).value().createWorldDimensions(),
+                            screen);
+                    ionclient$next(1);
+                }
+            }
+            case 1 -> {
+                if (player != null && screen == null && ionclient$stepTicks >= 60) {
+                    player.setYRot(0.0F);
+                    player.setXRot(8.0F);
+                    mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+                    options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                    player.connection.sendCommand("time set 6000");
+                    ionclient$next(2);
+                }
+            }
+            case 2 -> {
+                // Long enough for the lookup to come back and the cape to settle on the player's back.
+                if (ionclient$stepTicks >= 120) {
+                    ionclient$shoot("ionclient-autotest-cape.png");
+                    player.connection.sendCommand("item replace entity @p armor.chest with elytra");
+                    ionclient$next(3);
+                }
+            }
+            case 3 -> {
+                if (ionclient$stepTicks >= 40) {
+                    ionclient$shoot("ionclient-autotest-cape-elytra.png");
+                    IonClient.LOGGER.info("[autotest] done, quitting");
+                    stop();
+                }
+            }
+            default -> {
+            }
         }
     }
 

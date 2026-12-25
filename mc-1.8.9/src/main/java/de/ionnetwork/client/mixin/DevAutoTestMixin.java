@@ -54,8 +54,13 @@ import java.io.File;
  * {@code -Dionclient.autotest=true} is passed): once the main menu is up it opens the
  * multiplayer screen, waits for the ping, saves {@code screenshots/ionclient-autotest.png}, then
  * shows Options and the ION Client settings ({@code ionclient-autotest-options.png},
- * {@code ionclient-autotest-settings.png}) and quits. Used to eyeball the pinned entry and the
- * settings without a person at the keyboard.
+ * {@code ionclient-autotest-settings.png}, and scrolled to its end
+ * {@code ionclient-autotest-settings-scrolled.png}) and quits. Used to eyeball the pinned entry and
+ * the settings without a person at the keyboard.
+ *
+ * <p>{@code IONCLIENT_AUTOTEST=capes} opens a flat creative world and saves
+ * {@code ionclient-autotest-cape.png}, the player from behind. The dev session is offline and has no
+ * cape anywhere, so name a real account with {@code IONCLIENT_DEV_UUID} and {@code IONCLIENT_DEV_NAME}.
  *
  * <p>{@code IONCLIENT_AUTOTEST=glow} instead opens a flat creative world, summons a few entities
  * (one behind a wall, one dropped item), puts the player on a red team, raises the 1.9 glowing flag
@@ -118,6 +123,9 @@ public abstract class DevAutoTestMixin {
     private static final boolean ionclient$FEEDBACK_TEST = "feedback".equals(System.getenv("IONCLIENT_AUTOTEST"));
 
     @Unique
+    private static final boolean ionclient$CAPES_TEST = "capes".equals(System.getenv("IONCLIENT_AUTOTEST"));
+
+    @Unique
     private static volatile String ionclient$sent;
 
     @Unique
@@ -149,6 +157,10 @@ public abstract class DevAutoTestMixin {
             ionclient$hudTest();
             return;
         }
+        if (ionclient$CAPES_TEST) {
+            ionclient$capesTest();
+            return;
+        }
         if (!ionclient$ENABLED) {
             return;
         }
@@ -169,10 +181,51 @@ public abstract class DevAutoTestMixin {
             ionclient$shoot("ionclient-autotest-options.png");
             displayGuiScreen(new IonSettingsScreen(currentScreen));
             ionclient$ticksOnScreen = 0;
-        } else if (currentScreen instanceof IonSettingsScreen && ++ionclient$ticksOnScreen == 20) {
-            ionclient$shoot("ionclient-autotest-settings.png");
-            IonClient.LOGGER.info("[autotest] done, quitting");
-            shutdown();
+        } else if (currentScreen instanceof IonSettingsScreen) {
+            ionclient$ticksOnScreen++;
+            if (ionclient$ticksOnScreen == 20) {
+                ionclient$shoot("ionclient-autotest-settings.png");
+                ((IonSettingsScreen) currentScreen).scrollTo(Integer.MAX_VALUE);
+            } else if (ionclient$ticksOnScreen == 30) {
+                ionclient$shoot("ionclient-autotest-settings-scrolled.png");
+                IonClient.LOGGER.info("[autotest] done, quitting");
+                shutdown();
+            }
+        }
+    }
+
+    @Unique
+    private void ionclient$capesTest() {
+        ionclient$glowTicks++;
+        switch (ionclient$glowStep) {
+            case 0:
+                if (currentScreen instanceof GuiMainMenu && ionclient$glowTicks >= 80) {
+                    IonClient.LOGGER.info("[autotest] opening a flat world for the capes test");
+                    launchIntegratedServer("ionclient-autotest", "ionclient-autotest",
+                            new WorldSettings(0L, WorldSettings.GameType.CREATIVE, false, false, WorldType.FLAT).enableCommands());
+                    ionclient$glowStep(1);
+                }
+                break;
+            case 1:
+                if (thePlayer != null && currentScreen == null && ionclient$glowTicks >= 60) {
+                    thePlayer.rotationYaw = 0.0F;
+                    thePlayer.rotationPitch = 8.0F;
+                    gameSettings.thirdPersonView = 1;
+                    thePlayer.sendChatMessage("/time set 6000");
+                    thePlayer.sendChatMessage("/gamerule doDaylightCycle false");
+                    ionclient$glowStep(2);
+                }
+                break;
+            case 2:
+                // Long enough for the lookup to come back and the cape to settle on the player's back.
+                if (ionclient$glowTicks >= 120) {
+                    ionclient$shoot("ionclient-autotest-cape.png");
+                    IonClient.LOGGER.info("[autotest] done, quitting");
+                    shutdown();
+                }
+                break;
+            default:
+                break;
         }
     }
 
