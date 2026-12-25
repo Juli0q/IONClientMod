@@ -80,6 +80,9 @@ public final class IonMenuBlur {
         GlStateManager.matrixMode(GL11.GL_MODELVIEW);
         mc.getFramebuffer().bindFramebuffer(true);
         GlStateManager.enableAlpha();
+        // The passes leave the depth test off. The player in the inventory is drawn next and needs it: without
+        // it the far sides of the model and the cape show through the near ones.
+        GlStateManager.enableDepth();
         GlStateManager.enableTexture2D();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
