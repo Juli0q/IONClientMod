@@ -4,7 +4,6 @@ import de.ionnetwork.client.lib.brigadier.CommandDispatcher;
 import de.ionnetwork.client.lib.brigadier.ParseResults;
 import de.ionnetwork.client.lib.brigadier.StringReader;
 import de.ionnetwork.client.lib.brigadier.context.CommandContextBuilder;
-import de.ionnetwork.client.lib.brigadier.context.StringRange;
 import de.ionnetwork.client.lib.brigadier.context.SuggestionContext;
 import de.ionnetwork.client.lib.brigadier.exceptions.CommandSyntaxException;
 import de.ionnetwork.client.lib.brigadier.suggestion.Suggestion;
@@ -24,7 +23,6 @@ import org.lwjgl.input.Keyboard;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -42,8 +40,8 @@ import java.util.regex.Pattern;
  * <li>A command the server sent in its tree ({@link IonCommands#dispatcher()}) is parsed here and
  *     completed from the tree, asking the server for what only it knows.</li>
  * <li>Any other command, and every command on a server that sent no tree, is completed with 1.8's
- *     own tab completion, which the proxy also answers for its commands. So are command names, to
- *     list the proxy's next to the server's.</li>
+ *     own tab completion ({@link LegacyCompletions}), which the proxy also answers for its commands.
+ *     So are command names, to list the proxy's next to the server's.</li>
  * <li>Chat completes player names from the tab list, as on 1.13.</li>
  * </ul>
  */
@@ -51,7 +49,6 @@ public final class ChatSuggestions {
 
     private static final int FILL = 0xD0000000;
     private static final int MAX_ROWS = 10;
-    private static final long LEGACY_TIMEOUT_MS = 2000;
     private static final Pattern PLAYER_NAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
 
     private final Minecraft mc;
@@ -73,15 +70,17 @@ public final class ChatSuggestions {
     private int usageX;
     private int usageWidth;
 
-    private String legacyText;
-    private CompletableFuture<Suggestions> legacyFuture;
-    private String legacySent;
-    private long legacySentAt;
+    private final LegacyCompletions legacy;
 
     public ChatSuggestions(Minecraft mc, GuiScreen screen) {
         this.mc = mc;
         this.screen = screen;
         this.font = mc.fontRendererObj;
+        this.legacy = new LegacyCompletions(typed -> {
+            if (mc.thePlayer != null) {
+                mc.thePlayer.sendQueue.addToSendQueue(new C14PacketTabComplete(typed));
+            }
+        }, System::currentTimeMillis);
     }
 
     /** The chat screen (re)created its input field. */
@@ -111,6 +110,9 @@ public final class ChatSuggestions {
             lastCursor = cursor;
             update(edited);
         }
+        // After the update, so that what these finish belongs to the input as it is now.
+        legacy.tick();
+        IonCommands.tick(System.currentTimeMillis());
     }
 
     private void update(boolean edited) {
@@ -145,11 +147,13 @@ public final class ChatSuggestions {
             return;
         }
 
+        // Asking below gives up on what was asked before, which then finishes empty: not to be shown.
+        pending = null;
         if (tree) {
             CompletableFuture<Suggestions> fromTree = dispatcher.getCompletionSuggestions(parse, cursor);
-            pending = inName ? merge(text, fromTree, legacy(typed)) : fromTree;
+            pending = inName ? merge(text, fromTree, legacy.ask(typed)) : fromTree;
         } else {
-            pending = legacy(typed);
+            pending = legacy.ask(typed);
         }
         final CompletableFuture<Suggestions> mine = pending;
         mine.thenRun(() -> {
@@ -240,7 +244,7 @@ public final class ChatSuggestions {
     /** Suggestions that start with what is typed come first, as on 1.13. */
     private List<Suggestion> sort(Suggestions suggestions) {
         String typed = input.getText().substring(0, input.getCursorPosition());
-        String word = typed.substring(lastWordStart(typed)).toLowerCase(Locale.ROOT);
+        String word = typed.substring(LegacyCompletions.lastWordStart(typed)).toLowerCase(Locale.ROOT);
         List<Suggestion> first = new ArrayList<Suggestion>();
         List<Suggestion> rest = new ArrayList<Suggestion>();
         for (Suggestion suggestion : suggestions.getList()) {
@@ -257,7 +261,7 @@ public final class ChatSuggestions {
     // -- suggestion sources --
 
     private CompletableFuture<Suggestions> playerNames(String typed) {
-        SuggestionsBuilder builder = new SuggestionsBuilder(typed, lastWordStart(typed));
+        SuggestionsBuilder builder = new SuggestionsBuilder(typed, LegacyCompletions.lastWordStart(typed));
         String word = builder.getRemaining().toLowerCase(Locale.ROOT);
         if (mc.getNetHandler() != null) {
             for (NetworkPlayerInfo info : mc.getNetHandler().getPlayerInfoMap()) {
@@ -270,72 +274,19 @@ public final class ChatSuggestions {
         return builder.buildFuture();
     }
 
-    /**
-     * 1.8's tab completion for {@code typed}. One request is in flight at a time; text typed while
-     * waiting is asked for when the answer comes.
-     */
-    private CompletableFuture<Suggestions> legacy(String typed) {
-        if (legacyFuture != null && typed.equals(legacyText)) {
-            return legacyFuture;
-        }
-        if (legacyFuture != null && !legacyFuture.isDone()) {
-            legacyFuture.complete(empty());
-        }
-        legacyText = typed;
-        legacyFuture = new CompletableFuture<Suggestions>();
-        // A server that never answers must not stop completion for good.
-        if (legacySent == null || System.currentTimeMillis() - legacySentAt > LEGACY_TIMEOUT_MS) {
-            sendLegacy();
-        }
-        return legacyFuture;
-    }
-
-    private void sendLegacy() {
-        if (mc.thePlayer == null) {
-            legacyFuture.complete(empty());
-            return;
-        }
-        legacySent = legacyText;
-        legacySentAt = System.currentTimeMillis();
-        mc.thePlayer.sendQueue.addToSendQueue(new C14PacketTabComplete(legacyText));
-    }
-
-    /** The server answered a tab completion. The matches replace the word before the cursor. */
+    /** The server answered a tab completion. */
     public void onLegacyResponse(String[] matches) {
-        String answered = legacySent;
-        legacySent = null;
-        if (legacyFuture == null || legacyFuture.isDone()) {
-            return;
+        String replaced = legacy.answered(matches);
+        // An answer that came after it was given up on: show it, unless the input has moved on.
+        if (replaced != null && input != null && !keepSuggestions
+                && replaced.equals(input.getText().substring(0, Math.max(input.getCursorPosition(), 1)))) {
+            lastText = null;
+            poll();
         }
-        if (answered == null || !answered.equals(legacyText)) {
-            sendLegacy();
-            return;
-        }
-        int start = lastWordStart(answered);
-        boolean name = answered.startsWith("/") && answered.indexOf(' ') < 0;
-        if (name) {
-            // Command names come back with or without their '/', depending on the server.
-            start = 1;
-        }
-        SuggestionsBuilder builder = new SuggestionsBuilder(answered, start);
-        for (String match : matches) {
-            String text = EnumChatFormatting.getTextWithoutFormattingCodes(match);
-            if (name && text.startsWith("/")) {
-                text = text.substring(1);
-            }
-            if (!text.isEmpty()) {
-                builder.suggest(text);
-            }
-        }
-        legacyFuture.complete(builder.build());
     }
 
     private static CompletableFuture<Suggestions> merge(String text, CompletableFuture<Suggestions> a, CompletableFuture<Suggestions> b) {
         return CompletableFuture.allOf(a, b).thenApply(done -> Suggestions.merge(text, Arrays.asList(a.join(), b.join())));
-    }
-
-    private static Suggestions empty() {
-        return new Suggestions(StringRange.at(0), Collections.<Suggestion>emptyList());
     }
 
     // -- input --
@@ -412,16 +363,6 @@ public final class ChatSuggestions {
     private static String firstWord(String command) {
         int space = command.indexOf(' ');
         return command.substring(1, space < 0 ? command.length() : space);
-    }
-
-    private static int lastWordStart(String text) {
-        int start = 0;
-        for (int i = 0; i < text.length(); i++) {
-            if (text.charAt(i) == ' ') {
-                start = i + 1;
-            }
-        }
-        return start;
     }
 
     private static int clamp(int value, int min, int max) {

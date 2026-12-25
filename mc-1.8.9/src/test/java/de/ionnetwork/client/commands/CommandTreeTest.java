@@ -138,6 +138,44 @@ public class CommandTreeTest {
         assertEquals(2, sent.size());
     }
 
+    /** The server drops requests over its rate limit without a word. */
+    @Test
+    public void anUnansweredRequestIsAskedAgain() {
+        receive(tree());
+        CompletableFuture<Suggestions> future = IonCommands.requestSuggestions("/tp A");
+        long asked = System.currentTimeMillis();
+        IonCommands.tick(asked + IonCommands.ASK_AGAIN_MS - 100);
+        assertEquals(1, sent.size());
+        IonCommands.tick(asked + IonCommands.ASK_AGAIN_MS + 100);
+        assertEquals(2, sent.size());
+        assertSame(future, IonCommands.requestSuggestions("/tp A"));
+
+        // Either request's answer will do, and the other's is then ignored.
+        int first = sent.get(0)[1];
+        int second = sent.get(1)[1];
+        assertTrue(first != second);
+        IonCommands.handle(IonCommandsProtocol.encodeSuggestions(new IonCommandsProtocol.Suggestions(second, 4, 1,
+                Arrays.asList(new IonCommandsProtocol.Suggestion("Alice", null)))));
+        assertEquals(1, future.join().getList().size());
+        IonCommands.handle(IonCommandsProtocol.encodeSuggestions(new IonCommandsProtocol.Suggestions(first, 4, 1,
+                new ArrayList<IonCommandsProtocol.Suggestion>())));
+        assertEquals(1, future.join().getList().size());
+
+        IonCommands.tick(asked + 10 * IonCommands.ASK_AGAIN_MS);
+        assertEquals(2, sent.size());
+    }
+
+    @Test
+    public void aServerThatNeverAnswersIsNotAskedForever() {
+        receive(tree());
+        IonCommands.requestSuggestions("/tp A");
+        long asked = System.currentTimeMillis();
+        for (int i = 1; i <= 10; i++) {
+            IonCommands.tick(asked + i * (IonCommands.ASK_AGAIN_MS + 100));
+        }
+        assertEquals(IonCommands.MAX_ASKS, sent.size());
+    }
+
     @Test
     public void chatLengthIsVanillaUntilTheServerSaysOtherwise() {
         IonCommands.reset(sent::add);

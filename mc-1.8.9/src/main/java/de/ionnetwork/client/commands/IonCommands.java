@@ -9,6 +9,7 @@ import de.ionnetwork.client.lib.brigadier.suggestion.Suggestions;
 
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,10 @@ import java.util.function.Consumer;
  */
 public final class IonCommands {
 
+    /** How long a suggestion request may go unanswered before it is asked again, and how often it is asked in all. */
+    static final long ASK_AGAIN_MS = 500;
+    static final int MAX_ASKS = 3;
+
     private static int maxChatLength = IonCommandsProtocol.VANILLA_CHAT_LENGTH;
     private static CommandDispatcher<Object> dispatcher;
     private static Consumer<byte[]> sender;
@@ -36,6 +41,8 @@ public final class IonCommands {
     private static final Map<Integer, CompletableFuture<Suggestions>> pending = new HashMap<Integer, CompletableFuture<Suggestions>>();
     private static String pendingText;
     private static CompletableFuture<Suggestions> pendingFuture;
+    private static long pendingAskedAt;
+    private static int pendingAsks;
 
     private IonCommands() {
     }
@@ -118,13 +125,31 @@ public final class IonCommands {
         if (sender == null) {
             return Suggestions.empty();
         }
-        int id = nextRequestId++ & 0x7FFFFFFF;
         CompletableFuture<Suggestions> future = new CompletableFuture<Suggestions>();
-        pending.put(id, future);
         pendingText = text;
         pendingFuture = future;
-        sender.accept(IonCommandsProtocol.encodeSuggest(id, text));
+        pendingAsks = 0;
+        sendPending(System.currentTimeMillis());
         return future;
+    }
+
+    /**
+     * Called while the chat screen is open. The server drops requests over its rate limit without a
+     * word, which holding Backspace is enough to reach, so a request left unanswered is asked again.
+     */
+    public static void tick(long now) {
+        if (pendingFuture != null && sender != null && pendingAsks < MAX_ASKS && now - pendingAskedAt >= ASK_AGAIN_MS) {
+            sendPending(now);
+        }
+    }
+
+    /** Under a new id each time; whichever request is answered first finishes the future. */
+    private static void sendPending(long now) {
+        int id = nextRequestId++ & 0x7FFFFFFF;
+        pending.put(id, pendingFuture);
+        pendingAskedAt = now;
+        pendingAsks++;
+        sender.accept(IonCommandsProtocol.encodeSuggest(id, pendingText));
     }
 
     private static void handleSuggestions(IonCommandsProtocol.Suggestions message) {
@@ -140,6 +165,7 @@ public final class IonCommands {
         for (IonCommandsProtocol.Suggestion entry : message.entries) {
             list.add(new Suggestion(range, entry.text, entry.tooltip == null ? null : new LiteralMessage(entry.tooltip)));
         }
+        pending.values().removeAll(Collections.singleton(future));
         if (future == pendingFuture) {
             pendingFuture = null;
             pendingText = null;
