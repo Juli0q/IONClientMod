@@ -78,6 +78,9 @@
     "ServerSelectionListMixin",
     "ShaderGroupAccessor",
     "SoundHandlerMixin",
+    "TallWorldChunkMixin",
+    "TallWorldIoniumMixin",
+    "TallWorldMixin",
     "WorldSkyMixin"
   ],
   "injectors": {

@@ -4,6 +4,7 @@ import de.ionnetwork.client.blocks.BlockView;
 import de.ionnetwork.client.blocks.ModernBlockResources;
 import de.ionnetwork.client.blocks.ModernBlocks;
 import de.ionnetwork.client.blocks.ModernItems;
+import de.ionnetwork.client.blocks.TallWorld;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.IResourcePack;
 import net.minecraft.item.ItemStack;
@@ -48,6 +49,11 @@ public final class IonBlocks {
     /** Whether modern blocks can be drawn, which is when the server is told so. */
     static boolean ready() {
         return ModernBlocks.ready();
+    }
+
+    /** Whether blocks below y 0 and above y 255 can be shown. */
+    static boolean tallWorlds() {
+        return ModernBlocks.ready() && TallWorld.supported();
     }
 
     /** On joining a server, before it says anything. */

@@ -28,6 +28,10 @@ public final class IonBlocks {
         return false;
     }
 
+    static boolean tallWorlds() {
+        return false;
+    }
+
     public static void reset() {
     }
 

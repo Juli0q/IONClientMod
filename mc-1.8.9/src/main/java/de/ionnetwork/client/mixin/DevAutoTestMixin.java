@@ -17,6 +17,7 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
 import java.util.UUID;
 import de.ionnetwork.client.blocks.ModernBlocksAutoTest;
+import de.ionnetwork.client.blocks.TallWorldAutoTest;
 import de.ionnetwork.client.gui.IonSettingsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -77,7 +78,8 @@ import java.io.File;
  * with strings past 1.8's limits, one team's text arriving on the board channel. It logs the
  * capability bits and saves {@code ionclient-autotest-hud.png}.
  *
- * <p>{@code IONCLIENT_AUTOTEST=modernblocks} is {@link ModernBlocksAutoTest}.
+ * <p>{@code IONCLIENT_AUTOTEST=modernblocks} is {@link ModernBlocksAutoTest}, {@code tallworld} is
+ * {@link TallWorldAutoTest}.
  *
  * <p>{@code IONCLIENT_AUTOTEST=screenshots} opens the screenshot viewer from the main menu, then
  * the newest screenshot in the full view, and copies it to the clipboard, saving
@@ -143,6 +145,12 @@ public abstract class DevAutoTestMixin {
     private ModernBlocksAutoTest ionclient$blocksTest;
 
     @Unique
+    private static final boolean ionclient$TALL_TEST = "tallworld".equals(System.getenv("IONCLIENT_AUTOTEST"));
+
+    @Unique
+    private TallWorldAutoTest ionclient$tallTest;
+
+    @Unique
     private static final boolean ionclient$SHOTS_TEST = "screenshots".equals(System.getenv("IONCLIENT_AUTOTEST"));
 
     @Unique
@@ -170,6 +178,15 @@ public abstract class DevAutoTestMixin {
                 ionclient$blocksTest = new ModernBlocksAutoTest((Minecraft) (Object) this);
             }
             if (ionclient$blocksTest.tick()) {
+                shutdown();
+            }
+            return;
+        }
+        if (ionclient$TALL_TEST) {
+            if (ionclient$tallTest == null) {
+                ionclient$tallTest = new TallWorldAutoTest((Minecraft) (Object) this);
+            }
+            if (ionclient$tallTest.tick()) {
                 shutdown();
             }
             return;

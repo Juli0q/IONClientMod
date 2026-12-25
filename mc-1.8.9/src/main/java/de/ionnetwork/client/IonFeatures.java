@@ -62,6 +62,9 @@ public final class IonFeatures {
         if (IonBlocks.ready()) {
             bits |= IonClientHello.CAPABILITY_MODERN_BLOCKS;
         }
+        if (IonBlocks.tallWorlds()) {
+            bits |= IonClientHello.CAPABILITY_TALL_WORLDS;
+        }
         if (bossBars()) {
             bits |= IonClientHello.CAPABILITY_BOSS_BARS;
         }

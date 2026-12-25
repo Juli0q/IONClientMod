@@ -3,6 +3,7 @@ package de.ionnetwork.client;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -30,11 +31,24 @@ import java.util.List;
  *   0x02 CREATIVE Byte list ({@link #LIST_LEGACY}, {@link #LIST_MODERN}, {@link #LIST_PLAYER}),
  *                VarInt protocol version and String name ("26.2") of the server's own Minecraft
  *                version, which is how the client knows the newest blocks it has
+ *   0x03 TALL_CHUNK  Int chunk x, Int chunk z, Byte lowest section, Byte highest section + 1, VarInt
+ *                palette size, palette: VarInt 1.8 block (id &lt;&lt; 4 | data), String modern name or "";
+ *                VarInt section count, sections: Byte section y, Byte flags, then what the flags say:
+ *                4096 palette indexes (Byte up to 256 entries, else Short), sky light, block light
+ *   0x04 TALL_BLOCKS Int section x, Byte section y, Int section z, palette as in TALL_CHUNK,
+ *                VarInt entry count, entries: Short position, VarInt palette index
+ *   0x05 TALL_LIGHT  Int chunk x, Int chunk z, VarInt section count, sections as in TALL_CHUNK, without blocks
  * client to server
  *   0x00 ITEM    Short slot, String block ({@code minecraft:cherry_planks})
  * </pre>
  * CHUNK replaces everything known about the chunk and follows its chunk packet; BLOCKS follows the
  * block changes it describes. A position is {@code y << 8 | z << 4 | x} within the section.
+ *
+ * <p>The TALL messages carry the sections 1.8 has no room for, below y 0 and from y 256 up, to clients that
+ * declare {@link IonClientHello#CAPABILITY_TALL_WORLDS}. TALL_CHUNK replaces all of them for the chunk and
+ * follows its chunk packet; a section it leaves out is empty and open to the sky. Flags are bit 0 for
+ * blocks, bits 1-2 for the sky light and bits 3-4 for the block light ({@link #LIGHT_ARRAY} and the ones
+ * beside it); an array is 2048 bytes as in the chunk format.
  *
  * <p>ITEM goes right before a creative inventory packet and says which modern block the 1.8 item in it
  * stands for; the slot is that packet's. The item's own tag cannot say it: ViaVersion drops the tags
@@ -50,6 +64,23 @@ public final class IonBlocksProtocol {
     public static final int CHUNK = 0x00;
     public static final int BLOCKS = 0x01;
     public static final int CREATIVE = 0x02;
+
+    public static final int TALL_CHUNK = 0x03;
+    public static final int TALL_BLOCKS = 0x04;
+    public static final int TALL_LIGHT = 0x05;
+
+    /** The sections the TALL messages can carry, besides 1.8's own 0 to 15: y -64 to 319. */
+    public static final int TALL_MIN_SECTION = -4;
+    public static final int TALL_MAX_SECTION = 20;
+
+    /** The server did not say. */
+    public static final int LIGHT_UNKNOWN = 0;
+    public static final int LIGHT_ARRAY = 1;
+    /** 0 everywhere. */
+    public static final int LIGHT_DARK = 2;
+    /** 15 everywhere. */
+    public static final int LIGHT_FULL = 3;
+    public static final int LIGHT_BYTES = 2048;
 
     /** To the server. */
     public static final int ITEM = 0x00;
@@ -77,6 +108,36 @@ public final class IonBlocksProtocol {
         void blocks(int sectionX, int sectionZ, Section section);
 
         void creative(int list, int protocol, String version);
+
+        void tallChunk(int chunkX, int chunkZ, int minSection, int maxSection, List<TallSection> sections);
+
+        /** Single blocks of a tall section; {@code legacy} is what 1.8 has there, {@code section} names the modern ones. */
+        void tallBlocks(int sectionX, int sectionZ, Section section, char[] legacy);
+
+        void tallLight(int chunkX, int chunkZ, List<TallSection> sections);
+    }
+
+    /** A section 1.8 has no room for. */
+    public static final class TallSection {
+        public final int y;
+        /** 1.8 blocks as the chunk format has them (id &lt;&lt; 4 | data), or null when there are none. */
+        public final char[] legacy;
+        /** The modern blocks among them, or null when there are none. */
+        public final Section modern;
+        public final int skyMode;
+        public final byte[] sky;
+        public final int blockMode;
+        public final byte[] block;
+
+        TallSection(int y, char[] legacy, Section modern, int skyMode, byte[] sky, int blockMode, byte[] block) {
+            this.y = y;
+            this.legacy = legacy;
+            this.modern = modern;
+            this.skyMode = skyMode;
+            this.sky = sky;
+            this.blockMode = blockMode;
+            this.block = block;
+        }
     }
 
     /** Positions of one section and the state name at each; a null name clears the position. */
@@ -125,9 +186,111 @@ public final class IonBlocksProtocol {
             case CREATIVE:
                 handler.creative(in.unsignedByte(), in.varInt(), in.string());
                 break;
+            case TALL_CHUNK: {
+                int chunkX = in.integer();
+                int chunkZ = in.integer();
+                int min = in.signedByte();
+                int max = in.signedByte();
+                check(min >= TALL_MIN_SECTION && min <= 0 && max >= 16 && max <= TALL_MAX_SECTION, "height");
+                TallPalette palette = new TallPalette(in);
+                handler.tallChunk(chunkX, chunkZ, min, max, tallSections(in, palette));
+                break;
+            }
+            case TALL_BLOCKS: {
+                int sectionX = in.integer();
+                int sectionY = tallSectionY(in);
+                int sectionZ = in.integer();
+                TallPalette palette = new TallPalette(in);
+                int count = in.varInt();
+                check(count >= 0 && count <= SECTION_SIZE, "entry count");
+                short[] positions = new short[count];
+                String[] names = new String[count];
+                char[] legacy = new char[count];
+                for (int i = 0; i < count; i++) {
+                    int position = in.unsignedByte() << 8 | in.unsignedByte();
+                    check(position < SECTION_SIZE, "position");
+                    int index = palette.check(in.varInt());
+                    positions[i] = (short) position;
+                    names[i] = palette.names[index];
+                    legacy[i] = palette.legacy[index];
+                }
+                handler.tallBlocks(sectionX, sectionZ, new Section(sectionY, positions, names), legacy);
+                break;
+            }
+            case TALL_LIGHT: {
+                int chunkX = in.integer();
+                int chunkZ = in.integer();
+                handler.tallLight(chunkX, chunkZ, tallSections(in, null));
+                break;
+            }
             default:
                 break;
         }
+    }
+
+    /** What the cells of the TALL messages point to: a 1.8 block and the modern name, null for a 1.8 block. */
+    private static final class TallPalette {
+        final char[] legacy;
+        final String[] names;
+
+        TallPalette(Reader in) {
+            int size = in.varInt();
+            IonBlocksProtocol.check(size >= 0 && size <= in.remaining(), "palette size");
+            legacy = new char[size];
+            names = new String[size];
+            for (int i = 0; i < size; i++) {
+                int block = in.varInt();
+                IonBlocksProtocol.check(block >= 0 && block <= 0xFFFF, "1.8 block");
+                legacy[i] = (char) block;
+                String name = in.string();
+                names[i] = name.isEmpty() ? null : name;
+            }
+        }
+
+        int check(int index) {
+            IonBlocksProtocol.check(index >= 0 && index < legacy.length, "palette index");
+            return index;
+        }
+    }
+
+    private static int tallSectionY(Reader in) {
+        int y = in.signedByte();
+        check(y >= TALL_MIN_SECTION && y < TALL_MAX_SECTION && (y < 0 || y >= 16), "tall section y");
+        return y;
+    }
+
+    private static List<TallSection> tallSections(Reader in, TallPalette palette) {
+        int count = in.varInt();
+        check(count >= 0 && count <= TALL_MAX_SECTION - TALL_MIN_SECTION - 16, "section count");
+        List<TallSection> sections = new ArrayList<TallSection>(count);
+        for (int i = 0; i < count; i++) {
+            int y = tallSectionY(in);
+            int flags = in.unsignedByte();
+            char[] legacy = null;
+            Section modern = null;
+            if ((flags & 1) != 0) {
+                check(palette != null, "flags");
+                legacy = new char[SECTION_SIZE];
+                short[] positions = new short[SECTION_SIZE];
+                String[] names = new String[SECTION_SIZE];
+                int named = 0;
+                for (int cell = 0; cell < SECTION_SIZE; cell++) {
+                    int index = palette.legacy.length > 256 ? in.unsignedByte() << 8 | in.unsignedByte() : in.unsignedByte();
+                    legacy[cell] = palette.legacy[palette.check(index)];
+                    if (palette.names[index] != null) {
+                        positions[named] = (short) cell;
+                        names[named++] = palette.names[index];
+                    }
+                }
+                modern = named == 0 ? null : new Section(y, Arrays.copyOf(positions, named), Arrays.copyOf(names, named));
+            }
+            int skyMode = flags >> 1 & 3;
+            int blockMode = flags >> 3 & 3;
+            byte[] sky = skyMode == LIGHT_ARRAY ? in.bytes(LIGHT_BYTES) : null;
+            byte[] block = blockMode == LIGHT_ARRAY ? in.bytes(LIGHT_BYTES) : null;
+            sections.add(new TallSection(y, legacy, modern, skyMode, sky, blockMode, block));
+        }
+        return sections;
     }
 
     private static int sectionY(Reader in) {
@@ -253,6 +416,16 @@ public final class IonBlocksProtocol {
         int unsignedByte() {
             check(at < data.length, "length");
             return data[at++] & 0xFF;
+        }
+
+        int signedByte() {
+            return (byte) unsignedByte();
+        }
+
+        byte[] bytes(int length) {
+            check(length <= remaining(), "length");
+            at += length;
+            return Arrays.copyOfRange(data, at - length, at);
         }
 
         int integer() {
