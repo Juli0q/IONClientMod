@@ -118,12 +118,18 @@ public final class InputDiagnostics {
 
     public static void pollEvents() {
         GLFW.glfwPollEvents();
+        WaylandImageClipboard.pump();
         if (ENABLED) sample(Display.getHandle());
     }
 
     public static void grab(long window, boolean grabbed) {
         if (!ENABLED) return;
         System.out.println("[LLLLLwjgl3/input] grabRequested=" + grabbed + " " + state(window));
+    }
+
+    /** Before GLFW is terminated: what else uses its connection lets go of it. */
+    public static void closing() {
+        WaylandImageClipboard.close();
     }
 
     private static void sample(long window) {

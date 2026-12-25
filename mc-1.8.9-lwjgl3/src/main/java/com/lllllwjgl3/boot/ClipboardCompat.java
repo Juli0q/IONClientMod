@@ -38,4 +38,19 @@ public final class ClipboardCompat {
             return false;
         }
     }
+
+    /** Gets ready for {@link #setImage}: a compositor wants to know which click or key asked for it. */
+    public static void prepareImage() {
+        if (Display.getHandle() > 0) WaylandImageClipboard.prepare();
+    }
+
+    /** Puts a PNG on the clipboard as a picture. Only a Wayland window can; false otherwise or on failure. */
+    public static boolean setImage(byte[] png) {
+        if (Display.getHandle() <= 0 || png == null) return false;
+        try {
+            return WaylandImageClipboard.set(png);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
 }

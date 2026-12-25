@@ -30,10 +30,12 @@ import java.util.concurrent.TimeUnit;
  * from a Wayland-native game window (the LWJGL3 runtime on 1.8.9) AWT would report success and
  * change nothing; that combination is refused with a message instead. Inside a Flatpak the
  * host's {@code wl-copy} is tried through {@code flatpak-spawn}, which works when the launcher
- * was given that permission.</li>
+ * was given that permission. Where none of these exist, a Wayland window that can do so puts the
+ * picture there itself ({@link WindowClipboard}); it is not the first choice because the picture
+ * then leaves the clipboard with the game.</li>
  * </ul>
  *
- * <p>{@code -Dionclient.screenshots.clipboard=wl-copy|xclip|awt|helper} forces one way, for testing.
+ * <p>{@code -Dionclient.screenshots.clipboard=wl-copy|xclip|window|awt|helper} forces one way, for testing.
  */
 public final class ScreenshotClipboard {
 
@@ -51,14 +53,26 @@ public final class ScreenshotClipboard {
     private ScreenshotClipboard() {
     }
 
+    /** The game window's own way to the clipboard, where a version has one. */
+    public interface WindowClipboard {
+        /** Offers the PNG to other programs; false when that did not work. Not called on the game thread. */
+        boolean copy(byte[] png) throws Exception;
+    }
+
+    /** {@link #copy(File, boolean, WindowClipboard)} for a window that cannot copy pictures. */
+    public static String copy(File png, boolean waylandWindow) {
+        return copy(png, waylandWindow, null);
+    }
+
     /**
      * Copies the picture in {@code png}. Takes up to a few seconds (a tool or a JVM is started),
      * so not for the game thread.
      *
      * @param waylandWindow whether the game window is a Wayland-native one (not X11 or XWayland)
+     * @param window how the window copies a picture, or null
      * @return null when the picture is on the clipboard, otherwise why it is not
      */
-    public static synchronized String copy(File png, boolean waylandWindow) {
+    public static synchronized String copy(File png, boolean waylandWindow, WindowClipboard window) {
         try {
             if (!png.isFile()) {
                 return "the file is gone";
@@ -69,13 +83,15 @@ public final class ScreenshotClipboard {
                     return wlCopy(png, false) ? null : "wl-copy did not work";
                 case "xclip":
                     return xclip(png) ? null : "xclip did not work";
+                case "window":
+                    return throughWindow(png, window) ? null : "the game window could not copy it";
                 case "awt":
                     ClipboardImageHelper.copy(png);
                     return null;
                 case "helper":
                     return helper(png);
                 default:
-                    return LINUX ? copyOnLinux(png, waylandWindow) : awt(png);
+                    return LINUX ? copyOnLinux(png, waylandWindow, window) : awt(png);
             }
         } catch (Throwable t) {
             String message = t.getMessage();
@@ -83,7 +99,7 @@ public final class ScreenshotClipboard {
         }
     }
 
-    private static String copyOnLinux(File png, boolean waylandWindow) throws IOException {
+    private static String copyOnLinux(File png, boolean waylandWindow, WindowClipboard window) throws IOException {
         boolean wayland = waylandWindow || !env("WAYLAND_DISPLAY").isEmpty();
         boolean x11 = !env("DISPLAY").isEmpty();
         if (wayland && wlCopy(png, false)) {
@@ -93,6 +109,9 @@ public final class ScreenshotClipboard {
             return null;
         }
         if (wayland && new File("/.flatpak-info").exists() && wlCopy(png, true)) {
+            return null;
+        }
+        if (waylandWindow && throughWindow(png, window)) {
             return null;
         }
         boolean kde = env("XDG_CURRENT_DESKTOP").toUpperCase(Locale.ROOT).contains("KDE") || !env("KDE_FULL_SESSION").isEmpty();
@@ -108,6 +127,20 @@ public final class ScreenshotClipboard {
         }
         ClipboardImageHelper.copy(png);
         return null;
+    }
+
+    private static boolean throughWindow(File png, WindowClipboard window) {
+        if (window == null) {
+            return false;
+        }
+        try {
+            return window.copy(Files.readAllBytes(png.toPath()));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private static boolean wlCopy(File png, boolean onHost) {

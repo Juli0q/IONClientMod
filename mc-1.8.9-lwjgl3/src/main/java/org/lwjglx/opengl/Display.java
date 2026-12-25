@@ -321,6 +321,7 @@ public final class Display {
 
     public static void destroy() {
         INSTANCE.destroyWindow();
+        InputDiagnostics.closing();
         GLFW.glfwTerminate();
         GLFWErrorCallback callback = GLFW.glfwSetErrorCallback(null);
         if (callback != null) callback.free();

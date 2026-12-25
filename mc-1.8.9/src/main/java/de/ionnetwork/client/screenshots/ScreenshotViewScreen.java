@@ -1,6 +1,7 @@
 package de.ionnetwork.client.screenshots;
 
 import de.ionnetwork.client.IonSettingsMenu;
+import de.ionnetwork.client.compat.ClipboardBridge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -49,6 +50,7 @@ public class ScreenshotViewScreen extends GuiScreen {
 
     @Override
     public void initGui() {
+        ClipboardBridge.prepareImage();
         buttonList.clear();
         int buttonWidth = Math.max(40, Math.min(98, (width - 16 - 2 * ARROW_WIDTH - 4 * GAP) / 3));
         int x = (width - (2 * ARROW_WIDTH + 3 * buttonWidth + 4 * GAP)) / 2;
@@ -142,7 +144,7 @@ public class ScreenshotViewScreen extends GuiScreen {
         File file = shots.get(index).file;
         boolean wayland = ScreenshotsGame.waylandWindow();
         Thread thread = new Thread(() -> {
-            String error = ScreenshotClipboard.copy(file, wayland);
+            String error = ScreenshotClipboard.copy(file, wayland, ScreenshotsGame::copyThroughWindow);
             Minecraft.getMinecraft().addScheduledTask(() -> {
                 copying = false;
                 if (error == null) {

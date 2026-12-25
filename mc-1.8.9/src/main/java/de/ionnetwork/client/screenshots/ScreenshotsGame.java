@@ -1,6 +1,7 @@
 package de.ionnetwork.client.screenshots;
 
 import de.ionnetwork.client.IonClient;
+import de.ionnetwork.client.compat.ClipboardBridge;
 import de.ionnetwork.client.compat.LinkOpener;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
@@ -9,6 +10,7 @@ import net.minecraft.util.ResourceLocation;
 import java.io.File;
 import java.io.IOException;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 /** What the screenshot screens need from the game on 1.8.9. */
 public final class ScreenshotsGame {
@@ -49,6 +51,11 @@ public final class ScreenshotsGame {
      */
     public static boolean waylandWindow() {
         return "wayland".equals(System.getProperty("lllllwjgl3.detectedBackend"));
+    }
+
+    /** Puts a PNG on the clipboard through the game window, from any thread but the game's. */
+    public static boolean copyThroughWindow(byte[] png) throws Exception {
+        return Minecraft.getMinecraft().addScheduledTask(() -> ClipboardBridge.setImage(png)).get(5, TimeUnit.SECONDS);
     }
 
     public static void playClick() {

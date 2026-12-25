@@ -312,12 +312,14 @@ adds its two screens and its textures.
 - On Linux `wl-copy` (Wayland) and `xclip` (X11) are tried first, because AWT only speaks X11.
 - KWin takes the clipboard from X11 programs only while an X11 window has the focus. With a
   Wayland-native game window (the LWJGL3 runtime on 1.8.9) AWT would report success and change
-  nothing, so on KDE that case needs `wl-copy` and says so when it is missing. Inside a Flatpak
-  launcher the host's `wl-copy` is tried through `flatpak-spawn --host`, which works once the
-  launcher may talk to `org.freedesktop.Flatpak`; without that, starting the instance with
-  `-Dlllllwjgl3.backend=x11` makes the AWT way work again.
+  nothing, so it is not used there.
+- Without `wl-copy` that window puts the picture on the clipboard itself (`WaylandImageClipboard` in
+  `mc-1.8.9-lwjgl3`), over GLFW's Wayland connection. This is what happens inside a Flatpak launcher,
+  and it needs no permission. The game serves the picture, so it is gone from the clipboard once the
+  game ends; `wl-copy` outlives the game, which is why it goes first (in a Flatpak the host's, through
+  `flatpak-spawn --host`, if the launcher may talk to `org.freedesktop.Flatpak`).
 
-`-Dionclient.screenshots.clipboard=wl-copy|xclip|awt|helper` forces one way. `IONCLIENT_AUTOTEST=screenshots`
+`-Dionclient.screenshots.clipboard=wl-copy|xclip|window|awt|helper` forces one way. `IONCLIENT_AUTOTEST=screenshots`
 opens the list from the main menu, then the newest screenshot, copies it and logs how that went, saving
 `screenshots/ionclient-shots-list.png`, `-view.png` and `-copied.png`; 1.8.9 then opens a flat world for
 the pause menu (`-pause.png`).
