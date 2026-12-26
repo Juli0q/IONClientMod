@@ -13,7 +13,6 @@ import net.minecraft.client.resources.model.IBakedModel;
 import net.minecraft.client.resources.model.ModelRotation;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -24,6 +23,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -40,6 +40,10 @@ import java.util.regex.Pattern;
  * tag ({@link IonBlocksProtocol#ITEM_TAG}): the server reads the tag, and here it decides the icon.
  */
 public final class ModernItems {
+
+    /** The first person of 1.8's flat items; seen from outside, the shield needs no turning. */
+    private static final String SHIELD_HELD = "{\"parent\":\"builtin/generated\",\"textures\":{},\"display\":{\"firstperson\":"
+            + "{\"rotation\":[0,-135,25],\"translation\":[0,4,2],\"scale\":[1.7,1.7,1.7]}}}";
 
     private static final String LIST = "/assets/ionclient/modern_blocks/items.txt";
 
@@ -263,10 +267,10 @@ public final class ModernItems {
             return bakeFlat(model);
         }
         if (name.equals("shield")) {
-            // Seen from the front, like the flat items.
+            // Seen from the front, like the flat items, but upright on the arm of a player.
             ModernBaker.Quads quads = new ModernBaker.Quads();
             quads.add(assets, new ModernAssets.Choice(modelName, 0, 0, false, 1));
-            return quads.build(false, null, transformsOf(new ItemStack(Items.diamond)), false);
+            return quads.build(false, null, ModelBlock.deserialize(SHIELD_HELD).getAllTransforms(), false);
         }
         if (model.elements.isEmpty()) {
             return null;
@@ -301,15 +305,45 @@ public final class ModernItems {
                 quads.addVanilla(part, face.getKey(), face.getValue(), sprite, ModelRotation.X0_Y0);
             }
         }
-        return quads.build(false, ModernBaker.sprite(model.textures.get("layer0")), transformsOf(new ItemStack(heldLike(model.held))), false);
+        return quads.build(false, ModernBaker.sprite(model.textures.get("layer0")), flatTransforms(heldLike(model.held)), false);
     }
 
-    /** The 1.8 item held the same way. */
-    private static Item heldLike(String held) {
-        return held == null ? Items.diamond : held.equals("item/crossbow") ? Items.bow
-                : held.equals("item/handheld_rod") ? Items.fishing_rod : Items.diamond_sword;
+    /** The model of the 1.8 item held the same way. */
+    private static String heldLike(String held) {
+        return held == null ? "item/diamond" : held.equals("item/crossbow") ? "item/bow"
+                : held.equals("item/handheld_rod") ? "item/fishing_rod" : "item/diamond_sword";
     }
 
+    /**
+     * How a flat 1.8 item is held, from its model file: Forge bakes flat items into models of its own, which
+     * answer {@link IBakedModel#getItemCameraTransforms} with no transforms at all.
+     */
+    private static ItemCameraTransforms flatTransforms(String name) {
+        Map<ResourceLocation, ModelBlock> chain = new LinkedHashMap<ResourceLocation, ModelBlock>();
+        ModelBlock first = null;
+        ResourceLocation next = new ResourceLocation(name);
+        // A resource pack's model may leave the transforms to a parent.
+        while (next != null && !next.getResourcePath().startsWith("builtin/") && !chain.containsKey(next)) {
+            ModelBlock model;
+            try (Reader in = new InputStreamReader(Minecraft.getMinecraft().getResourceManager().getResource(
+                    new ResourceLocation(next.getResourceDomain(), "models/" + next.getResourcePath() + ".json")).getInputStream(),
+                    StandardCharsets.UTF_8)) {
+                model = ModelBlock.deserialize(in);
+            } catch (IOException e) {
+                IonClient.LOGGER.warn("Cannot read how {} is held", next, e);
+                break;
+            }
+            chain.put(next, model);
+            first = first == null ? model : first;
+            next = model.getParentLocation();
+        }
+        for (ModelBlock model : chain.values()) {
+            model.getParentFromMap(chain);
+        }
+        return first == null ? ItemCameraTransforms.DEFAULT : first.getAllTransforms();
+    }
+
+    /** How a 1.8 block is held; not for flat items, see {@link #flatTransforms}. */
     private static ItemCameraTransforms transformsOf(ItemStack like) {
         return Minecraft.getMinecraft().getRenderItem().getItemModelMesher().getItemModel(like).getItemCameraTransforms();
     }
