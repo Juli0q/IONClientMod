@@ -124,6 +124,17 @@ the game on LWJGL 2; on Linux, `-Dionclient.lwjgl3=true` or `=false` overrides t
 loading screen is turned off while it is active. ION Client also multiplies the chosen GUI scale by the
 desktop scale (`ScaledResolutionMixin`), so "Large" keeps its size on a 1.45x display.
 
+## GUI scale (1.8.9)
+
+Vanilla's GUI Scale button stops at Large (3x) and Auto takes the largest scale that fits, which at 1440p
+is 6x with nothing in between. `GameSettingsScaleMixin` lets the button go on to 4x, 5x and so on, up to
+the largest scale the window has room for (4x at 1080p, 6x at 1440p, 9x at 4K). On a scaled desktop
+every step is multiplied like Large is, so the button reaches the end sooner; with "Desktop Scale" off
+the numbers are exact. OptiFine has more steps of its own, so beside it the button is left alone.
+
+`IONCLIENT_AUTOTEST=guiscale` goes through the steps at 2560x1440, logs the scale each one gives and
+saves `screenshots/ionclient-guiscale-*.png`.
+
 ## Glowing and modern sounds (1.8.9)
 
 ION's servers talk the current protocol, and two things in it mean nothing to a vanilla 1.8.9 client.

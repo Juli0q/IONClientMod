@@ -3,6 +3,7 @@ package de.ionnetwork.client.capes;
 import com.mojang.authlib.GameProfile;
 import de.ionnetwork.client.IonClient;
 import de.ionnetwork.client.IonCoins;
+import de.ionnetwork.client.compat.OptiFine;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -35,19 +36,9 @@ public final class CapeTextures {
 
     /** Called once at startup. OptiFine draws its own capes, so with it installed that service is left to it. */
     public static void init() {
-        boolean optifine = classExists("Config") || classExists("net.optifine.Config");
-        IonCapes.setShownByGame(IonCapeSource.OPTIFINE, optifine);
-        if (optifine) {
+        IonCapes.setShownByGame(IonCapeSource.OPTIFINE, OptiFine.INSTALLED);
+        if (OptiFine.INSTALLED) {
             IonClient.LOGGER.info("OptiFine is installed: its capes are left to it.");
-        }
-    }
-
-    private static boolean classExists(String name) {
-        try {
-            Class.forName(name, false, CapeTextures.class.getClassLoader());
-            return true;
-        } catch (ClassNotFoundException | LinkageError e) {
-            return false;
         }
     }
 

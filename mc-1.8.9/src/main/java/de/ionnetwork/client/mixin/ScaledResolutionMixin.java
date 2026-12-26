@@ -2,6 +2,7 @@ package de.ionnetwork.client.mixin;
 
 import de.ionnetwork.client.IonSettings;
 import de.ionnetwork.client.gui.IonDisplayScale;
+import de.ionnetwork.client.gui.IonGuiScale;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.settings.GameSettings;
 import org.spongepowered.asm.mixin.Mixin;
@@ -20,8 +21,7 @@ public abstract class ScaledResolutionMixin {
     @Redirect(method = "<init>",
             at = @At(value = "FIELD", target = "Lnet/minecraft/client/settings/GameSettings;guiScale:I"))
     private int ionclient$scaleGuiScale(GameSettings settings) {
-        int guiScale = settings.guiScale;
-        if (guiScale == 0 || !IonSettings.matchDesktopScale()) return guiScale;
-        return Math.max(guiScale, (int) Math.round(guiScale * IonDisplayScale.get()));
+        if (!IonSettings.matchDesktopScale()) return settings.guiScale;
+        return IonGuiScale.onDesktop(settings.guiScale, IonDisplayScale.get());
     }
 }
