@@ -2,6 +2,7 @@ package de.ionnetwork.client.blocks;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.TreeMap;
 
 /** A modern block state as the server names it: {@code minecraft:cherry_stairs[facing=east,half=top]}. */
 public final class ModernStateName {
@@ -9,6 +10,7 @@ public final class ModernStateName {
     /** The block's name without {@code minecraft:}. */
     public final String block;
     private final Map<String, String> properties = new LinkedHashMap<String, String>();
+    private final String full;
 
     public ModernStateName(String state) {
         int bracket = state.indexOf('[');
@@ -21,6 +23,18 @@ public final class ModernStateName {
                 }
             }
         }
+        StringBuilder name = new StringBuilder("minecraft:").append(block);
+        char separator = '[';
+        for (Map.Entry<String, String> property : new TreeMap<String, String>(properties).entrySet()) {
+            name.append(separator).append(property.getKey()).append('=').append(property.getValue());
+            separator = ',';
+        }
+        full = separator == '[' ? name.toString() : name.append(']').toString();
+    }
+
+    /** The state with its properties in alphabetical order, however the server ordered them. */
+    public String full() {
+        return full;
     }
 
     /** The property's value, or null when the state does not have it. */

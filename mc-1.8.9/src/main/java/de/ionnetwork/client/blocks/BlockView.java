@@ -27,6 +27,7 @@ public final class BlockView {
         @Override
         public void chunk(int chunkX, int chunkZ, List<IonBlocksProtocol.Section> sections) {
             ModernOverlay.replaceChunk(Minecraft.getMinecraft().theWorld, chunkX, chunkZ, sections);
+            LodBlocks.chunkNamed(chunkX, chunkZ);
         }
 
         @Override

@@ -89,6 +89,7 @@ public final class TallWorldAutoTest {
                     mc.playerController.onPlayerRightClick(mc.thePlayer, mc.theWorld, mc.thePlayer.inventory.mainInventory[1], PLACE.down(),
                             EnumFacing.UP, new Vec3(PLACE.getX() + 0.5, PLACE.getY(), PLACE.getZ() + 0.5));
                     check("a block is placed at once", !mc.theWorld.isAirBlock(PLACE));
+                    check("and is the modern one from the start", named(PLACE, "cherry_stairs"));
                     mc.thePlayer.sendChatMessage("tall");
                 } else if (ticks == 80) {
                     check("the server heard of the broken block", block(BREAK.up(3)) == Blocks.gold_block);

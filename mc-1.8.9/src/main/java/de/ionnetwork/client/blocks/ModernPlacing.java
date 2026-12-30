@@ -156,7 +156,7 @@ public final class ModernPlacing {
     }
 
     private static void show(World world, BlockPos pos, String state) {
-        if (pos.getY() >= 0 && pos.getY() < 256) {
+        if (!TallWorld.outsideVanilla(pos.getY()) || TallWorld.contains(pos.getY())) {
             short position = (short) ((pos.getY() & 15) << 8 | (pos.getZ() & 15) << 4 | pos.getX() & 15);
             ModernOverlay.update(world, pos.getX() >> 4, pos.getZ() >> 4,
                     new IonBlocksProtocol.Section(pos.getY() >> 4, new short[]{position}, new String[]{state}));
