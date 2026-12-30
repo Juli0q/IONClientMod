@@ -8,6 +8,7 @@ import net.minecraft.util.ResourceLocation;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,7 +19,7 @@ import java.util.Set;
 /**
  * Serves the modern jar's textures as {@code ionclient:textures/modern/<name>.png}. One of the
  * default packs, so the blocks have their textures whichever packs the player selected, and a
- * resource pack that wants to can replace them.
+ * resource pack that wants to can replace them. The blocks' sounds, from {@link ModernSoundFiles}, are here as well.
  */
 public final class ModernBlockResources implements IResourcePack {
 
@@ -45,6 +46,9 @@ public final class ModernBlockResources implements IResourcePack {
 
     @Override
     public boolean resourceExists(ResourceLocation location) {
+        if (ModernSoundFiles.file(location) != null) {
+            return true;
+        }
         ModernAssets assets = ModernBlocks.assets();
         if (assets == null) {
             return false;
@@ -59,6 +63,10 @@ public final class ModernBlockResources implements IResourcePack {
 
     @Override
     public InputStream getInputStream(ResourceLocation location) throws IOException {
+        File sound = ModernSoundFiles.file(location);
+        if (sound != null) {
+            return ModernSoundFiles.open(sound);
+        }
         ModernAssets assets = ModernBlocks.assets();
         if (assets == null) {
             throw new FileNotFoundException(location.toString());

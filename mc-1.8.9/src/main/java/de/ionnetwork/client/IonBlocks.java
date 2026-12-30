@@ -25,6 +25,7 @@ public final class IonBlocks {
     public static void start(File gameDir, List<IResourcePack> defaultPacks) {
         ModernBlocks.open(gameDir);
         defaultPacks.add(new ModernBlockResources());
+        ModernBlocks.startSounds(gameDir);
     }
 
     /** Before the resources are reloaded for a newly built modern texture pack. */

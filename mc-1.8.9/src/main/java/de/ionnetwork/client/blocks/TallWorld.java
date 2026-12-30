@@ -5,6 +5,7 @@ import de.ionnetwork.client.IonClient;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.BlockPos;
 import net.minecraft.util.EnumFacing;
@@ -233,7 +234,9 @@ public final class TallWorld {
             int position = named.positions[i];
             BlockPos pos = new BlockPos(sectionX << 4 | position & 15, named.y << 4 | position >> 8, sectionZ << 4 | position >> 4 & 15);
             IBlockState state = Block.BLOCK_STATE_IDS.getByValue(legacy[i]);
-            world.setBlockState(pos, state == null ? Blocks.air.getDefaultState() : state, 3);
+            state = state == null ? Blocks.air.getDefaultState() : state;
+            ModernSounds.replacing((WorldClient) world, pos, state);
+            world.setBlockState(pos, state, 3);
         }
         ModernOverlay.update(world, sectionX, sectionZ, named);
     }

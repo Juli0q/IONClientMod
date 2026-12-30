@@ -1,0 +1,1600 @@
+# tools/generate_modern_block_sounds.py, Minecraft 26.2
+# type <name> <volume> <pitch> <break> <place> <hit> <blocks>
+# event <name> <file>[*<volume>*<pitch>]...
+# file <name> <sha1> <size>
+type amethyst 1.0 1.0 block.amethyst_block.break block.amethyst_block.place block.amethyst_block.hit amethyst_block,budding_amethyst
+type amethyst_cluster 1.0 1.0 block.amethyst_cluster.break block.amethyst_cluster.place block.amethyst_cluster.hit amethyst_cluster
+type ancient_debris 1.0 1.0 block.ancient_debris.break block.ancient_debris.place block.ancient_debris.hit ancient_debris
+type anvil 0.3 1.0 block.anvil.break block.anvil.place block.anvil.hit anvil,chipped_anvil,damaged_anvil,bell
+type azalea 1.0 1.0 block.azalea.break block.azalea.place block.azalea.hit azalea
+type azalea_leaves 1.0 1.0 block.azalea_leaves.break block.azalea_leaves.place block.azalea_leaves.hit azalea_leaves,flowering_azalea_leaves
+type bamboo 1.0 1.0 block.bamboo.break block.bamboo.place block.bamboo.hit bamboo
+type bamboo_sapling 1.0 1.0 block.bamboo_sapling.break block.bamboo_sapling.place block.bamboo_sapling.hit bamboo_sapling
+type bamboo_wood 1.0 1.0 block.bamboo_wood.break block.bamboo_wood.place block.bamboo_wood.hit bamboo_planks,bamboo_mosaic,bamboo_block,stripped_bamboo_block,bamboo_sign,bamboo_wall_sign,bamboo_pressure_plate,bamboo_trapdoor,bamboo_button,bamboo_stairs,bamboo_mosaic_stairs,bamboo_slab,bamboo_mosaic_slab,bamboo_fence_gate,bamboo_fence,bamboo_door
+type bamboo_wood_hanging_sign 1.0 1.0 block.bamboo_wood_hanging_sign.break block.bamboo_wood_hanging_sign.place block.bamboo_wood_hanging_sign.hit bamboo_hanging_sign,bamboo_wall_hanging_sign
+type basalt 1.0 1.0 block.basalt.break block.basalt.place block.basalt.hit basalt,polished_basalt,smooth_basalt
+type big_dripleaf 1.0 1.0 block.big_dripleaf.break block.big_dripleaf.place block.big_dripleaf.hit big_dripleaf,big_dripleaf_stem
+type bone_block 1.0 1.0 block.bone_block.break block.bone_block.place block.bone_block.hit bone_block
+type cactus_flower 1.0 1.0 block.cactus_flower.break block.cactus_flower.place intentionally_empty cactus_flower
+type calcite 1.0 1.0 block.calcite.break block.calcite.place block.calcite.hit calcite
+type candle 1.0 1.0 block.candle.break block.candle.place block.candle.hit candle,white_candle,orange_candle,magenta_candle,light_blue_candle,yellow_candle,lime_candle,pink_candle,gray_candle,light_gray_candle,cyan_candle,purple_candle,blue_candle,brown_candle,green_candle,red_candle,black_candle
+type cave_vines 1.0 1.0 block.cave_vines.break block.cave_vines.place block.cave_vines.hit cave_vines,cave_vines_plant
+type chain 1.0 1.0 block.chain.break block.chain.place block.chain.hit iron_chain,copper_chain,exposed_copper_chain,weathered_copper_chain,oxidized_copper_chain,waxed_copper_chain,waxed_exposed_copper_chain,waxed_weathered_copper_chain,waxed_oxidized_copper_chain
+type cherry_leaves 1.0 1.0 block.cherry_leaves.break block.cherry_leaves.place block.cherry_leaves.hit cherry_leaves
+type cherry_sapling 1.0 1.0 block.cherry_sapling.break block.cherry_sapling.place block.cherry_sapling.hit cherry_sapling
+type cherry_wood 1.0 1.0 block.cherry_wood.break block.cherry_wood.place block.cherry_wood.hit cherry_planks,cherry_log,stripped_cherry_log,cherry_wood,stripped_cherry_wood,cherry_sign,cherry_wall_sign,cherry_pressure_plate,cherry_trapdoor,cherry_button,cherry_stairs,cherry_slab,cherry_fence_gate,cherry_fence,cherry_door
+type cherry_wood_hanging_sign 1.0 1.0 block.cherry_wood_hanging_sign.break block.cherry_wood_hanging_sign.place block.cherry_wood_hanging_sign.hit cherry_hanging_sign,cherry_wall_hanging_sign
+type chiseled_bookshelf 1.0 1.0 block.chiseled_bookshelf.break block.chiseled_bookshelf.place block.chiseled_bookshelf.hit chiseled_bookshelf
+type cinnabar 1.0 1.0 block.cinnabar.break block.cinnabar.place block.cinnabar.hit cinnabar,cinnabar_slab,cinnabar_stairs,cinnabar_wall,polished_cinnabar,polished_cinnabar_slab,polished_cinnabar_stairs,polished_cinnabar_wall,cinnabar_bricks,cinnabar_brick_slab,cinnabar_brick_stairs,cinnabar_brick_wall,chiseled_cinnabar
+type cobweb 1.0 1.0 block.cobweb.break block.cobweb.place block.cobweb.hit cobweb
+type copper 1.0 1.0 block.copper.break block.copper.place block.copper.hit copper_bars,exposed_copper_bars,weathered_copper_bars,oxidized_copper_bars,waxed_copper_bars,waxed_exposed_copper_bars,waxed_weathered_copper_bars,waxed_oxidized_copper_bars,copper_block,exposed_copper,weathered_copper,oxidized_copper,waxed_copper_block,waxed_exposed_copper,waxed_weathered_copper,waxed_oxidized_copper,cut_copper,exposed_cut_copper,weathered_cut_copper,oxidized_cut_copper,waxed_cut_copper,waxed_exposed_cut_copper,waxed_weathered_cut_copper,waxed_oxidized_cut_copper,chiseled_copper,exposed_chiseled_copper,weathered_chiseled_copper,oxidized_chiseled_copper,waxed_chiseled_copper,waxed_exposed_chiseled_copper,waxed_weathered_chiseled_copper,waxed_oxidized_chiseled_copper,cut_copper_stairs,exposed_cut_copper_stairs,weathered_cut_copper_stairs,oxidized_cut_copper_stairs,waxed_cut_copper_stairs,waxed_exposed_cut_copper_stairs,waxed_weathered_cut_copper_stairs,waxed_oxidized_cut_copper_stairs,cut_copper_slab,exposed_cut_copper_slab,weathered_cut_copper_slab,oxidized_cut_copper_slab,waxed_cut_copper_slab,waxed_exposed_cut_copper_slab,waxed_weathered_cut_copper_slab,waxed_oxidized_cut_copper_slab,copper_door,exposed_copper_door,weathered_copper_door,oxidized_copper_door,waxed_copper_door,waxed_exposed_copper_door,waxed_weathered_copper_door,waxed_oxidized_copper_door,copper_trapdoor,exposed_copper_trapdoor,weathered_copper_trapdoor,oxidized_copper_trapdoor,waxed_copper_trapdoor,waxed_exposed_copper_trapdoor,waxed_weathered_copper_trapdoor,waxed_oxidized_copper_trapdoor,copper_chest,exposed_copper_chest,weathered_copper_chest,oxidized_copper_chest,waxed_copper_chest,waxed_exposed_copper_chest,waxed_weathered_copper_chest,waxed_oxidized_copper_chest,lightning_rod,exposed_lightning_rod,weathered_lightning_rod,oxidized_lightning_rod,waxed_lightning_rod,waxed_exposed_lightning_rod,waxed_weathered_lightning_rod,waxed_oxidized_lightning_rod
+type copper_bulb 1.0 1.0 block.copper_bulb.break block.copper_bulb.place block.copper_bulb.hit copper_bulb,exposed_copper_bulb,weathered_copper_bulb,oxidized_copper_bulb,waxed_copper_bulb,waxed_exposed_copper_bulb,waxed_weathered_copper_bulb,waxed_oxidized_copper_bulb
+type copper_golem_statue 1.0 1.0 block.copper_golem_statue.break block.copper_golem_statue.place block.copper_golem_statue.hit copper_golem_statue,exposed_copper_golem_statue,weathered_copper_golem_statue,oxidized_copper_golem_statue,waxed_copper_golem_statue,waxed_exposed_copper_golem_statue,waxed_weathered_copper_golem_statue,waxed_oxidized_copper_golem_statue
+type copper_grate 1.0 1.0 block.copper_grate.break block.copper_grate.place block.copper_grate.hit copper_grate,exposed_copper_grate,weathered_copper_grate,oxidized_copper_grate,waxed_copper_grate,waxed_exposed_copper_grate,waxed_weathered_copper_grate,waxed_oxidized_copper_grate
+type coral_block 1.0 1.0 block.coral_block.break block.coral_block.place block.coral_block.hit tube_coral_block,brain_coral_block,bubble_coral_block,fire_coral_block,horn_coral_block,honeycomb_block
+type creaking_heart 1.0 1.0 block.creaking_heart.break block.creaking_heart.place block.creaking_heart.hit creaking_heart
+type crop 1.0 1.0 block.crop.break item.crop.plant block.grass.hit wheat,carrots,potatoes,torchflower_crop,pitcher_crop,pitcher_plant,beetroots
+type decorated_pot 1.0 1.0 block.decorated_pot.break block.decorated_pot.place block.decorated_pot.hit decorated_pot
+type deepslate 1.0 1.0 block.deepslate.break block.deepslate.place block.deepslate.hit deepslate_gold_ore,deepslate_iron_ore,deepslate_coal_ore,deepslate_lapis_ore,deepslate_diamond_ore,deepslate_redstone_ore,deepslate_emerald_ore,deepslate_copper_ore,deepslate,cobbled_deepslate,cobbled_deepslate_stairs,cobbled_deepslate_slab,cobbled_deepslate_wall,infested_deepslate,reinforced_deepslate
+type deepslate_bricks 1.0 1.0 block.deepslate_bricks.break block.deepslate_bricks.place block.deepslate_bricks.hit deepslate_bricks,deepslate_brick_stairs,deepslate_brick_slab,deepslate_brick_wall,chiseled_deepslate,cracked_deepslate_bricks
+type deepslate_tiles 1.0 1.0 block.deepslate_tiles.break block.deepslate_tiles.place block.deepslate_tiles.hit deepslate_tiles,deepslate_tile_stairs,deepslate_tile_slab,deepslate_tile_wall,cracked_deepslate_tiles
+type dried_ghast 1.0 1.0 block.dried_ghast.break block.dried_ghast.place intentionally_empty dried_ghast
+type dripstone_block 1.0 1.0 block.dripstone_block.break block.dripstone_block.place block.dripstone_block.hit dripstone_block
+type flowering_azalea 1.0 1.0 block.flowering_azalea.break block.flowering_azalea.place block.flowering_azalea.hit flowering_azalea
+type froglight 1.0 1.0 block.froglight.break block.froglight.place block.froglight.hit ochre_froglight,verdant_froglight,pearlescent_froglight
+type frogspawn 1.0 1.0 block.frogspawn.break block.frogspawn.place block.frogspawn.hit frogspawn
+type fungus 1.0 1.0 block.fungus.break block.fungus.place block.fungus.hit warped_fungus,crimson_fungus
+type gilded_blackstone 1.0 1.0 block.gilded_blackstone.break block.gilded_blackstone.place block.gilded_blackstone.hit gilded_blackstone
+type glass 1.0 1.0 block.glass.break block.glass.place block.glass.hit glass,ice,glowstone,nether_portal,white_stained_glass,orange_stained_glass,magenta_stained_glass,light_blue_stained_glass,yellow_stained_glass,lime_stained_glass,pink_stained_glass,gray_stained_glass,light_gray_stained_glass,cyan_stained_glass,purple_stained_glass,blue_stained_glass,brown_stained_glass,green_stained_glass,red_stained_glass,black_stained_glass,glass_pane,end_portal_frame,redstone_lamp,white_stained_glass_pane,orange_stained_glass_pane,magenta_stained_glass_pane,light_blue_stained_glass_pane,yellow_stained_glass_pane,lime_stained_glass_pane,pink_stained_glass_pane,gray_stained_glass_pane,light_gray_stained_glass_pane,cyan_stained_glass_pane,purple_stained_glass_pane,blue_stained_glass_pane,brown_stained_glass_pane,green_stained_glass_pane,red_stained_glass_pane,black_stained_glass_pane,sea_lantern,packed_ice,frosted_ice,blue_ice,tinted_glass
+type glow_lichen 1.0 1.0 block.grass.break block.grass.place block.grass.hit glow_lichen
+type grass 1.0 1.0 block.grass.break block.grass.place block.grass.hit grass_block,oak_sapling,spruce_sapling,birch_sapling,jungle_sapling,acacia_sapling,dark_oak_sapling,pale_oak_sapling,mangrove_propagule,oak_leaves,spruce_leaves,birch_leaves,jungle_leaves,acacia_leaves,dark_oak_leaves,pale_oak_leaves,mangrove_leaves,short_grass,fern,dead_bush,bush,short_dry_grass,tall_dry_grass,dandelion,golden_dandelion,torchflower,poppy,blue_orchid,allium,azure_bluet,red_tulip,orange_tulip,white_tulip,pink_tulip,oxeye_daisy,cornflower,wither_rose,lily_of_the_valley,brown_mushroom,red_mushroom,tnt,sugar_cane,mycelium,hay_block,sunflower,lilac,rose_bush,peony,tall_grass,large_fern,dirt_path,dried_kelp_block,target,open_eyeblossom,closed_eyeblossom
+type gravel 1.0 1.0 block.gravel.break block.gravel.place block.gravel.hit dirt,coarse_dirt,podzol,gravel,farmland,clay
+type hanging_roots 1.0 1.0 block.hanging_roots.break block.hanging_roots.place block.hanging_roots.hit hanging_roots
+type hanging_sign 1.0 1.0 block.hanging_sign.break block.hanging_sign.place block.hanging_sign.hit oak_hanging_sign,spruce_hanging_sign,birch_hanging_sign,acacia_hanging_sign,jungle_hanging_sign,dark_oak_hanging_sign,pale_oak_hanging_sign,mangrove_hanging_sign,oak_wall_hanging_sign,spruce_wall_hanging_sign,birch_wall_hanging_sign,acacia_wall_hanging_sign,jungle_wall_hanging_sign,dark_oak_wall_hanging_sign,pale_oak_wall_hanging_sign,mangrove_wall_hanging_sign
+type hard_crop 1.0 1.0 block.wood.break item.crop.plant block.wood.hit pumpkin_stem,melon_stem
+type heavy_core 1.0 1.0 block.heavy_core.break block.heavy_core.place block.heavy_core.hit heavy_core
+type honey_block 1.0 1.0 block.honey_block.break block.honey_block.place block.honey_block.hit honey_block
+type iron 1.0 1.0 block.iron.break block.iron.place block.iron.hit iron_block,iron_door,iron_bars,heavy_weighted_pressure_plate,iron_trapdoor
+type ladder 1.0 1.0 block.ladder.break block.ladder.place block.ladder.hit ladder
+type lantern 1.0 1.0 block.lantern.break block.lantern.place block.lantern.hit lantern,soul_lantern,copper_lantern,exposed_copper_lantern,weathered_copper_lantern,oxidized_copper_lantern,waxed_copper_lantern,waxed_exposed_copper_lantern,waxed_weathered_copper_lantern,waxed_oxidized_copper_lantern
+type large_amethyst_bud 1.0 1.0 block.large_amethyst_bud.break block.large_amethyst_bud.place block.amethyst_cluster.hit medium_amethyst_bud
+type leaf_litter 1.0 1.0 block.leaf_litter.break block.leaf_litter.place block.leaf_litter.hit leaf_litter
+type lily_pad 1.0 1.0 block.big_dripleaf.break block.lily_pad.place block.big_dripleaf.hit lily_pad
+type lodestone 1.0 1.0 block.lodestone.break block.lodestone.place block.lodestone.hit lodestone
+type mangrove_roots 1.0 1.0 block.mangrove_roots.break block.mangrove_roots.place block.mangrove_roots.hit mangrove_roots
+type medium_amethyst_bud 1.0 1.0 block.medium_amethyst_bud.break block.medium_amethyst_bud.place block.amethyst_cluster.hit large_amethyst_bud
+type metal 1.0 1.5 block.metal.break block.metal.place block.metal.hit powered_rail,detector_rail,gold_block,diamond_block,rail,emerald_block,light_weighted_pressure_plate,redstone_block,hopper,activator_rail,turtle_egg,sniffer_egg
+type moss 1.0 1.0 block.moss.break block.moss.place block.moss.hit moss_block,pale_moss_block
+type moss_carpet 1.0 1.0 block.moss_carpet.break block.moss_carpet.place block.moss_carpet.hit moss_carpet,pale_moss_carpet,pale_hanging_moss
+type mud 1.0 1.0 block.mud.break block.mud.place block.mud.hit mud
+type mud_bricks 1.0 1.0 block.mud_bricks.break block.mud_bricks.place block.mud_bricks.hit mud_bricks,mud_brick_stairs,mud_brick_slab,mud_brick_wall
+type muddy_mangrove_roots 1.0 1.0 block.muddy_mangrove_roots.break block.muddy_mangrove_roots.place block.muddy_mangrove_roots.hit muddy_mangrove_roots
+type nether_bricks 1.0 1.0 block.nether_bricks.break block.nether_bricks.place block.nether_bricks.hit nether_bricks,nether_brick_fence,nether_brick_stairs,nether_brick_slab,red_nether_bricks,red_nether_brick_stairs,red_nether_brick_slab,nether_brick_wall,red_nether_brick_wall,chiseled_nether_bricks,cracked_nether_bricks
+type nether_gold_ore 1.0 1.0 block.nether_gold_ore.break block.nether_gold_ore.place block.nether_gold_ore.hit nether_gold_ore
+type nether_ore 1.0 1.0 block.nether_ore.break block.nether_ore.place block.nether_ore.hit nether_quartz_ore
+type nether_sprouts 1.0 1.0 block.nether_sprouts.break block.nether_sprouts.place block.nether_sprouts.hit nether_sprouts
+type nether_wart 1.0 1.0 block.nether_wart.break item.nether_wart.plant block.stone.hit nether_wart
+type nether_wood 1.0 1.0 block.nether_wood.break block.nether_wood.place block.nether_wood.hit crimson_planks,warped_planks,crimson_slab,warped_slab,crimson_pressure_plate,warped_pressure_plate,crimson_fence,warped_fence,crimson_trapdoor,warped_trapdoor,crimson_fence_gate,warped_fence_gate,crimson_stairs,warped_stairs,crimson_button,warped_button,crimson_door,warped_door,crimson_sign,warped_sign,crimson_wall_sign,warped_wall_sign
+type nether_wood_hanging_sign 1.0 1.0 block.nether_wood_hanging_sign.break block.nether_wood_hanging_sign.place block.nether_wood_hanging_sign.hit crimson_hanging_sign,warped_hanging_sign,crimson_wall_hanging_sign,warped_wall_hanging_sign
+type netherite_block 1.0 1.0 block.netherite_block.break block.netherite_block.place block.netherite_block.hit netherite_block
+type netherrack 1.0 1.0 block.netherrack.break block.netherrack.place block.netherrack.hit netherrack
+type nylium 1.0 1.0 block.nylium.break block.nylium.place block.nylium.hit warped_nylium,crimson_nylium
+type packed_mud 1.0 1.0 block.packed_mud.break block.packed_mud.place block.packed_mud.hit packed_mud
+type pink_petals 1.0 1.0 block.pink_petals.break block.pink_petals.place block.pink_petals.hit pink_petals,wildflowers
+type pointed_dripstone 1.0 1.0 block.pointed_dripstone.break block.pointed_dripstone.place block.pointed_dripstone.hit pointed_dripstone
+type polished_deepslate 1.0 1.0 block.polished_deepslate.break block.polished_deepslate.place block.polished_deepslate.hit polished_deepslate,polished_deepslate_stairs,polished_deepslate_slab,polished_deepslate_wall
+type polished_tuff 1.0 1.0 block.polished_tuff.break block.polished_tuff.place block.polished_tuff.hit polished_tuff,polished_tuff_slab,polished_tuff_stairs,polished_tuff_wall
+type potent_sulfur 1.0 1.0 block.potent_sulfur.break block.potent_sulfur.place block.potent_sulfur.hit potent_sulfur
+type powder_snow 1.0 1.0 block.powder_snow.break block.powder_snow.place block.powder_snow.hit powder_snow
+type resin 1.0 1.0 block.resin.break block.resin.place intentionally_empty resin_clump,resin_block
+type resin_bricks 1.0 1.0 block.resin_bricks.break block.resin_bricks.place block.resin_bricks.hit resin_bricks,resin_brick_stairs,resin_brick_slab,resin_brick_wall,chiseled_resin_bricks
+type rooted_dirt 1.0 1.0 block.rooted_dirt.break block.rooted_dirt.place block.rooted_dirt.hit rooted_dirt
+type roots 1.0 1.0 block.roots.break block.roots.place block.roots.hit warped_roots,crimson_roots
+type sand 1.0 1.0 block.sand.break block.sand.place block.sand.hit sand,red_sand,white_concrete_powder,orange_concrete_powder,magenta_concrete_powder,light_blue_concrete_powder,yellow_concrete_powder,lime_concrete_powder,pink_concrete_powder,gray_concrete_powder,light_gray_concrete_powder,cyan_concrete_powder,purple_concrete_powder,blue_concrete_powder,brown_concrete_powder,green_concrete_powder,red_concrete_powder,black_concrete_powder
+type scaffolding 1.0 1.0 block.scaffolding.break block.scaffolding.place block.scaffolding.hit scaffolding
+type sculk 1.0 1.0 block.sculk.break block.sculk.place block.sculk.hit sculk
+type sculk_catalyst 1.0 1.0 block.sculk_catalyst.break block.sculk_catalyst.place block.sculk_catalyst.hit sculk_catalyst
+type sculk_sensor 1.0 1.0 block.sculk_sensor.break block.sculk_sensor.place block.sculk_sensor.hit sculk_sensor,calibrated_sculk_sensor
+type sculk_shrieker 1.0 1.0 block.sculk_shrieker.break block.sculk_shrieker.place block.sculk_shrieker.hit sculk_shrieker
+type sculk_vein 1.0 1.0 block.sculk_vein.break block.sculk_vein.place block.sculk_vein.hit sculk_vein
+type shelf 1.0 1.0 block.shelf.break block.shelf.place block.shelf.hit acacia_shelf,bamboo_shelf,birch_shelf,cherry_shelf,crimson_shelf,dark_oak_shelf,jungle_shelf,mangrove_shelf,oak_shelf,pale_oak_shelf,spruce_shelf,warped_shelf
+type shroomlight 1.0 1.0 block.shroomlight.break block.shroomlight.place block.shroomlight.hit shroomlight
+type slime_block 1.0 1.0 block.slime_block.break block.slime_block.place block.slime_block.hit slime_block,sea_pickle
+type small_amethyst_bud 1.0 1.0 block.small_amethyst_bud.break block.small_amethyst_bud.place block.amethyst_cluster.hit small_amethyst_bud
+type small_dripleaf 1.0 1.0 block.small_dripleaf.break block.small_dripleaf.place block.small_dripleaf.hit small_dripleaf
+type snow 1.0 1.0 block.snow.break block.snow.place block.snow.hit snow,snow_block
+type soul_sand 1.0 1.0 block.soul_sand.break block.soul_sand.place block.soul_sand.hit soul_sand
+type soul_soil 1.0 1.0 block.soul_soil.break block.soul_soil.place block.soul_soil.hit soul_soil
+type spawner 1.0 1.0 block.spawner.break block.spawner.place block.spawner.hit spawner
+type sponge 1.0 1.0 block.sponge.break block.sponge.place block.sponge.hit sponge
+type spore_blossom 1.0 1.0 block.spore_blossom.break block.spore_blossom.place block.spore_blossom.hit spore_blossom
+type stem 1.0 1.0 block.stem.break block.stem.place block.stem.hit warped_stem,stripped_warped_stem,warped_hyphae,stripped_warped_hyphae,crimson_stem,stripped_crimson_stem,crimson_hyphae,stripped_crimson_hyphae
+type stone 1.0 1.0 block.stone.break block.stone.place block.stone.hit air,stone,granite,polished_granite,diorite,polished_diorite,andesite,polished_andesite,cobblestone,bedrock,gold_ore,iron_ore,coal_ore,lapis_ore,lapis_block,dispenser,sandstone,chiseled_sandstone,cut_sandstone,sticky_piston,piston,piston_head,moving_piston,bricks,mossy_cobblestone,obsidian,redstone_wire,diamond_ore,furnace,cobblestone_stairs,lever,stone_pressure_plate,redstone_ore,stone_button,repeater,stone_bricks,mossy_stone_bricks,cracked_stone_bricks,chiseled_stone_bricks,infested_stone,infested_cobblestone,infested_stone_bricks,infested_mossy_stone_bricks,infested_cracked_stone_bricks,infested_chiseled_stone_bricks,brick_stairs,stone_brick_stairs,enchanting_table,brewing_stand,cauldron,water_cauldron,lava_cauldron,powder_snow_cauldron,end_portal,end_stone,dragon_egg,sandstone_stairs,emerald_ore,ender_chest,tripwire,command_block,beacon,cobblestone_wall,mossy_cobblestone_wall,flower_pot,potted_torchflower,potted_oak_sapling,potted_spruce_sapling,potted_birch_sapling,potted_jungle_sapling,potted_acacia_sapling,potted_cherry_sapling,potted_dark_oak_sapling,potted_pale_oak_sapling,potted_mangrove_propagule,potted_fern,potted_dandelion,potted_golden_dandelion,potted_poppy,potted_blue_orchid,potted_allium,potted_azure_bluet,potted_red_tulip,potted_orange_tulip,potted_white_tulip,potted_pink_tulip,potted_oxeye_daisy,potted_cornflower,potted_lily_of_the_valley,potted_wither_rose,potted_red_mushroom,potted_brown_mushroom,potted_dead_bush,potted_cactus,skeleton_skull,skeleton_wall_skull,wither_skeleton_skull,wither_skeleton_wall_skull,zombie_head,zombie_wall_head,player_head,player_wall_head,creeper_head,creeper_wall_head,dragon_head,dragon_wall_head,piglin_head,piglin_wall_head,comparator,quartz_block,chiseled_quartz_block,quartz_pillar,quartz_stairs,dropper,white_terracotta,orange_terracotta,magenta_terracotta,light_blue_terracotta,yellow_terracotta,lime_terracotta,pink_terracotta,gray_terracotta,light_gray_terracotta,cyan_terracotta,purple_terracotta,blue_terracotta,brown_terracotta,green_terracotta,red_terracotta,black_terracotta,barrier,light,prismarine,prismarine_bricks,dark_prismarine,prismarine_stairs,prismarine_brick_stairs,dark_prismarine_stairs,prismarine_slab,prismarine_brick_slab,dark_prismarine_slab,terracotta,coal_block,red_sandstone,chiseled_red_sandstone,cut_red_sandstone,red_sandstone_stairs,stone_slab,smooth_stone_slab,sandstone_slab,cut_sandstone_slab,petrified_oak_slab,cobblestone_slab,brick_slab,stone_brick_slab,quartz_slab,red_sandstone_slab,cut_red_sandstone_slab,purpur_slab,smooth_stone,smooth_sandstone,smooth_quartz,smooth_red_sandstone,purpur_block,purpur_pillar,purpur_stairs,end_stone_bricks,end_gateway,repeating_command_block,chain_command_block,magma_block,structure_void,observer,shulker_box,white_shulker_box,orange_shulker_box,magenta_shulker_box,light_blue_shulker_box,yellow_shulker_box,lime_shulker_box,pink_shulker_box,gray_shulker_box,light_gray_shulker_box,cyan_shulker_box,purple_shulker_box,blue_shulker_box,brown_shulker_box,green_shulker_box,red_shulker_box,black_shulker_box,white_glazed_terracotta,orange_glazed_terracotta,magenta_glazed_terracotta,light_blue_glazed_terracotta,yellow_glazed_terracotta,lime_glazed_terracotta,pink_glazed_terracotta,gray_glazed_terracotta,light_gray_glazed_terracotta,cyan_glazed_terracotta,purple_glazed_terracotta,blue_glazed_terracotta,brown_glazed_terracotta,green_glazed_terracotta,red_glazed_terracotta,black_glazed_terracotta,white_concrete,orange_concrete,magenta_concrete,light_blue_concrete,yellow_concrete,lime_concrete,pink_concrete,gray_concrete,light_gray_concrete,cyan_concrete,purple_concrete,blue_concrete,brown_concrete,green_concrete,red_concrete,black_concrete,dead_tube_coral_block,dead_brain_coral_block,dead_bubble_coral_block,dead_fire_coral_block,dead_horn_coral_block,dead_tube_coral,dead_brain_coral,dead_bubble_coral,dead_fire_coral,dead_horn_coral,dead_tube_coral_fan,dead_brain_coral_fan,dead_bubble_coral_fan,dead_fire_coral_fan,dead_horn_coral_fan,dead_tube_coral_wall_fan,dead_brain_coral_wall_fan,dead_bubble_coral_wall_fan,dead_fire_coral_wall_fan,dead_horn_coral_wall_fan,conduit,potted_bamboo,void_air,cave_air,polished_granite_stairs,smooth_red_sandstone_stairs,mossy_stone_brick_stairs,polished_diorite_stairs,mossy_cobblestone_stairs,end_stone_brick_stairs,stone_stairs,smooth_sandstone_stairs,smooth_quartz_stairs,granite_stairs,andesite_stairs,polished_andesite_stairs,diorite_stairs,polished_granite_slab,smooth_red_sandstone_slab,mossy_stone_brick_slab,polished_diorite_slab,mossy_cobblestone_slab,end_stone_brick_slab,smooth_sandstone_slab,smooth_quartz_slab,granite_slab,andesite_slab,polished_andesite_slab,diorite_slab,brick_wall,prismarine_wall,red_sandstone_wall,mossy_stone_brick_wall,granite_wall,stone_brick_wall,andesite_wall,sandstone_wall,end_stone_brick_wall,diorite_wall,smoker,blast_furnace,grindstone,stonecutter,structure_block,jigsaw,test_block,test_instance_block,crying_obsidian,respawn_anchor,potted_crimson_fungus,potted_warped_fungus,potted_crimson_roots,potted_warped_roots,blackstone,blackstone_stairs,blackstone_wall,blackstone_slab,polished_blackstone,polished_blackstone_bricks,cracked_polished_blackstone_bricks,chiseled_polished_blackstone,polished_blackstone_brick_slab,polished_blackstone_brick_stairs,polished_blackstone_brick_wall,polished_blackstone_stairs,polished_blackstone_slab,polished_blackstone_pressure_plate,polished_blackstone_button,polished_blackstone_wall,quartz_bricks,copper_ore,raw_iron_block,raw_copper_block,raw_gold_block,potted_azalea_bush,potted_flowering_azalea_bush,crafter,potted_open_eyeblossom,potted_closed_eyeblossom
+type sulfur 1.0 1.0 block.sulfur.break block.sulfur.place block.sulfur.hit sulfur,sulfur_slab,sulfur_stairs,sulfur_wall,polished_sulfur,polished_sulfur_slab,polished_sulfur_stairs,polished_sulfur_wall,sulfur_bricks,sulfur_brick_slab,sulfur_brick_stairs,sulfur_brick_wall,chiseled_sulfur
+type sulfur_spike 1.0 1.0 block.sulfur_spike.break block.sulfur_spike.place block.sulfur_spike.hit sulfur_spike
+type suspicious_gravel 1.0 1.0 block.suspicious_gravel.break block.suspicious_gravel.place block.suspicious_gravel.hit suspicious_gravel
+type suspicious_sand 1.0 1.0 block.suspicious_sand.break block.suspicious_sand.place block.suspicious_sand.hit suspicious_sand
+type sweet_berry_bush 1.0 1.0 block.sweet_berry_bush.break block.sweet_berry_bush.place block.grass.hit sweet_berry_bush,firefly_bush
+type trial_spawner 1.0 1.0 block.trial_spawner.break block.trial_spawner.place block.trial_spawner.hit trial_spawner
+type tuff 1.0 1.0 block.tuff.break block.tuff.place block.tuff.hit tuff,tuff_slab,tuff_stairs,tuff_wall,chiseled_tuff
+type tuff_bricks 1.0 1.0 block.tuff_bricks.break block.tuff_bricks.place block.tuff_bricks.hit tuff_bricks,tuff_brick_slab,tuff_brick_stairs,tuff_brick_wall,chiseled_tuff_bricks
+type vault 1.0 1.0 block.vault.break block.vault.place block.vault.hit vault
+type vine 1.0 1.0 block.vine.break block.vine.place block.vine.hit vine
+type wart_block 1.0 1.0 block.wart_block.break block.wart_block.place block.wart_block.hit nether_wart_block,warped_wart_block
+type weeping_vines 1.0 1.0 block.weeping_vines.break block.weeping_vines.place block.weeping_vines.hit weeping_vines,weeping_vines_plant,twisting_vines,twisting_vines_plant
+type wet_grass 1.0 1.0 block.wet_grass.break block.wet_grass.place block.wet_grass.hit seagrass,tall_seagrass,kelp,kelp_plant,tube_coral,brain_coral,bubble_coral,fire_coral,horn_coral,tube_coral_fan,brain_coral_fan,bubble_coral_fan,fire_coral_fan,horn_coral_fan,tube_coral_wall_fan,brain_coral_wall_fan,bubble_coral_wall_fan,fire_coral_wall_fan,horn_coral_wall_fan
+type wet_sponge 1.0 1.0 block.wet_sponge.break block.wet_sponge.place block.wet_sponge.hit wet_sponge
+type wood 1.0 1.0 block.wood.break block.wood.place block.wood.hit oak_planks,spruce_planks,birch_planks,jungle_planks,acacia_planks,dark_oak_planks,pale_oak_wood,pale_oak_planks,mangrove_planks,oak_log,spruce_log,birch_log,jungle_log,acacia_log,dark_oak_log,pale_oak_log,mangrove_log,stripped_spruce_log,stripped_birch_log,stripped_jungle_log,stripped_acacia_log,stripped_dark_oak_log,stripped_pale_oak_log,stripped_oak_log,stripped_mangrove_log,oak_wood,spruce_wood,birch_wood,jungle_wood,acacia_wood,dark_oak_wood,mangrove_wood,stripped_oak_wood,stripped_spruce_wood,stripped_birch_wood,stripped_jungle_wood,stripped_acacia_wood,stripped_dark_oak_wood,stripped_pale_oak_wood,stripped_mangrove_wood,note_block,white_bed,orange_bed,magenta_bed,light_blue_bed,yellow_bed,lime_bed,pink_bed,gray_bed,light_gray_bed,cyan_bed,purple_bed,blue_bed,brown_bed,green_bed,red_bed,black_bed,bookshelf,torch,wall_torch,oak_stairs,chest,crafting_table,oak_sign,spruce_sign,birch_sign,acacia_sign,jungle_sign,dark_oak_sign,pale_oak_sign,mangrove_sign,oak_door,oak_wall_sign,spruce_wall_sign,birch_wall_sign,acacia_wall_sign,jungle_wall_sign,dark_oak_wall_sign,pale_oak_wall_sign,mangrove_wall_sign,oak_pressure_plate,spruce_pressure_plate,birch_pressure_plate,jungle_pressure_plate,acacia_pressure_plate,dark_oak_pressure_plate,pale_oak_pressure_plate,mangrove_pressure_plate,redstone_torch,redstone_wall_torch,jukebox,oak_fence,soul_torch,soul_wall_torch,copper_torch,copper_wall_torch,carved_pumpkin,jack_o_lantern,oak_trapdoor,spruce_trapdoor,birch_trapdoor,jungle_trapdoor,acacia_trapdoor,dark_oak_trapdoor,pale_oak_trapdoor,mangrove_trapdoor,brown_mushroom_block,red_mushroom_block,mushroom_stem,pumpkin,melon,attached_pumpkin_stem,attached_melon_stem,oak_fence_gate,cocoa,tripwire_hook,spruce_stairs,birch_stairs,jungle_stairs,oak_button,spruce_button,birch_button,jungle_button,acacia_button,dark_oak_button,pale_oak_button,mangrove_button,trapped_chest,daylight_detector,acacia_stairs,dark_oak_stairs,pale_oak_stairs,mangrove_stairs,white_banner,orange_banner,magenta_banner,light_blue_banner,yellow_banner,lime_banner,pink_banner,gray_banner,light_gray_banner,cyan_banner,purple_banner,blue_banner,brown_banner,green_banner,red_banner,black_banner,white_wall_banner,orange_wall_banner,magenta_wall_banner,light_blue_wall_banner,yellow_wall_banner,lime_wall_banner,pink_wall_banner,gray_wall_banner,light_gray_wall_banner,cyan_wall_banner,purple_wall_banner,blue_wall_banner,brown_wall_banner,green_wall_banner,red_wall_banner,black_wall_banner,oak_slab,spruce_slab,birch_slab,jungle_slab,acacia_slab,dark_oak_slab,pale_oak_slab,mangrove_slab,spruce_fence_gate,birch_fence_gate,jungle_fence_gate,acacia_fence_gate,dark_oak_fence_gate,pale_oak_fence_gate,mangrove_fence_gate,spruce_fence,birch_fence,jungle_fence,acacia_fence,dark_oak_fence,pale_oak_fence,mangrove_fence,spruce_door,birch_door,jungle_door,acacia_door,dark_oak_door,pale_oak_door,mangrove_door,end_rod,chorus_plant,chorus_flower,loom,barrel,cartography_table,fletching_table,lectern,smithing_table,campfire,soul_campfire,composter,bee_nest,beehive
+type wool 1.0 1.0 block.wool.break block.wool.place block.wool.hit white_wool,orange_wool,magenta_wool,light_blue_wool,yellow_wool,lime_wool,pink_wool,gray_wool,light_gray_wool,cyan_wool,purple_wool,blue_wool,brown_wool,green_wool,red_wool,black_wool,fire,soul_fire,cactus,cake,white_carpet,orange_carpet,magenta_carpet,light_blue_carpet,yellow_carpet,lime_carpet,pink_carpet,gray_carpet,light_gray_carpet,cyan_carpet,purple_carpet,blue_carpet,brown_carpet,green_carpet,red_carpet,black_carpet,candle_cake,white_candle_cake,orange_candle_cake,magenta_candle_cake,light_blue_candle_cake,yellow_candle_cake,lime_candle_cake,pink_candle_cake,gray_candle_cake,light_gray_candle_cake,cyan_candle_cake,purple_candle_cake,blue_candle_cake,brown_candle_cake,green_candle_cake,red_candle_cake,black_candle_cake
+event block.amethyst_block.break block/amethyst/break1 block/amethyst/break2 block/amethyst/break3 block/amethyst/break4
+event block.amethyst_block.hit block/amethyst/step1 block/amethyst/step2 block/amethyst/step3 block/amethyst/step4 block/amethyst/step5 block/amethyst/step6 block/amethyst/step7 block/amethyst/step8 block/amethyst/step9 block/amethyst/step10 block/amethyst/step11 block/amethyst/step12
+event block.amethyst_block.place block/amethyst/place1 block/amethyst/place2 block/amethyst/place3 block/amethyst/place4
+event block.amethyst_cluster.break block/amethyst_cluster/break1*0.8*0.8 block/amethyst_cluster/break2*0.8*0.8 block/amethyst_cluster/break3*0.8*0.8 block/amethyst_cluster/break4*0.8*0.8
+event block.amethyst_cluster.hit block/amethyst/step1 block/amethyst/step2 block/amethyst/step3 block/amethyst/step4 block/amethyst/step5 block/amethyst/step6 block/amethyst/step7 block/amethyst/step8 block/amethyst/step9 block/amethyst/step10 block/amethyst/step11 block/amethyst/step12
+event block.amethyst_cluster.place block/amethyst_cluster/place1*0.9*1 block/amethyst_cluster/place2*0.9*1 block/amethyst_cluster/place3*0.9*1 block/amethyst_cluster/place4*0.9*1
+event block.ancient_debris.break block/ancient_debris/break1 block/ancient_debris/break2 block/ancient_debris/break3 block/ancient_debris/break4 block/ancient_debris/break5
+event block.ancient_debris.hit block/basalt/step1 block/basalt/step2 block/basalt/step3 block/basalt/step4 block/basalt/step5 block/basalt/step6
+event block.ancient_debris.place block/ancient_debris/break1 block/ancient_debris/break2 block/ancient_debris/break3 block/ancient_debris/break4 block/ancient_debris/break5
+event block.anvil.break dig/stone1 dig/stone2 dig/stone3 dig/stone4
+event block.anvil.hit step/stone1 step/stone2 step/stone3 step/stone4 step/stone5 step/stone6
+event block.anvil.place random/anvil_land*0.5*1
+event block.azalea.break block/azalea/break1 block/azalea/break2 block/azalea/break3 block/azalea/break4 block/azalea/break5 block/azalea/break6
+event block.azalea.hit block/azalea/step1 block/azalea/step2 block/azalea/step3 block/azalea/step4 block/azalea/step5 block/azalea/step6
+event block.azalea.place block/azalea/break1 block/azalea/break2 block/azalea/break3 block/azalea/break4 block/azalea/break5 block/azalea/break6
+event block.azalea_leaves.break block/azalea_leaves/break1*0.85*1 block/azalea_leaves/break1*0.85*0.92 block/azalea_leaves/break2*0.85*1 block/azalea_leaves/break2*0.85*0.92 block/azalea_leaves/break3*0.85*1 block/azalea_leaves/break3*0.85*0.92 block/azalea_leaves/break4*0.85*1 block/azalea_leaves/break4*0.85*0.92 block/azalea_leaves/break5*0.85*1 block/azalea_leaves/break5*0.85*0.92 block/azalea_leaves/break6*0.85*1 block/azalea_leaves/break6*0.85*0.92 block/azalea_leaves/break7*0.85*1 block/azalea_leaves/break7*0.85*0.92
+event block.azalea_leaves.hit block/azalea_leaves/step1*0.8*1 block/azalea_leaves/step2*0.8*1 block/azalea_leaves/step3*0.8*1 block/azalea_leaves/step4*0.8*1 block/azalea_leaves/step5*0.8*1
+event block.azalea_leaves.place block/azalea_leaves/break1*0.85*1 block/azalea_leaves/break1*0.85*0.92 block/azalea_leaves/break2*0.85*1 block/azalea_leaves/break2*0.85*0.92 block/azalea_leaves/break3*0.85*1 block/azalea_leaves/break3*0.85*0.92 block/azalea_leaves/break4*0.85*1 block/azalea_leaves/break4*0.85*0.92 block/azalea_leaves/break5*0.85*1 block/azalea_leaves/break5*0.85*0.92 block/azalea_leaves/break6*0.85*1 block/azalea_leaves/break6*0.85*0.92 block/azalea_leaves/break7*0.85*1 block/azalea_leaves/break7*0.85*0.92
+event block.bamboo.break block/bamboo/place1*0.8*1 block/bamboo/place2*0.8*1 block/bamboo/place3*0.8*1 block/bamboo/place4*0.8*1 block/bamboo/place5*0.8*1 block/bamboo/place6*0.8*1
+event block.bamboo.hit block/bamboo/step1 block/bamboo/step2 block/bamboo/step3 block/bamboo/step4 block/bamboo/step5 block/bamboo/step6
+event block.bamboo.place block/bamboo/place1*0.8*1 block/bamboo/place2*0.8*1 block/bamboo/place3*0.8*1 block/bamboo/place4*0.8*1 block/bamboo/place5*0.8*1 block/bamboo/place6*0.8*1
+event block.bamboo_sapling.break block/bamboo/sapling_place1*0.9*1 block/bamboo/sapling_place2*0.9*1 block/bamboo/sapling_place3*0.9*1 block/bamboo/sapling_place4*0.9*1 block/bamboo/sapling_place5*0.9*1 block/bamboo/sapling_place6*0.9*1
+event block.bamboo_sapling.hit block/bamboo/sapling_hit1*0.8*1 block/bamboo/sapling_hit2*0.8*1 block/bamboo/sapling_hit3*0.8*1 block/bamboo/sapling_hit4*0.8*1 block/bamboo/sapling_hit5*0.8*1
+event block.bamboo_sapling.place block/bamboo/sapling_place1*0.85*1 block/bamboo/sapling_place2*0.85*1 block/bamboo/sapling_place3*0.85*1 block/bamboo/sapling_place4*0.85*1 block/bamboo/sapling_place5*0.85*1 block/bamboo/sapling_place6*0.85*1
+event block.bamboo_wood.break block/bamboo_wood/break1*0.9*1 block/bamboo_wood/break2*0.9*1 block/bamboo_wood/break3*0.9*1 block/bamboo_wood/break4*0.9*1 block/bamboo_wood/break5*0.9*1
+event block.bamboo_wood.hit block/bamboo_wood/step1*0.9*1 block/bamboo_wood/step2*0.9*1 block/bamboo_wood/step3*0.9*1 block/bamboo_wood/step4*0.9*1 block/bamboo_wood/step5*0.9*1 block/bamboo_wood/step6*0.9*1
+event block.bamboo_wood.place block/bamboo_wood/break1*0.9*1 block/bamboo_wood/break2*0.9*1 block/bamboo_wood/break3*0.9*1 block/bamboo_wood/break4*0.9*1 block/bamboo_wood/break5*0.9*1
+event block.bamboo_wood_hanging_sign.break block/bamboo_wood_hanging_sign/break1*0.8*1 block/bamboo_wood_hanging_sign/break2*0.8*1 block/bamboo_wood_hanging_sign/break3*0.8*1 block/bamboo_wood_hanging_sign/break4*0.8*1
+event block.bamboo_wood_hanging_sign.hit block/bamboo_wood_hanging_sign/step1*0.7*1.1 block/bamboo_wood_hanging_sign/step2*0.7*1.1 block/bamboo_wood_hanging_sign/step3*0.7*1.1 block/bamboo_wood_hanging_sign/step4*0.7*1.1
+event block.bamboo_wood_hanging_sign.place block/bamboo_wood_hanging_sign/break1*0.8*1 block/bamboo_wood_hanging_sign/break2*0.8*1 block/bamboo_wood_hanging_sign/break3*0.8*1 block/bamboo_wood_hanging_sign/break4*0.8*1
+event block.basalt.break block/basalt/break1 block/basalt/break2 block/basalt/break3 block/basalt/break4 block/basalt/break5
+event block.basalt.hit block/basalt/step1 block/basalt/step2 block/basalt/step3 block/basalt/step4 block/basalt/step5 block/basalt/step6
+event block.basalt.place block/basalt/break1 block/basalt/break2 block/basalt/break3 block/basalt/break4 block/basalt/break5
+event block.big_dripleaf.break block/big_dripleaf/break1 block/big_dripleaf/break2 block/big_dripleaf/break3 block/big_dripleaf/break4 block/big_dripleaf/break5 block/big_dripleaf/break6
+event block.big_dripleaf.hit block/big_dripleaf/step1 block/big_dripleaf/step2 block/big_dripleaf/step3 block/big_dripleaf/step4 block/big_dripleaf/step5 block/big_dripleaf/step6
+event block.big_dripleaf.place block/big_dripleaf/break1 block/big_dripleaf/break2 block/big_dripleaf/break3 block/big_dripleaf/break4 block/big_dripleaf/break5 block/big_dripleaf/break6
+event block.bone_block.break block/bone_block/break1*0.9*1 block/bone_block/break2*0.9*1 block/bone_block/break3*0.9*1 block/bone_block/break4*0.9*1 block/bone_block/break5*0.9*1
+event block.bone_block.hit block/bone_block/step1 block/bone_block/step2 block/bone_block/step3 block/bone_block/step4 block/bone_block/step5
+event block.bone_block.place block/bone_block/break1*0.9*1 block/bone_block/break2*0.9*1 block/bone_block/break3*0.9*1 block/bone_block/break4*0.9*1 block/bone_block/break5*0.9*1
+event block.cactus_flower.break block/cactus_flower/break1 block/cactus_flower/break2 block/cactus_flower/break3 block/cactus_flower/break4 block/cactus_flower/break5
+event block.cactus_flower.place block/cactus_flower/place1 block/cactus_flower/place2 block/cactus_flower/place3 block/cactus_flower/place4
+event block.calcite.break block/calcite/break1*0.9*1 block/calcite/break2*0.9*1 block/calcite/break3*0.9*1 block/calcite/break4*0.9*1
+event block.calcite.hit block/calcite/step1 block/calcite/step2 block/calcite/step3 block/calcite/step4 block/calcite/step5 block/calcite/step6
+event block.calcite.place block/calcite/place1*0.94*1 block/calcite/place2*0.94*1 block/calcite/place3*0.94*1 block/calcite/place4*0.94*1
+event block.candle.break block/candle/break1 block/candle/break2 block/candle/break3 block/candle/break4 block/candle/break5
+event block.candle.hit block/candle/step1 block/candle/step2 block/candle/step3 block/candle/step4 block/candle/step5
+event block.candle.place block/candle/break1 block/candle/break2 block/candle/break3 block/candle/break4 block/candle/break5
+event block.cave_vines.break block/cave_vines/break1 block/cave_vines/break2 block/cave_vines/break3 block/cave_vines/break4 block/cave_vines/break5
+event block.cave_vines.hit block/vine/climb1 block/vine/climb2 block/vine/climb3 block/vine/climb4 block/vine/climb5
+event block.cave_vines.place block/cave_vines/break1 block/cave_vines/break2 block/cave_vines/break3 block/cave_vines/break4 block/cave_vines/break5
+event block.chain.break block/chain/break1*0.5*1 block/chain/break2*0.5*1 block/chain/break3*0.5*1 block/chain/break4*0.5*1
+event block.chain.hit block/chain/step1*0.8*1 block/chain/step2*0.8*1 block/chain/step3*0.8*1 block/chain/step4*0.8*1 block/chain/step5*0.8*1 block/chain/step6*0.8*1
+event block.chain.place block/chain/break1*0.5*1 block/chain/break2*0.5*1 block/chain/break3*0.5*1 block/chain/break4*0.5*1
+event block.cherry_leaves.break block/cherry_leaves/break1 block/cherry_leaves/break2 block/cherry_leaves/break3 block/cherry_leaves/break4 block/cherry_leaves/break5
+event block.cherry_leaves.hit block/cherry_leaves/step1*0.8*1 block/cherry_leaves/step2*0.8*1 block/cherry_leaves/step3*0.8*1 block/cherry_leaves/step4*0.8*1 block/cherry_leaves/step5*0.8*1
+event block.cherry_leaves.place block/cherry_leaves/break1 block/cherry_leaves/break2 block/cherry_leaves/break3 block/cherry_leaves/break4 block/cherry_leaves/break5
+event block.cherry_sapling.break block/bamboo/sapling_place1 block/bamboo/sapling_place2 block/bamboo/sapling_place3 block/bamboo/sapling_place4 block/bamboo/sapling_place5 block/bamboo/sapling_place6
+event block.cherry_sapling.hit block/bamboo/sapling_hit1 block/bamboo/sapling_hit2 block/bamboo/sapling_hit3 block/bamboo/sapling_hit4 block/bamboo/sapling_hit5
+event block.cherry_sapling.place block/bamboo/sapling_place1 block/bamboo/sapling_place2 block/bamboo/sapling_place3 block/bamboo/sapling_place4 block/bamboo/sapling_place5 block/bamboo/sapling_place6
+event block.cherry_wood.break block/cherry_wood/break1 block/cherry_wood/break2 block/cherry_wood/break3 block/cherry_wood/break4 block/cherry_wood/break5
+event block.cherry_wood.hit block/cherry_wood/step1 block/cherry_wood/step2 block/cherry_wood/step3 block/cherry_wood/step4 block/cherry_wood/step5 block/cherry_wood/step6
+event block.cherry_wood.place block/cherry_wood/break1 block/cherry_wood/break2 block/cherry_wood/break3 block/cherry_wood/break4 block/cherry_wood/break5
+event block.cherry_wood_hanging_sign.break block/cherry_wood_hanging_sign/break1 block/cherry_wood_hanging_sign/break2 block/cherry_wood_hanging_sign/break3 block/cherry_wood_hanging_sign/break4
+event block.cherry_wood_hanging_sign.hit block/cherry_wood_hanging_sign/step1 block/cherry_wood_hanging_sign/step2 block/cherry_wood_hanging_sign/step3 block/cherry_wood_hanging_sign/step4
+event block.cherry_wood_hanging_sign.place block/cherry_wood_hanging_sign/break1 block/cherry_wood_hanging_sign/break2 block/cherry_wood_hanging_sign/break3 block/cherry_wood_hanging_sign/break4
+event block.chiseled_bookshelf.break block/chiseled_bookshelf/break1 block/chiseled_bookshelf/break2 block/chiseled_bookshelf/break3 block/chiseled_bookshelf/break4 block/chiseled_bookshelf/break5 block/chiseled_bookshelf/break6
+event block.chiseled_bookshelf.hit block/chiseled_bookshelf/step1 block/chiseled_bookshelf/step2 block/chiseled_bookshelf/step3 block/chiseled_bookshelf/step4 block/chiseled_bookshelf/step5
+event block.chiseled_bookshelf.place block/chiseled_bookshelf/break1 block/chiseled_bookshelf/break2 block/chiseled_bookshelf/break3 block/chiseled_bookshelf/break4 block/chiseled_bookshelf/break5 block/chiseled_bookshelf/break6
+event block.cinnabar.break block/cinnabar/break1 block/cinnabar/break2 block/cinnabar/break3 block/cinnabar/break4 block/cinnabar/break5 block/cinnabar/break6 block/cinnabar/break7
+event block.cinnabar.hit block/cinnabar/hit1 block/cinnabar/hit2 block/cinnabar/hit3 block/cinnabar/hit4 block/cinnabar/hit5 block/cinnabar/hit6 block/cinnabar/hit7
+event block.cinnabar.place block/cinnabar/place1 block/cinnabar/place2 block/cinnabar/place3 block/cinnabar/place4 block/cinnabar/place5 block/cinnabar/place6 block/cinnabar/place7
+event block.cobweb.break block/cobweb/break1 block/cobweb/break2 block/cobweb/break3 block/cobweb/break4 block/cobweb/break5 block/cobweb/break6
+event block.cobweb.hit block/cobweb/step1 block/cobweb/step2 block/cobweb/step3 block/cobweb/step4 block/cobweb/step5 block/cobweb/step6
+event block.cobweb.place block/cobweb/break1 block/cobweb/break2 block/cobweb/break3 block/cobweb/break4 block/cobweb/break5 block/cobweb/break6
+event block.copper.break block/copper/break1 block/copper/break2 block/copper/break3 block/copper/break4
+event block.copper.hit block/copper/step1 block/copper/step2 block/copper/step3 block/copper/step4 block/copper/step5 block/copper/step6
+event block.copper.place block/copper/break1 block/copper/break2 block/copper/break3 block/copper/break4
+event block.copper_bulb.break block/copper_bulb/break1 block/copper_bulb/break2 block/copper_bulb/break3 block/copper_bulb/break4
+event block.copper_bulb.hit block/copper_bulb/step1 block/copper_bulb/step2 block/copper_bulb/step3 block/copper_bulb/step4 block/copper_bulb/step5 block/copper_bulb/step6
+event block.copper_bulb.place block/copper_bulb/place1 block/copper_bulb/place2 block/copper_bulb/place3 block/copper_bulb/place4
+event block.copper_golem_statue.break block/copper_statue/break1 block/copper_statue/break2 block/copper_statue/break3
+event block.copper_golem_statue.hit block/copper_statue/hit1 block/copper_statue/hit2 block/copper_statue/hit3 block/copper_statue/hit4
+event block.copper_golem_statue.place block/copper_statue/place1 block/copper_statue/place2 block/copper_statue/place3 block/copper_statue/place4
+event block.copper_grate.break block/copper_grate/break1 block/copper_grate/break2 block/copper_grate/break3 block/copper_grate/break4
+event block.copper_grate.hit block/copper_grate/step1 block/copper_grate/step2 block/copper_grate/step3 block/copper_grate/step4 block/copper_grate/step5 block/copper_grate/step6
+event block.copper_grate.place block/copper_grate/break1 block/copper_grate/break1*1*0.95 block/copper_grate/break2 block/copper_grate/break3 block/copper_grate/break4
+event block.coral_block.break dig/coral1 dig/coral2 dig/coral3 dig/coral4
+event block.coral_block.hit step/coral1 step/coral2 step/coral3 step/coral4 step/coral5 step/coral6
+event block.coral_block.place dig/coral1 dig/coral2 dig/coral3 dig/coral4
+event block.creaking_heart.break block/creaking_heart/break/creaking_heart_break*0.5*1
+event block.creaking_heart.hit block/creaking_heart/hit/creaking_heart_hit1 block/creaking_heart/hit/creaking_heart_hit2 block/creaking_heart/hit/creaking_heart_hit3 block/creaking_heart/hit/creaking_heart_hit4 block/creaking_heart/hit/creaking_heart_hit5
+event block.creaking_heart.place block/creaking_heart/place/creaking_heart_place1 block/creaking_heart/place/creaking_heart_place2 block/creaking_heart/place/creaking_heart_place3 block/creaking_heart/place/creaking_heart_place4
+event block.crop.break block/bamboo/sapling_place1*0.9*1 block/bamboo/sapling_place2*0.9*1 block/bamboo/sapling_place3*0.9*1 block/bamboo/sapling_place4*0.9*1 block/bamboo/sapling_place5*0.9*1 block/bamboo/sapling_place6*0.9*1
+event block.decorated_pot.break block/decorated_pot/break1 block/decorated_pot/break2 block/decorated_pot/break3 block/decorated_pot/break4
+event block.decorated_pot.hit block/decorated_pot/step1 block/decorated_pot/step2 block/decorated_pot/step3 block/decorated_pot/step4 block/decorated_pot/step5
+event block.decorated_pot.place block/decorated_pot/break1 block/decorated_pot/break2 block/decorated_pot/break3 block/decorated_pot/break4
+event block.deepslate.break block/deepslate/break1 block/deepslate/break2 block/deepslate/break3 block/deepslate/break4
+event block.deepslate.hit block/deepslate/step1 block/deepslate/step2 block/deepslate/step3 block/deepslate/step4 block/deepslate/step5 block/deepslate/step6
+event block.deepslate.place block/deepslate/place1 block/deepslate/place2 block/deepslate/place3 block/deepslate/place4 block/deepslate/place5 block/deepslate/place6
+event block.deepslate_bricks.break block/deepslate_bricks/place1*0.85*1 block/deepslate_bricks/place2*0.85*1 block/deepslate_bricks/place3*0.85*1 block/deepslate_bricks/place4*0.85*1 block/deepslate_bricks/place5*0.85*1 block/deepslate_bricks/place6*0.85*1
+event block.deepslate_bricks.hit block/deepslate_bricks/step1 block/deepslate_bricks/step2 block/deepslate_bricks/step3 block/deepslate_bricks/step4 block/deepslate_bricks/step5
+event block.deepslate_bricks.place block/deepslate_bricks/place1*0.85*1 block/deepslate_bricks/place2*0.85*1 block/deepslate_bricks/place3*0.85*1 block/deepslate_bricks/place4*0.85*1 block/deepslate_bricks/place5*0.85*1 block/deepslate_bricks/place6*0.85*1
+event block.deepslate_tiles.break block/deepslate_bricks/place1*0.92*1.3 block/deepslate_bricks/place2*0.92*1.3 block/deepslate_bricks/place3*0.92*1.3 block/deepslate_bricks/place4*0.92*1.3 block/deepslate_bricks/place5*0.92*1.3 block/deepslate_bricks/place6*0.92*1.3
+event block.deepslate_tiles.hit block/deepslate_bricks/step1*1*1.3 block/deepslate_bricks/step2*1*1.3 block/deepslate_bricks/step3*1*1.3 block/deepslate_bricks/step4*1*1.3 block/deepslate_bricks/step5*1*1.3
+event block.deepslate_tiles.place block/deepslate_bricks/place1*0.85*1.2 block/deepslate_bricks/place2*0.85*1.2 block/deepslate_bricks/place3*0.85*1.2 block/deepslate_bricks/place4*0.85*1.2 block/deepslate_bricks/place5*0.85*1.2 block/deepslate_bricks/place6*0.85*1.2
+event block.dried_ghast.break block/dried_ghast/break
+event block.dried_ghast.place block/dried_ghast/place1*1*1.25 block/dried_ghast/place2*1*1.25 block/dried_ghast/place3*1*1.25 block/dried_ghast/place4*1*1.25 block/dried_ghast/place5*1*1.25 block/dried_ghast/place6*1*1.25
+event block.dripstone_block.break block/dripstone/break1 block/dripstone/break2 block/dripstone/break3 block/dripstone/break4 block/dripstone/break5
+event block.dripstone_block.hit block/dripstone/step1 block/dripstone/step2 block/dripstone/step3 block/dripstone/step4 block/dripstone/step5 block/dripstone/step6
+event block.dripstone_block.place block/dripstone/break1 block/dripstone/break2 block/dripstone/break3 block/dripstone/break4 block/dripstone/break5
+event block.flowering_azalea.break block/azalea/break1 block/azalea/break2 block/azalea/break3 block/azalea/break4 block/azalea/break5 block/azalea/break6
+event block.flowering_azalea.hit block/azalea/step1 block/azalea/step2 block/azalea/step3 block/azalea/step4 block/azalea/step5 block/azalea/step6
+event block.flowering_azalea.place block/azalea/break1 block/azalea/break2 block/azalea/break3 block/azalea/break4 block/azalea/break5 block/azalea/break6
+event block.froglight.break block/froglight/break1*0.8*1 block/froglight/break2*0.8*1 block/froglight/break3*0.8*1 block/froglight/break4*0.8*1
+event block.froglight.hit block/froglight/step1*0.83*1.3 block/froglight/step2*0.83*1.3 block/froglight/step3*0.83*1.3 block/froglight/step4*0.83*1.3 block/froglight/step5*0.83*1.3 block/froglight/step6*0.83*1.3
+event block.froglight.place block/froglight/break1*0.8*1 block/froglight/break2*0.8*1 block/froglight/break3*0.8*1 block/froglight/break4*0.8*1
+event block.frogspawn.break block/frogspawn/break1*0.1*1.2 block/frogspawn/break2*0.1*1.2 block/frogspawn/break3*0.1*1.2 block/frogspawn/break4*0.1*1.2
+event block.frogspawn.hit block/frogspawn/step1*0.3*1.3 block/frogspawn/step2*0.3*1.3 block/frogspawn/step3*0.3*1.3 block/frogspawn/step4*0.3*1.3 block/frogspawn/step5*0.3*1.3 block/frogspawn/step6*0.3*1.3
+event block.frogspawn.place block/frogspawn/break1*0.2*1.5 block/frogspawn/break2*0.2*1.5 block/frogspawn/break3*0.2*1.5 block/frogspawn/break4*0.2*1.5
+event block.fungus.break block/fungus/break1 block/fungus/break2 block/fungus/break3 block/fungus/break4 block/fungus/break5 block/fungus/break6
+event block.fungus.hit 
+event block.fungus.place block/fungus/break1 block/fungus/break2 block/fungus/break3 block/fungus/break4 block/fungus/break5 block/fungus/break6
+event block.gilded_blackstone.break block/nether_ore/break1 block/nether_ore/break2 block/nether_ore/break3 block/nether_ore/break4
+event block.gilded_blackstone.hit block/nether_ore/step1 block/nether_ore/step2 block/nether_ore/step3 block/nether_ore/step4 block/nether_ore/step5
+event block.gilded_blackstone.place block/nether_ore/break1 block/nether_ore/break2 block/nether_ore/break3 block/nether_ore/break4
+event block.glass.break random/glass1 random/glass2 random/glass3
+event block.glass.hit step/stone1 step/stone2 step/stone3 step/stone4 step/stone5 step/stone6
+event block.glass.place dig/stone1 dig/stone2 dig/stone3 dig/stone4
+event block.grass.break dig/grass1 dig/grass2 dig/grass3 dig/grass4
+event block.grass.hit step/grass1 step/grass2 step/grass3 step/grass4 step/grass5 step/grass6
+event block.grass.place dig/grass1 dig/grass2 dig/grass3 dig/grass4
+event block.gravel.break dig/gravel1 dig/gravel2 dig/gravel3 dig/gravel4
+event block.gravel.hit step/gravel1 step/gravel2 step/gravel3 step/gravel4
+event block.gravel.place dig/gravel1 dig/gravel2 dig/gravel3 dig/gravel4
+event block.hanging_roots.break block/hanging_roots/break1 block/hanging_roots/break2 block/hanging_roots/break3 block/hanging_roots/break4
+event block.hanging_roots.hit block/hanging_roots/step1 block/hanging_roots/step2 block/hanging_roots/step3 block/hanging_roots/step4 block/hanging_roots/step5 block/hanging_roots/step6
+event block.hanging_roots.place block/hanging_roots/break1 block/hanging_roots/break2 block/hanging_roots/break3 block/hanging_roots/break4
+event block.hanging_sign.break block/hanging_sign/break1 block/hanging_sign/break2 block/hanging_sign/break3 block/hanging_sign/break4
+event block.hanging_sign.hit block/hanging_sign/step1 block/hanging_sign/step2 block/hanging_sign/step3 block/hanging_sign/step4
+event block.hanging_sign.place block/hanging_sign/break1 block/hanging_sign/break2 block/hanging_sign/break3 block/hanging_sign/break4
+event block.heavy_core.break block/heavy_core/break1 block/heavy_core/break2 block/heavy_core/break3 block/heavy_core/break4
+event block.heavy_core.hit block/heavy_core/step1 block/heavy_core/step2 block/heavy_core/step3 block/heavy_core/step4
+event block.heavy_core.place block/heavy_core/break1 block/heavy_core/break2 block/heavy_core/break3 block/heavy_core/break4
+event block.honey_block.break block/honeyblock/break1 block/honeyblock/break2 block/honeyblock/break3 block/honeyblock/break4 block/honeyblock/break5
+event block.honey_block.hit block/honeyblock/step1 block/honeyblock/step2 block/honeyblock/step3 block/honeyblock/step4 block/honeyblock/step5
+event block.honey_block.place block/honeyblock/break1 block/honeyblock/break2 block/honeyblock/break3 block/honeyblock/break4 block/honeyblock/break5
+event block.iron.break block/iron/break1 block/iron/break2 block/iron/break3 block/iron/break4 block/iron/break5 block/iron/break6 block/iron/break7 block/iron/break8
+event block.iron.hit block/iron/step1 block/iron/step2 block/iron/step3 block/iron/step4
+event block.iron.place block/iron/break1 block/iron/break2 block/iron/break3 block/iron/break4 block/iron/break5 block/iron/break6 block/iron/break7 block/iron/break8
+event block.ladder.break dig/wood1 dig/wood2 dig/wood3 dig/wood4
+event block.ladder.hit step/ladder1 step/ladder2 step/ladder3 step/ladder4 step/ladder5
+event block.ladder.place dig/wood1 dig/wood2 dig/wood3 dig/wood4
+event block.lantern.break block/lantern/break1 block/lantern/break2 block/lantern/break3 block/lantern/break4 block/lantern/break5 block/lantern/break6
+event block.lantern.hit block/lantern/place1 block/lantern/place2 block/lantern/place3 block/lantern/place4 block/lantern/place5 block/lantern/place6
+event block.lantern.place block/lantern/place1*1*1.1 block/lantern/place2*1*1.1 block/lantern/place3*1*1.1 block/lantern/place4*1*1.1 block/lantern/place5*1*1.1 block/lantern/place6*1*1.1
+event block.large_amethyst_bud.break block/amethyst_cluster/break1*0.7*0.85 block/amethyst_cluster/break2*0.7*0.85 block/amethyst_cluster/break3*0.7*0.85 block/amethyst_cluster/break4*0.7*0.85
+event block.large_amethyst_bud.place block/amethyst_cluster/place1*0.75*1 block/amethyst_cluster/place2*0.75*1 block/amethyst_cluster/place3*0.75*1 block/amethyst_cluster/place4*0.75*1
+event block.leaf_litter.break block/leaf_litter/break1 block/leaf_litter/break2 block/leaf_litter/break3 block/leaf_litter/break4 block/leaf_litter/break5
+event block.leaf_litter.hit block/leaf_litter/step1 block/leaf_litter/step2 block/leaf_litter/step3 block/leaf_litter/step4 block/leaf_litter/step5 block/leaf_litter/step6
+event block.leaf_litter.place block/leaf_litter/place1 block/leaf_litter/place2 block/leaf_litter/place3 block/leaf_litter/place4 block/leaf_litter/place5
+event block.lily_pad.place block/waterlily/place1 block/waterlily/place2 block/waterlily/place3 block/waterlily/place4
+event block.lodestone.break dig/stone1 dig/stone2 dig/stone3 dig/stone4
+event block.lodestone.hit step/stone1 step/stone2 step/stone3 step/stone4 step/stone5 step/stone6
+event block.lodestone.place block/lodestone/place1 block/lodestone/place2 block/lodestone/place3 block/lodestone/place4
+event block.mangrove_roots.break block/mangrove_roots/break1*0.25*1.2 block/mangrove_roots/break2*0.25*1.2 block/mangrove_roots/break3*0.25*1.2 block/mangrove_roots/break4*0.25*1.2 block/mangrove_roots/break5*0.25*1.2 block/mangrove_roots/break6*0.25*1.2
+event block.mangrove_roots.hit block/mangrove_roots/step1*0.25*1 block/mangrove_roots/step2*0.25*1 block/mangrove_roots/step3*0.25*1 block/mangrove_roots/step4*0.25*1 block/mangrove_roots/step5*0.25*1 block/mangrove_roots/step6*0.25*1
+event block.mangrove_roots.place block/mangrove_roots/break1*0.25*1.2 block/mangrove_roots/break2*0.25*1.2 block/mangrove_roots/break3*0.25*1.2 block/mangrove_roots/break4*0.25*1.2 block/mangrove_roots/break5*0.25*1.2 block/mangrove_roots/break6*0.25*1.2
+event block.medium_amethyst_bud.break block/amethyst_cluster/break1*0.55*0.95 block/amethyst_cluster/break2*0.55*0.95 block/amethyst_cluster/break3*0.55*0.95 block/amethyst_cluster/break4*0.55*0.95
+event block.medium_amethyst_bud.place block/amethyst_cluster/place1*0.5*1.1 block/amethyst_cluster/place2*0.5*1.1 block/amethyst_cluster/place3*0.5*1.1 block/amethyst_cluster/place4*0.5*1.1
+event block.metal.break dig/stone1 dig/stone2 dig/stone3 dig/stone4
+event block.metal.hit step/stone1 step/stone2 step/stone3 step/stone4 step/stone5 step/stone6
+event block.metal.place dig/stone1 dig/stone2 dig/stone3 dig/stone4
+event block.moss.break block/moss/break1*0.95*1 block/moss/break2*0.93*1 block/moss/break3*0.93*1 block/moss/break4*0.93*1 block/moss/break5*0.93*1
+event block.moss.hit block/moss/step1 block/moss/step2 block/moss/step3 block/moss/step4 block/moss/step5 block/moss/step6
+event block.moss.place block/moss/break1*0.93*1 block/moss/break2*0.93*1 block/moss/break3*0.93*1 block/moss/break4*0.93*1 block/moss/break5*0.93*1
+event block.moss_carpet.break block/moss/break1*0.9*1.1 block/moss/break2*0.9*1.1 block/moss/break3*0.9*1.1 block/moss/break4*0.9*1.1 block/moss/break5*0.9*1.1
+event block.moss_carpet.hit block/moss/step1*0.9*1.1 block/moss/step2*0.9*1.1 block/moss/step3*0.9*1.1 block/moss/step4*0.9*1.1 block/moss/step5*0.9*1.1 block/moss/step6*0.9*1.1
+event block.moss_carpet.place block/moss/break1*0.9*1.1 block/moss/break2*0.9*1.1 block/moss/break3*0.9*1.1 block/moss/break4*0.9*1.1 block/moss/break5*0.9*1.1
+event block.mud.break block/mud/break1*0.5*1 block/mud/break2*0.5*1 block/mud/break3*0.5*1 block/mud/break4*0.5*1 block/mud/break5*0.5*1 block/mud/break6*0.5*1
+event block.mud.hit block/mud/step1*0.5*1 block/mud/step2*0.5*1 block/mud/step3*0.5*1 block/mud/step4*0.5*1 block/mud/step5*0.5*1 block/mud/step6*0.5*1
+event block.mud.place block/mud/break1*0.5*1 block/mud/break2*0.5*1 block/mud/break3*0.5*1 block/mud/break4*0.5*1 block/mud/break5*0.5*1 block/mud/break6*0.5*1
+event block.mud_bricks.break block/mud_bricks/break1*0.5*1 block/mud_bricks/break2*0.5*1 block/mud_bricks/break3*0.5*1 block/mud_bricks/break4*0.5*1 block/mud_bricks/break5*0.5*1 block/mud_bricks/break6*0.5*1
+event block.mud_bricks.hit block/mud_bricks/step1*0.5*1 block/mud_bricks/step2*0.5*1 block/mud_bricks/step3*0.5*1 block/mud_bricks/step4*0.5*1 block/mud_bricks/step5*0.5*1 block/mud_bricks/step6*0.5*1
+event block.mud_bricks.place block/mud_bricks/break1*0.5*1 block/mud_bricks/break2*0.5*1 block/mud_bricks/break3*0.5*1 block/mud_bricks/break4*0.5*1 block/mud_bricks/break5*0.5*1 block/mud_bricks/break6*0.5*1
+event block.muddy_mangrove_roots.break block/muddy_mangrove_roots/break1*0.25*1 block/muddy_mangrove_roots/break2*0.25*1 block/muddy_mangrove_roots/break3*0.25*1 block/muddy_mangrove_roots/break4*0.25*1 block/muddy_mangrove_roots/break5*0.25*1 block/muddy_mangrove_roots/break6*0.25*1
+event block.muddy_mangrove_roots.hit block/muddy_mangrove_roots/step1*0.25*1 block/muddy_mangrove_roots/step2*0.25*1 block/muddy_mangrove_roots/step3*0.25*1 block/muddy_mangrove_roots/step4*0.25*1 block/muddy_mangrove_roots/step5*0.25*1 block/muddy_mangrove_roots/step6*0.25*1
+event block.muddy_mangrove_roots.place block/muddy_mangrove_roots/break1*0.25*1 block/muddy_mangrove_roots/break2*0.25*1 block/muddy_mangrove_roots/break3*0.25*1 block/muddy_mangrove_roots/break4*0.25*1 block/muddy_mangrove_roots/break5*0.25*1 block/muddy_mangrove_roots/break6*0.25*1
+event block.nether_bricks.break block/nether_bricks/break1*0.8*1 block/nether_bricks/break2*0.8*1 block/nether_bricks/break3*0.8*1 block/nether_bricks/break4*0.8*1 block/nether_bricks/break5*0.8*1 block/nether_bricks/break6*0.8*1
+event block.nether_bricks.hit block/nether_bricks/step1 block/nether_bricks/step2 block/nether_bricks/step3 block/nether_bricks/step4 block/nether_bricks/step5 block/nether_bricks/step6
+event block.nether_bricks.place block/nether_bricks/break1*0.8*1 block/nether_bricks/break2*0.8*1 block/nether_bricks/break3*0.8*1 block/nether_bricks/break4*0.8*1 block/nether_bricks/break5*0.8*1 block/nether_bricks/break6*0.8*1
+event block.nether_gold_ore.break block/nether_ore/break1 block/nether_ore/break2 block/nether_ore/break3 block/nether_ore/break4
+event block.nether_gold_ore.hit block/nether_ore/step1 block/nether_ore/step2 block/nether_ore/step3 block/nether_ore/step4 block/nether_ore/step5
+event block.nether_gold_ore.place block/nether_ore/break1 block/nether_ore/break2 block/nether_ore/break3 block/nether_ore/break4
+event block.nether_ore.break block/nether_ore/break1 block/nether_ore/break2 block/nether_ore/break3 block/nether_ore/break4
+event block.nether_ore.hit block/nether_ore/step1 block/nether_ore/step2 block/nether_ore/step3 block/nether_ore/step4 block/nether_ore/step5
+event block.nether_ore.place block/nether_ore/break1 block/nether_ore/break2 block/nether_ore/break3 block/nether_ore/break4
+event block.nether_sprouts.break block/nether_sprouts/break1*0.7*1 block/nether_sprouts/break2*0.7*1 block/nether_sprouts/break3*0.7*1 block/nether_sprouts/break4*0.7*1
+event block.nether_sprouts.hit block/nether_sprouts/step1 block/nether_sprouts/step2 block/nether_sprouts/step3 block/nether_sprouts/step4 block/nether_sprouts/step5
+event block.nether_sprouts.place block/nether_sprouts/break1*0.7*1 block/nether_sprouts/break2*0.7*1 block/nether_sprouts/break3*0.7*1 block/nether_sprouts/break4*0.7*1
+event block.nether_wart.break item/plant/netherwart1*0.9*0.9 item/plant/netherwart2*0.9*0.9 item/plant/netherwart3*0.9*0.9 item/plant/netherwart4*0.9*0.9 item/plant/netherwart5*0.9*0.9 item/plant/netherwart6*0.9*0.9
+event block.nether_wood.break block/nether_wood/break1 block/nether_wood/break2 block/nether_wood/break3 block/nether_wood/break4
+event block.nether_wood.hit block/nether_wood/step1 block/nether_wood/step2 block/nether_wood/step3 block/nether_wood/step4 block/nether_wood/step5
+event block.nether_wood.place block/nether_wood/break1 block/nether_wood/break2 block/nether_wood/break3 block/nether_wood/break4
+event block.nether_wood_hanging_sign.break block/nether_wood_hanging_sign/break1 block/nether_wood_hanging_sign/break2 block/nether_wood_hanging_sign/break3 block/nether_wood_hanging_sign/break4
+event block.nether_wood_hanging_sign.hit block/nether_wood_hanging_sign/step1*0.8*1 block/nether_wood_hanging_sign/step2*0.8*1 block/nether_wood_hanging_sign/step3*0.8*1 block/nether_wood_hanging_sign/step4*0.8*1
+event block.nether_wood_hanging_sign.place block/nether_wood_hanging_sign/break1 block/nether_wood_hanging_sign/break2 block/nether_wood_hanging_sign/break3 block/nether_wood_hanging_sign/break4
+event block.netherite_block.break block/netherite/break1*0.95*1 block/netherite/break1*0.95*0.9 block/netherite/break2*0.95*1 block/netherite/break2*0.95*0.9 block/netherite/break3*0.95*1 block/netherite/break3*0.95*0.9 block/netherite/break4*0.95*1 block/netherite/break4*0.95*0.9
+event block.netherite_block.hit block/netherite/step1 block/netherite/step2 block/netherite/step3 block/netherite/step4 block/netherite/step5 block/netherite/step6
+event block.netherite_block.place block/netherite/break1*0.95*1 block/netherite/break1*0.95*0.9 block/netherite/break2*0.95*1 block/netherite/break2*0.95*0.9 block/netherite/break3*0.95*1 block/netherite/break3*0.95*0.9 block/netherite/break4*0.95*1 block/netherite/break4*0.95*0.9
+event block.netherrack.break block/netherrack/break1 block/netherrack/break2 block/netherrack/break3 block/netherrack/break4 block/netherrack/break5 block/netherrack/break6
+event block.netherrack.hit block/netherrack/step1*0.55*1 block/netherrack/step2*0.55*1 block/netherrack/step3*0.55*1 block/netherrack/step4*0.55*1 block/netherrack/step5*0.55*1 block/netherrack/step6*0.55*1
+event block.netherrack.place block/netherrack/break1 block/netherrack/break2 block/netherrack/break3 block/netherrack/break4 block/netherrack/break5 block/netherrack/break6
+event block.nylium.break block/nylium/break1*0.85*1 block/nylium/break2*0.85*1 block/nylium/break3*0.85*1 block/nylium/break4*0.85*1 block/nylium/break5*0.85*1 block/nylium/break6*0.85*1
+event block.nylium.hit block/nylium/step1 block/nylium/step2 block/nylium/step3 block/nylium/step4 block/nylium/step5 block/nylium/step6
+event block.nylium.place block/nylium/break1*0.85*1 block/nylium/break2*0.85*1 block/nylium/break3*0.85*1 block/nylium/break4*0.85*1 block/nylium/break5*0.85*1 block/nylium/break6*0.85*1
+event block.packed_mud.break block/packed_mud/break1*0.3*1 block/packed_mud/break2*0.3*1 block/packed_mud/break3*0.3*1 block/packed_mud/break4*0.3*1 block/packed_mud/break5*0.3*1 block/packed_mud/break6*0.3*1
+event block.packed_mud.hit block/packed_mud/step1*0.3*1 block/packed_mud/step2*0.3*1 block/packed_mud/step3*0.3*1 block/packed_mud/step4*0.3*1 block/packed_mud/step5*0.3*1 block/packed_mud/step6*0.3*1
+event block.packed_mud.place block/packed_mud/break1*0.3*1 block/packed_mud/break2*0.3*1 block/packed_mud/break3*0.3*1 block/packed_mud/break4*0.3*1 block/packed_mud/break5*0.3*1 block/packed_mud/break6*0.3*1
+event block.pink_petals.break block/cherry_leaves/break1*0.8*1.2 block/cherry_leaves/break2*0.8*1.2 block/cherry_leaves/break3*0.8*1.2 block/cherry_leaves/break4*0.8*1.2 block/cherry_leaves/break5*0.8*1.2
+event block.pink_petals.hit block/cherry_leaves/step1*0.8*1.2 block/cherry_leaves/step2*0.8*1.2 block/cherry_leaves/step3*0.8*1.2 block/cherry_leaves/step4*0.8*1.2 block/cherry_leaves/step5*0.8*1.2
+event block.pink_petals.place block/cherry_leaves/break1*0.8*1.2 block/cherry_leaves/break2*0.8*1.2 block/cherry_leaves/break3*0.8*1.2 block/cherry_leaves/break4*0.8*1.2 block/cherry_leaves/break5*0.8*1.2
+event block.pointed_dripstone.break block/dripstone/break1 block/dripstone/break2 block/dripstone/break3 block/dripstone/break4 block/dripstone/break5
+event block.pointed_dripstone.hit block/dripstone/step1 block/dripstone/step2 block/dripstone/step3 block/dripstone/step4 block/dripstone/step5 block/dripstone/step6
+event block.pointed_dripstone.place block/dripstone/break1 block/dripstone/break2 block/dripstone/break3 block/dripstone/break4 block/dripstone/break5
+event block.polished_deepslate.break block/deepslate/break1 block/deepslate/break2 block/deepslate/break3 block/deepslate/break4
+event block.polished_deepslate.hit block/deepslate/step1 block/deepslate/step2 block/deepslate/step3 block/deepslate/step4 block/deepslate/step5 block/deepslate/step6
+event block.polished_deepslate.place block/deepslate/place1 block/deepslate/place2 block/deepslate/place3 block/deepslate/place4 block/deepslate/place5 block/deepslate/place6
+event block.polished_tuff.break block/tuff/break1*1*1.2 block/tuff/break2*1*1.2 block/tuff/break3*1*1.2 block/tuff/break4*1*1.2 block/tuff/break5*1*1.2
+event block.polished_tuff.hit block/tuff/step1*1*1.2 block/tuff/step2*1*1.2 block/tuff/step3*1*1.2 block/tuff/step4*1*1.2 block/tuff/step5*1*1.2 block/tuff/step6*1*1.2
+event block.polished_tuff.place block/tuff/break1*1*1.2 block/tuff/break2*1*1.2 block/tuff/break3*1*1.2 block/tuff/break4*1*1.2 block/tuff/break5*1*1.2
+event block.potent_sulfur.break block/potent_sulfur/break1 block/potent_sulfur/break2 block/potent_sulfur/break3 block/potent_sulfur/break4 block/potent_sulfur/break5 block/potent_sulfur/break6 block/potent_sulfur/break7
+event block.potent_sulfur.hit block/potent_sulfur/hit1 block/potent_sulfur/hit2 block/potent_sulfur/hit3 block/potent_sulfur/hit4 block/potent_sulfur/hit5 block/potent_sulfur/hit6 block/potent_sulfur/hit7
+event block.potent_sulfur.place block/potent_sulfur/place1 block/potent_sulfur/place2 block/potent_sulfur/place3 block/potent_sulfur/place4 block/potent_sulfur/place5 block/potent_sulfur/place6 block/potent_sulfur/place7 block/potent_sulfur/place8
+event block.powder_snow.break block/powder_snow/break1 block/powder_snow/break2 block/powder_snow/break3 block/powder_snow/break4 block/powder_snow/break5 block/powder_snow/break6 block/powder_snow/break7
+event block.powder_snow.hit block/powder_snow/step1*0.83*1.3 block/powder_snow/step2*0.83*1.3 block/powder_snow/step3*0.83*1.3 block/powder_snow/step4*0.83*1.3 block/powder_snow/step5*0.83*1.3 block/powder_snow/step6*0.83*1.3 block/powder_snow/step7*0.83*1.3 block/powder_snow/step8*0.83*1.3 block/powder_snow/step9*0.83*1.3 block/powder_snow/step10*0.83*1.3
+event block.powder_snow.place block/powder_snow/break1 block/powder_snow/break2 block/powder_snow/break3 block/powder_snow/break4 block/powder_snow/break5 block/powder_snow/break6 block/powder_snow/break7
+event block.resin.break block/resin/resin_break1 block/resin/resin_break2 block/resin/resin_break3 block/resin/resin_break4 block/resin/resin_break5
+event block.resin.place block/resin/resin_place1 block/resin/resin_place2 block/resin/resin_place3 block/resin/resin_place4
+event block.resin_bricks.break block/resin_bricks/resin_brick_break
+event block.resin_bricks.hit block/resin_bricks/resin_brick_hit1 block/resin_bricks/resin_brick_hit2 block/resin_bricks/resin_brick_hit3 block/resin_bricks/resin_brick_hit4 block/resin_bricks/resin_brick_hit5
+event block.resin_bricks.place block/resin_bricks/resin_brick_place1 block/resin_bricks/resin_brick_place2 block/resin_bricks/resin_brick_place3 block/resin_bricks/resin_brick_place4 block/resin_bricks/resin_brick_place5
+event block.rooted_dirt.break block/rooted_dirt/break1 block/rooted_dirt/break2 block/rooted_dirt/break3 block/rooted_dirt/break4
+event block.rooted_dirt.hit block/rooted_dirt/step1*0.8*1 block/rooted_dirt/step2*0.8*1 block/rooted_dirt/step3*0.8*1 block/rooted_dirt/step4*0.8*1 block/rooted_dirt/step5*0.8*1 block/rooted_dirt/step6*0.8*1
+event block.rooted_dirt.place block/rooted_dirt/break1 block/rooted_dirt/break2 block/rooted_dirt/break3 block/rooted_dirt/break4
+event block.roots.break block/roots/break1 block/roots/break2 block/roots/break3 block/roots/break4 block/roots/break5 block/roots/break6
+event block.roots.hit block/roots/step1 block/roots/step2 block/roots/step3 block/roots/step4 block/roots/step5
+event block.roots.place block/roots/break1 block/roots/break2 block/roots/break3 block/roots/break4 block/roots/break5 block/roots/break6
+event block.sand.break dig/sand1 dig/sand2 dig/sand3 dig/sand4
+event block.sand.hit step/sand1 step/sand2 step/sand3 step/sand4 step/sand5
+event block.sand.place dig/sand1 dig/sand2 dig/sand3 dig/sand4
+event block.scaffolding.break block/scaffold/place1*0.8*1.4 block/scaffold/place2*0.8*1.4 block/scaffold/place3*0.8*1.4 block/scaffold/place4*0.8*1.4
+event block.scaffolding.hit step/scaffold1 step/scaffold2 step/scaffold3 step/scaffold4 step/scaffold5 step/scaffold6 step/scaffold7
+event block.scaffolding.place block/scaffold/place1*0.9*1 block/scaffold/place2*0.9*1 block/scaffold/place3*0.9*1 block/scaffold/place4*0.9*1
+event block.sculk.break block/sculk/break1 block/sculk/break2 block/sculk/break3 block/sculk/break4 block/sculk/break5 block/sculk/break6 block/sculk/break7 block/sculk/break8 block/sculk/break9 block/sculk/break10 block/sculk/break11 block/sculk/break12 block/sculk/break13 block/sculk/break14
+event block.sculk.hit block/sculk/step1 block/sculk/step2 block/sculk/step3 block/sculk/step4 block/sculk/step5 block/sculk/step6
+event block.sculk.place block/sculk/place1 block/sculk/place2 block/sculk/place3 block/sculk/place4 block/sculk/place5
+event block.sculk_catalyst.break block/sculk_catalyst/break1 block/sculk_catalyst/break2 block/sculk_catalyst/break3 block/sculk_catalyst/break4 block/sculk_catalyst/break5 block/sculk_catalyst/break6 block/sculk_catalyst/break7 block/sculk_catalyst/break8 block/sculk_catalyst/break9 block/sculk_catalyst/break10
+event block.sculk_catalyst.hit block/sculk_catalyst/step1 block/sculk_catalyst/step2 block/sculk_catalyst/step3 block/sculk_catalyst/step4 block/sculk_catalyst/step5 block/sculk_catalyst/step6
+event block.sculk_catalyst.place block/sculk_catalyst/place1 block/sculk_catalyst/place2 block/sculk_catalyst/place3 block/sculk_catalyst/place4 block/sculk_catalyst/place5
+event block.sculk_sensor.break block/sculk_sensor/break1*0.9*1.2 block/sculk_sensor/break2*0.9*1.2 block/sculk_sensor/break3*0.9*1.2 block/sculk_sensor/break4*0.9*1.2 block/sculk_sensor/break5*0.9*1.2
+event block.sculk_sensor.hit block/sculk/step1 block/sculk/step2 block/sculk/step3 block/sculk/step4 block/sculk/step5 block/sculk/step6
+event block.sculk_sensor.place block/sculk_sensor/place1*0.8*1.2 block/sculk_sensor/place2*0.8*1.2 block/sculk_sensor/place3*0.8*1.2 block/sculk_sensor/place4*0.8*1.2 block/sculk_sensor/place5*0.8*1.2
+event block.sculk_shrieker.break block/sculk_shrieker/break1*0.9*1 block/sculk_shrieker/break2*0.9*1 block/sculk_shrieker/break3*0.9*1 block/sculk_shrieker/break4*0.9*1 block/sculk_shrieker/break5*0.9*1 block/sculk_shrieker/break6*0.9*1
+event block.sculk_shrieker.hit block/sculk/step1 block/sculk/step2 block/sculk/step3 block/sculk/step4 block/sculk/step5 block/sculk/step6
+event block.sculk_shrieker.place block/sculk_shrieker/place1*0.9*1 block/sculk_shrieker/place2*0.9*1 block/sculk_shrieker/place3*0.9*1 block/sculk_shrieker/place4*0.9*1 block/sculk_shrieker/place5*0.9*1
+event block.sculk_vein.break block/sculk_vein/break1*0.8*1.1 block/sculk_vein/break2*0.8*1.1 block/sculk_vein/break3*0.8*1.1 block/sculk_vein/break4*0.8*1.1 block/sculk_vein/break5*0.8*1.1
+event block.sculk_vein.hit block/sculk/step1 block/sculk/step2 block/sculk/step3 block/sculk/step4 block/sculk/step5 block/sculk/step6
+event block.sculk_vein.place block/sculk_vein/break1*0.8*1.1 block/sculk_vein/break2*0.8*1.1 block/sculk_vein/break3*0.8*1.1 block/sculk_vein/break4*0.8*1.1 block/sculk_vein/break5*0.8*1.1
+event block.shelf.break block/chiseled_bookshelf/break1 block/chiseled_bookshelf/break2 block/chiseled_bookshelf/break3 block/chiseled_bookshelf/break4 block/chiseled_bookshelf/break5 block/chiseled_bookshelf/break6
+event block.shelf.hit block/chiseled_bookshelf/step1 block/chiseled_bookshelf/step2 block/chiseled_bookshelf/step3 block/chiseled_bookshelf/step4 block/chiseled_bookshelf/step5
+event block.shelf.place block/chiseled_bookshelf/break1 block/chiseled_bookshelf/break2 block/chiseled_bookshelf/break3 block/chiseled_bookshelf/break4 block/chiseled_bookshelf/break5 block/chiseled_bookshelf/break6
+event block.shroomlight.break block/shroomlight/break1 block/shroomlight/break2 block/shroomlight/break3 block/shroomlight/break4 block/shroomlight/break5
+event block.shroomlight.hit block/shroomlight/step1 block/shroomlight/step2 block/shroomlight/step3 block/shroomlight/step4 block/shroomlight/step5 block/shroomlight/step6
+event block.shroomlight.place block/shroomlight/break1 block/shroomlight/break2 block/shroomlight/break3 block/shroomlight/break4 block/shroomlight/break5
+event block.slime_block.break mob/slime/big1 mob/slime/big2 mob/slime/big3 mob/slime/big4
+event block.slime_block.hit mob/slime/small1 mob/slime/small2 mob/slime/small3 mob/slime/small4 mob/slime/small5
+event block.slime_block.place mob/slime/big1 mob/slime/big2 mob/slime/big3 mob/slime/big4
+event block.small_amethyst_bud.break block/amethyst_cluster/break1*0.4*1 block/amethyst_cluster/break2*0.4*1 block/amethyst_cluster/break3*0.4*1 block/amethyst_cluster/break4*0.4*1
+event block.small_amethyst_bud.place block/amethyst_cluster/place1*0.4*1.2 block/amethyst_cluster/place2*0.4*1.2 block/amethyst_cluster/place3*0.4*1.2 block/amethyst_cluster/place4*0.4*1.2
+event block.small_dripleaf.break block/big_dripleaf/break1*0.9*1.2 block/big_dripleaf/break2*0.9*1.2 block/big_dripleaf/break3*0.9*1.2 block/big_dripleaf/break4*0.9*1.2 block/big_dripleaf/break5*0.9*1.2 block/big_dripleaf/break6*0.9*1.2
+event block.small_dripleaf.hit block/big_dripleaf/step1*0.9*1.2 block/big_dripleaf/step2*0.9*1.2 block/big_dripleaf/step3*0.9*1.2 block/big_dripleaf/step4*0.9*1.2 block/big_dripleaf/step5*0.9*1.2 block/big_dripleaf/step6*0.9*1.2
+event block.small_dripleaf.place block/big_dripleaf/break1*0.9*1.2 block/big_dripleaf/break2*0.9*1.2 block/big_dripleaf/break3*0.9*1.2 block/big_dripleaf/break4*0.9*1.2 block/big_dripleaf/break5*0.9*1.2 block/big_dripleaf/break6*0.9*1.2
+event block.snow.break dig/snow1 dig/snow2 dig/snow3 dig/snow4
+event block.snow.hit step/snow1 step/snow2 step/snow3 step/snow4
+event block.snow.place dig/snow1 dig/snow2 dig/snow3 dig/snow4
+event block.soul_sand.break block/soul_sand/break1 block/soul_sand/break2 block/soul_sand/break3 block/soul_sand/break4 block/soul_sand/break5 block/soul_sand/break6 block/soul_sand/break7 block/soul_sand/break8 block/soul_sand/break9
+event block.soul_sand.hit block/soul_sand/step1*0.55*1 block/soul_sand/step2*0.55*1 block/soul_sand/step3*0.55*1 block/soul_sand/step4*0.55*1 block/soul_sand/step5*0.55*1
+event block.soul_sand.place block/soul_sand/break1 block/soul_sand/break2 block/soul_sand/break3 block/soul_sand/break4 block/soul_sand/break5 block/soul_sand/break6 block/soul_sand/break7 block/soul_sand/break8 block/soul_sand/break9
+event block.soul_soil.break block/soul_soil/break1*0.8*1 block/soul_soil/break2*0.8*1 block/soul_soil/break3*0.8*1 block/soul_soil/break4*0.8*1 block/soul_soil/break5*0.8*1 block/soul_soil/break6*0.8*1
+event block.soul_soil.hit block/soul_soil/step1*0.66*1 block/soul_soil/step2*0.66*1 block/soul_soil/step3*0.66*1 block/soul_soil/step4*0.66*1 block/soul_soil/step5*0.66*1
+event block.soul_soil.place block/soul_soil/break1*0.8*1 block/soul_soil/break2*0.8*1 block/soul_soil/break3*0.8*1 block/soul_soil/break4*0.8*1 block/soul_soil/break5*0.8*1 block/soul_soil/break6*0.8*1
+event block.spawner.break block/spawner/break1 block/spawner/break2 block/spawner/break3 block/spawner/break4
+event block.spawner.hit block/spawner/step1 block/spawner/step2 block/spawner/step3 block/spawner/step4 block/spawner/step5
+event block.spawner.place block/spawner/break1 block/spawner/break2 block/spawner/break3 block/spawner/break4
+event block.sponge.break block/sponge/break1 block/sponge/break2 block/sponge/break3 block/sponge/break4
+event block.sponge.hit block/sponge/step1*0.8*1 block/sponge/step2*0.8*1 block/sponge/step3*0.8*1 block/sponge/step4*0.8*1 block/sponge/step5*0.8*1 block/sponge/step6*0.8*1
+event block.sponge.place block/sponge/break1 block/sponge/break2 block/sponge/break3 block/sponge/break4
+event block.spore_blossom.break block/spore_blossom/break1 block/spore_blossom/break2 block/spore_blossom/break3 block/spore_blossom/break4 block/spore_blossom/break5
+event block.spore_blossom.hit block/spore_blossom/step1 block/spore_blossom/step2 block/spore_blossom/step3 block/spore_blossom/step4 block/spore_blossom/step5 block/spore_blossom/step6
+event block.spore_blossom.place block/spore_blossom/break1 block/spore_blossom/break2 block/spore_blossom/break3 block/spore_blossom/break4 block/spore_blossom/break5
+event block.stem.break block/stem/break1 block/stem/break2 block/stem/break3 block/stem/break4 block/stem/break5 block/stem/break6
+event block.stem.hit block/stem/step1*0.8*1 block/stem/step2*0.8*1 block/stem/step3*0.8*1 block/stem/step4*0.8*1 block/stem/step5*0.8*1 block/stem/step6*0.8*1
+event block.stem.place block/stem/break1*0.8*1.1 block/stem/break2*0.8*1.1 block/stem/break3*0.8*1.1 block/stem/break4*0.8*1.1 block/stem/break5*0.8*1.1 block/stem/break6*0.8*1.1
+event block.stone.break dig/stone1 dig/stone2 dig/stone3 dig/stone4
+event block.stone.hit step/stone1 step/stone2 step/stone3 step/stone4 step/stone5 step/stone6
+event block.stone.place dig/stone1 dig/stone2 dig/stone3 dig/stone4
+event block.sulfur.break block/sulfur/break1 block/sulfur/break2 block/sulfur/break3 block/sulfur/break4 block/sulfur/break5 block/sulfur/break6 block/sulfur/break7
+event block.sulfur.hit block/sulfur/hit1 block/sulfur/hit2 block/sulfur/hit3 block/sulfur/hit4 block/sulfur/hit5 block/sulfur/hit6 block/sulfur/hit7
+event block.sulfur.place block/sulfur/place1 block/sulfur/place2 block/sulfur/place3 block/sulfur/place4 block/sulfur/place5 block/sulfur/place6 block/sulfur/place7 block/sulfur/place8
+event block.sulfur_spike.break block/sulfur/break1 block/sulfur/break2 block/sulfur/break3 block/sulfur/break4 block/sulfur/break5 block/sulfur/break6 block/sulfur/break7
+event block.sulfur_spike.hit block/sulfur/hit1 block/sulfur/hit2 block/sulfur/hit3 block/sulfur/hit4 block/sulfur/hit5 block/sulfur/hit6 block/sulfur/hit7
+event block.sulfur_spike.place block/sulfur/place1 block/sulfur/place2 block/sulfur/place3 block/sulfur/place4 block/sulfur/place5 block/sulfur/place6 block/sulfur/place7 block/sulfur/place8
+event block.suspicious_gravel.break block/suspicious_gravel/break1 block/suspicious_gravel/break2 block/suspicious_gravel/break3 block/suspicious_gravel/break4 block/suspicious_gravel/break5 block/suspicious_gravel/break6
+event block.suspicious_gravel.hit block/suspicious_gravel/step1*0.8*1 block/suspicious_gravel/step2*0.8*1 block/suspicious_gravel/step3*0.8*1 block/suspicious_gravel/step4*0.8*1
+event block.suspicious_gravel.place block/suspicious_gravel/place1 block/suspicious_gravel/place2 block/suspicious_gravel/place3 block/suspicious_gravel/place4
+event block.suspicious_sand.break block/suspicious_sand/break1 block/suspicious_sand/break2 block/suspicious_sand/break3 block/suspicious_sand/break4 block/suspicious_sand/break5 block/suspicious_sand/break6
+event block.suspicious_sand.hit block/suspicious_sand/step1 block/suspicious_sand/step2 block/suspicious_sand/step3 block/suspicious_sand/step4 block/suspicious_sand/step5
+event block.suspicious_sand.place block/suspicious_sand/place1 block/suspicious_sand/place2 block/suspicious_sand/place3 block/suspicious_sand/place4 block/suspicious_sand/place5
+event block.sweet_berry_bush.break block/sweet_berry_bush/break1*0.8*1 block/sweet_berry_bush/break2*0.8*1 block/sweet_berry_bush/break3*0.8*1 block/sweet_berry_bush/break4*0.8*1
+event block.sweet_berry_bush.place block/sweet_berry_bush/place1*0.8*1 block/sweet_berry_bush/place2*0.8*1 block/sweet_berry_bush/place3*0.8*1 block/sweet_berry_bush/place4*0.8*1 block/sweet_berry_bush/place5*0.8*1 block/sweet_berry_bush/place6*0.8*1
+event block.trial_spawner.break block/trial_spawner/break1*0.9*1 block/trial_spawner/break2*0.9*1 block/trial_spawner/break3*0.9*1
+event block.trial_spawner.hit block/trial_spawner/step1 block/trial_spawner/step2 block/trial_spawner/step3 block/trial_spawner/step4 block/trial_spawner/step5
+event block.trial_spawner.place block/trial_spawner/place1 block/trial_spawner/place2 block/trial_spawner/place3
+event block.tuff.break block/tuff/break1 block/tuff/break2 block/tuff/break3 block/tuff/break4
+event block.tuff.hit block/tuff/step1 block/tuff/step2 block/tuff/step3 block/tuff/step4 block/tuff/step5 block/tuff/step6
+event block.tuff.place block/tuff/break1 block/tuff/break2 block/tuff/break3 block/tuff/break4
+event block.tuff_bricks.break block/tuff_bricks/place1 block/tuff_bricks/place2 block/tuff_bricks/place3 block/tuff_bricks/place4 block/tuff_bricks/place5
+event block.tuff_bricks.hit block/tuff_bricks/step1 block/tuff_bricks/step2 block/tuff_bricks/step3 block/tuff_bricks/step4 block/tuff_bricks/step5 block/tuff_bricks/step6
+event block.tuff_bricks.place block/tuff_bricks/place1 block/tuff_bricks/place2 block/tuff_bricks/place3 block/tuff_bricks/place4 block/tuff_bricks/place5
+event block.vault.break block/vault/break1 block/vault/break2 block/vault/break3 block/vault/break4
+event block.vault.hit block/vault/step1 block/vault/step2 block/vault/step3 block/vault/step4 block/vault/step5 block/vault/step6 block/vault/step7 block/vault/step8
+event block.vault.place block/vault/place1 block/vault/place2 block/vault/place3 block/vault/place4
+event block.vine.break block/vine/break1*0.9*1 block/vine/break2*0.9*1 block/vine/break3*0.9*1 block/vine/break4*0.9*1
+event block.vine.hit step/grass1 step/grass2 step/grass3 step/grass4 step/grass5 step/grass6
+event block.vine.place block/vine/break1*0.9*1 block/vine/break2*0.9*1 block/vine/break3*0.9*1 block/vine/break4*0.9*1
+event block.wart_block.break block/netherwart/break1*0.8*1 block/netherwart/break2*0.8*1 block/netherwart/break3*0.8*1 block/netherwart/break4*0.8*1 block/netherwart/break5*0.8*1 block/netherwart/break6*0.8*1
+event block.wart_block.hit block/netherwart/step1*0.7*1 block/netherwart/step2*0.7*1 block/netherwart/step3*0.7*1 block/netherwart/step4*0.7*1 block/netherwart/step5*0.7*1
+event block.wart_block.place block/netherwart/break1*0.8*1 block/netherwart/break2*0.8*1 block/netherwart/break3*0.8*1 block/netherwart/break4*0.8*1 block/netherwart/break5*0.8*1 block/netherwart/break6*0.8*1
+event block.weeping_vines.break block/roots/break1 block/roots/break2 block/roots/break3 block/roots/break4 block/roots/break5 block/roots/break6
+event block.weeping_vines.hit block/roots/break1 block/roots/break2 block/roots/break3 block/roots/break4 block/roots/break5 block/roots/break6
+event block.weeping_vines.place block/roots/break1 block/roots/break2 block/roots/break3 block/roots/break4 block/roots/break5 block/roots/break6
+event block.wet_grass.break dig/wet_grass1*0.8*1 dig/wet_grass2*0.8*1 dig/wet_grass3*0.8*1 dig/wet_grass4*0.8*1
+event block.wet_grass.hit step/wet_grass1 step/wet_grass2 step/wet_grass3 step/wet_grass4 step/wet_grass5 step/wet_grass6
+event block.wet_grass.place dig/wet_grass1*0.8*1 dig/wet_grass2*0.8*1 dig/wet_grass3*0.8*1 dig/wet_grass4*0.8*1
+event block.wet_sponge.break block/sponge/wet_sponge/break1 block/sponge/wet_sponge/break2 block/sponge/wet_sponge/break3 block/sponge/wet_sponge/break4
+event block.wet_sponge.hit block/sponge/wet_sponge/step1 block/sponge/wet_sponge/step2 block/sponge/wet_sponge/step3 block/sponge/wet_sponge/step4
+event block.wet_sponge.place block/sponge/wet_sponge/break1 block/sponge/wet_sponge/break2 block/sponge/wet_sponge/break3 block/sponge/wet_sponge/break4
+event block.wood.break dig/wood1 dig/wood2 dig/wood3 dig/wood4
+event block.wood.hit step/wood1 step/wood2 step/wood3 step/wood4 step/wood5 step/wood6
+event block.wood.place dig/wood1 dig/wood2 dig/wood3 dig/wood4
+event block.wool.break dig/cloth1 dig/cloth2 dig/cloth3 dig/cloth4
+event block.wool.hit step/cloth1 step/cloth2 step/cloth3 step/cloth4
+event block.wool.place dig/cloth1 dig/cloth2 dig/cloth3 dig/cloth4
+event item.crop.plant item/plant/crop1*0.45*1 item/plant/crop1*0.45*1.2 item/plant/crop2*0.45*1 item/plant/crop2*0.45*1.2 item/plant/crop3*0.45*1 item/plant/crop3*0.45*1.2 item/plant/crop4*0.45*1 item/plant/crop4*0.45*1.2 item/plant/crop5*0.45*1 item/plant/crop5*0.45*1.2 item/plant/crop6*0.45*1 item/plant/crop6*0.45*1.2
+event item.nether_wart.plant item/plant/netherwart1*0.9*1 item/plant/netherwart1*0.9*1.12 item/plant/netherwart2*0.9*1 item/plant/netherwart2*0.9*1.12 item/plant/netherwart3*0.9*1 item/plant/netherwart3*0.9*1.12 item/plant/netherwart4*0.9*1 item/plant/netherwart4*0.9*1.12 item/plant/netherwart5*0.9*1 item/plant/netherwart5*0.9*1.12 item/plant/netherwart6*0.9*1 item/plant/netherwart6*0.9*1.12
+file block/amethyst/break1 97b47b7a62f22addf6ff1db0c57b2fce22504098 13328
+file block/amethyst/break2 fc857c1990d4bc7c157f4f8367ca4af0bd6168a2 13479
+file block/amethyst/break3 3df72a8b90820eb7edfdcc816bf0febf49d94b7c 13102
+file block/amethyst/break4 02ab34275a8711ea0145682083c321516b1ce490 13613
+file block/amethyst/place1 cd4043ed1b5f883545ff0a269ffaaaf2758670fb 9045
+file block/amethyst/place2 3a6ddcf1e7ea91f209713d03f713ef4d762a6437 8932
+file block/amethyst/place3 8047b9279c9ac27483a3cc9e46dbef7c91465a28 8887
+file block/amethyst/place4 1f049a7f368675990b173a101bcb92c90fcfab14 8645
+file block/amethyst/step1 a0b189453154bd86ff8d6c941e4e01bd5021c472 20669
+file block/amethyst/step10 6b2a7ff4fabb0285c50785acbb92720610bf9a86 19727
+file block/amethyst/step11 a5335c2cf7877c146eee04e5b876ab0c01fe82d9 17788
+file block/amethyst/step12 793afdfc1b11b160bea076e18b635e78594ebf27 20288
+file block/amethyst/step2 c697b8d40bcc08d02fb14080bc0677554982be5d 19928
+file block/amethyst/step3 911cf4d77ca2cfc7a4d5ffdb2c40554036cad5d1 22358
+file block/amethyst/step4 92f61228a9a0dfab21dada9f530a8bf926266e21 21298
+file block/amethyst/step5 ebf37eeeee4b62c34b4694f96340c5f0b42e7d69 18435
+file block/amethyst/step6 0e12cc9cb756d12674ea01ec28762c05d2ceca35 21543
+file block/amethyst/step7 7b09812c2b6e891590794b9a781e0d6a0e8befe8 19377
+file block/amethyst/step8 dc74e553d162c301072dff6edf8d9d7b50a9fdd2 18781
+file block/amethyst/step9 c1f9797ddfd38e67cbafaaf93f54f191bbaca722 20916
+file block/amethyst_cluster/break1 e1740d184c200975ba50bda28b8095a782670b7d 16963
+file block/amethyst_cluster/break2 f083b4a80f957cdde6bbc30ae6a26f8d8d190ae4 16271
+file block/amethyst_cluster/break3 4bb85ec0463268e73658de26bc29ba60473abf96 15913
+file block/amethyst_cluster/break4 60c88b2d0a2c82635f1d2469323bb8affd4339b3 16430
+file block/amethyst_cluster/place1 979e158a9c798c2cb3fd6b83a675d3029795b1f7 15178
+file block/amethyst_cluster/place2 5739d04564662a44fed5f274e6c1e780c42193d8 13988
+file block/amethyst_cluster/place3 a850abda672f505eda68da08686ce5ba38e98424 16830
+file block/amethyst_cluster/place4 ee3766ad91311671fe51ab5aad1d1752559cc1e2 14726
+file block/ancient_debris/break1 80192b06c08980d15a933ee0aa1c7eba5bd9c110 8447
+file block/ancient_debris/break2 7157aafc9c8a1735b9dbaeaf588e6bf39a16e61c 8251
+file block/ancient_debris/break3 ed5ae9af8d9930fb04487434f2ee1d77856cee2b 8094
+file block/ancient_debris/break4 f7c536aa2bfa413058ff92547210ddea1e8ca194 8230
+file block/ancient_debris/break5 610ec4abc16e8cab1b2133bfbb3d9926d3c629e1 8195
+file block/azalea/break1 f072e1ea7949f1b7abc7546e1e995cc294661985 8613
+file block/azalea/break2 eb4d54fca28de797c309d13bae3d907bedad633d 8512
+file block/azalea/break3 0134b8025c7ec8105cfaf850e0a4040fcfc93cf1 8680
+file block/azalea/break4 03a1fcefc1224395d0c2b87525cdd17a270ed8f8 9349
+file block/azalea/break5 8fd668f6584957c324c9eaccecefe1b811276485 8835
+file block/azalea/break6 cb60f1ce5f4a0c38a6b2f4f287f708321c9b6a42 8904
+file block/azalea/step1 4f841896c898aa4a20db902ed5683be431727d09 7666
+file block/azalea/step2 0903c8aab0bade3a30dedb87000543fa757a3830 8181
+file block/azalea/step3 fa46fa9128075af6cbd423fd52aada024932a82e 7332
+file block/azalea/step4 cd04e3fc276e047d8f2030dcb9d923d426f16203 7933
+file block/azalea/step5 fddd20faa0da21da79b19e89f1eb756c5218d0cd 7909
+file block/azalea/step6 0be119370167e749ac3ffe67ee9fd9935ea5df8a 8357
+file block/azalea_leaves/break1 09fe6bf6b8c0c5912edec2d22874ef49820baab0 7178
+file block/azalea_leaves/break2 5051ca4b109d465c1524b5625a364dc9c98c6046 7783
+file block/azalea_leaves/break3 adcae20609d1f828a1225af5f604f72f5c4fb117 8039
+file block/azalea_leaves/break4 9920cfbe289ddee5447e97304a01c3d11377983b 6618
+file block/azalea_leaves/break5 1a7631a3590477fcb454846191891a0edddfe563 6733
+file block/azalea_leaves/break6 f19e9d11b4703257187fe78150e08d0dbaf7ce13 7205
+file block/azalea_leaves/break7 fc30546a46675b2a1d6893636f15dd7343f2ac11 7243
+file block/azalea_leaves/step1 e91322c3fc6f86883e3d4b56e642b959465067b8 7315
+file block/azalea_leaves/step2 0976802baf73753eb8feba5beb05f11053c593e2 10726
+file block/azalea_leaves/step3 a1d536a39ee1de7d61e580e6dc27f00ce9c2ec15 7813
+file block/azalea_leaves/step4 bcd0f038e531be361b2aaedfdce952a76bcad3ce 8772
+file block/azalea_leaves/step5 4ecb1cb31b563bbce5dc4867fa68032e9f5f7e0f 7688
+file block/bamboo/place1 6f797144f816541aa43f119b4f9cb130048df70b 6738
+file block/bamboo/place2 f300b4634a026e51a0b3c760fba6662483208d26 7138
+file block/bamboo/place3 b8cdebb74d1e26e8b8a312af1575150b6891a49c 6948
+file block/bamboo/place4 326134c1718d012006b6be1c02204b5e1865907f 7183
+file block/bamboo/place5 2843a6f2d76f9dfb362a0938522181e68db83ac9 7526
+file block/bamboo/place6 8bef91a032873606b8e70be7a885448fbedf657c 7000
+file block/bamboo/sapling_hit1 c740cd0075574d1a6f07835e890fe1b584f6a81b 6209
+file block/bamboo/sapling_hit2 c1ac1e175c6455070b4540ff9d16a1d5f84dd7d8 7233
+file block/bamboo/sapling_hit3 16b67f7a0c3a03b60d6fbe8ae7ad6906c4b4fb11 6140
+file block/bamboo/sapling_hit4 ffc27e79f6d191154702610ec056e106bc051208 6584
+file block/bamboo/sapling_hit5 47b6a0b93c447b07f0be50ef331df0db97662c64 6932
+file block/bamboo/sapling_place1 6eece3d1e68f2cc5c44d1dd0271935a032ad18ed 6905
+file block/bamboo/sapling_place2 2ee826b38dd00813f26692a7de90e352eb4c812e 6918
+file block/bamboo/sapling_place3 9d019d55711de8f310cfd167852a7298ca8a052e 7532
+file block/bamboo/sapling_place4 ffb94b364eb694fec2cdc9ee412f52f7ada6070c 6954
+file block/bamboo/sapling_place5 d74905f08eb52b11055eb29dd159184dba5150a7 7526
+file block/bamboo/sapling_place6 2f30dcc0a8d06de7737886fdd2ee7012a924eab7 6903
+file block/bamboo/step1 b97c3c571328e5b87c0411fd85ca71f887f8b51c 6996
+file block/bamboo/step2 e79aa37dd4f19c461fddb36f406809ea1f962426 6907
+file block/bamboo/step3 0dd9b4f8824ec7e7ad8a2f771f6affd591f6d091 6593
+file block/bamboo/step4 4b7e0729b62626f5dcc65be24443d83defd30ec0 6615
+file block/bamboo/step5 e7a858535966f99659d374f47c291ace24376c21 6791
+file block/bamboo/step6 8de88913c677e71da62e113b58caa1ad7935f468 6202
+file block/bamboo_wood/break1 cc9085f74264c2fa0ed864c107cc99a77565ea03 7117
+file block/bamboo_wood/break2 c22d2c46238f1a9e3da7b311721f815217139bd4 8078
+file block/bamboo_wood/break3 f1ccbee7c2633399fce0b0b447de975938b76119 7388
+file block/bamboo_wood/break4 25521a196b3acc962d55f2d424c89a3ce757c836 7899
+file block/bamboo_wood/break5 9b53041a543fdbd0f219a9a0bb378a6ed5103f82 7192
+file block/bamboo_wood/step1 550e94017979ac5c20c587edab0024192acbc278 8612
+file block/bamboo_wood/step2 e7818b52cd006008a7ee98f512067fde32fff0c6 8558
+file block/bamboo_wood/step3 151df7faa5ba5614f7f86416d8ec683c7d9c0809 9170
+file block/bamboo_wood/step4 bc187df1091f454b26f9b0b503bf12d557239770 8573
+file block/bamboo_wood/step5 394ca943ee0678d13066531663fab6f1f41aea80 9636
+file block/bamboo_wood/step6 51e0ac658961510dedc7d09a55d6a9fd9ab08497 8858
+file block/bamboo_wood_hanging_sign/break1 5be2d2af796b7b06a3c19d9e753210a272f6a194 7212
+file block/bamboo_wood_hanging_sign/break2 6eae899a01a619c8159a79ee33f5555ac8edfacb 7401
+file block/bamboo_wood_hanging_sign/break3 477cf5979094e0512e27d8e94e8b2ba98a479813 7732
+file block/bamboo_wood_hanging_sign/break4 ee368242f57f021781e63d1f474720ac54257ac3 8506
+file block/bamboo_wood_hanging_sign/step1 5c952648ebfc26241c9a5eccf4df06926b88d2e4 8608
+file block/bamboo_wood_hanging_sign/step2 e2e099dbd66f0fe576cfb2e45f1999152847d511 8445
+file block/bamboo_wood_hanging_sign/step3 9973249da2a3c95d932a38ca8570c60a9a8914f3 9254
+file block/bamboo_wood_hanging_sign/step4 c15ef07564e069980974af309418847e5bcca521 8682
+file block/basalt/break1 94bb6b253b7b185dce169221b3312bfba87f0bf1 8486
+file block/basalt/break2 484aa5a6c50f1ddc6cdf57c19a3750b006c92e8f 8274
+file block/basalt/break3 32b83f2f9b1c1c5a51a15ea17dedad92cf7aecb1 8187
+file block/basalt/break4 7cc80749257e0df1d4ba6497d5ee49f15f0b6513 7985
+file block/basalt/break5 3d30cf57e7ea8e8b3e94b7b1b6c21310c03fcf5d 8456
+file block/basalt/step1 0e93efa70b9b8b2d4edd719b498b9c9c834a3832 8944
+file block/basalt/step2 8a5ca64c3334328e4eecc4ed405340a217c0c28e 8005
+file block/basalt/step3 372a080abb302cda9618aa8fdb0451badab9b2b9 7636
+file block/basalt/step4 b1595a8d9aa1455d635ba9e73c1e4f6825ebe073 8449
+file block/basalt/step5 bb5cc7a1ce12e97c787161d158c8f3a4232a9020 8315
+file block/basalt/step6 3ef94652f082954479fb1b26ea42c92d1801bd0e 8243
+file block/big_dripleaf/break1 bb431f5babfe02d34f3de4bf8c0e13bf3eda3a8f 6417
+file block/big_dripleaf/break2 47255d133c0535c1be709132c54fa21b807a77f2 8175
+file block/big_dripleaf/break3 9cb0839e234c714ad880f6a3194f62219dca14d6 6880
+file block/big_dripleaf/break4 69a2e5712c9c4c3a8baa1092f4fb3664c0e1a4c4 7408
+file block/big_dripleaf/break5 2b2ac8e3015b75d9df65b12ec1b60fd515add986 7257
+file block/big_dripleaf/break6 325a713ca5fc3580f022bb73fb58b48afc24e501 6630
+file block/big_dripleaf/step1 3878bc489b0a8aa9a2465215772078352ee2120f 7428
+file block/big_dripleaf/step2 7871eb3607f7ce9db79656cdba221b6c5ce25c4f 7668
+file block/big_dripleaf/step3 fa51289eabe53d6440a6139d62f463ae645f6d58 7450
+file block/big_dripleaf/step4 8738c6275a70c76d0f5c184fab8c953de0557e8f 6751
+file block/big_dripleaf/step5 188e71a538efd71cd735b72dd8b9eb42e0d45ac2 6940
+file block/big_dripleaf/step6 15010f2a6c3d3d996376e038af982f71bedfdafd 7936
+file block/bone_block/break1 91ae98690736218edb5a24bb215d606be1d7c51e 6651
+file block/bone_block/break2 7df7ac16c0c626ec85a989a2b63fa8143f149fd2 6258
+file block/bone_block/break3 42cd5cfe8c34126062175d2c3d437db4b60bf925 7107
+file block/bone_block/break4 62d0ae42e010821e3a4fe82652e9a7c7597013bb 7001
+file block/bone_block/break5 ffc3155e5ebf3662feaa6dc6413be690c24f3633 7130
+file block/bone_block/step1 723ab8918e4a49c9434924c23a46d8403117c9c2 8585
+file block/bone_block/step2 281891c256915ee11ef4c3893a0c0b64a3fd8d2c 7610
+file block/bone_block/step3 d781ed3a41c935c75305e990b591aa3aac1d6cdc 7215
+file block/bone_block/step4 065186f68d8a54fe76d028da273ac2670eb09008 8007
+file block/bone_block/step5 88d1ff9da5f9661168b3591273e0e153af1878a9 8137
+file block/cactus_flower/break1 f69d7a5dd2f310c3a137efecc7b29e24ae26d50b 9122
+file block/cactus_flower/break2 33663d0e28e32f7bbc75ad3ce76f92824e6dee20 8609
+file block/cactus_flower/break3 3b4b6c7f37f78040f6cb4b4fcb2e8ef8103709d2 9231
+file block/cactus_flower/break4 f87348d8af3a0309d780d7dc062c4bdf71f7a07d 8542
+file block/cactus_flower/break5 b5a26befa99dd92538b8fab5cd8bd8e860c84670 9190
+file block/cactus_flower/place1 b558bbcbc8b5d9fc7d992dad4000ae5183bb623a 7740
+file block/cactus_flower/place2 527c6ed68122e92f57dc51d33a5cd88f962b5ca0 7573
+file block/cactus_flower/place3 6cb211b79bc00474c50efc469c1d5371e76e7701 8636
+file block/cactus_flower/place4 08adfcd8425cfa0afe29f5d05ab336186acd8ce5 8796
+file block/calcite/break1 cfd6b4db63ffaec9614d80d56fe2927f8aedab43 8267
+file block/calcite/break2 af3b022b44ba0f87b1b119284f60987bd4d9ff3a 8388
+file block/calcite/break3 29b1d75d1ef24892764120c9bec3a81fd46a3ed7 7586
+file block/calcite/break4 e2e0a851ed4177eb0a5590e38a6e9d67cb32e8b2 8011
+file block/calcite/place1 e2439eb75ea3b48581aa55b858d1fd4dd98e8d7d 7332
+file block/calcite/place2 c748f00452be1c4bda28c3f0e672f7ffa59c027b 7209
+file block/calcite/place3 7c8cf941eddc90b33007fbe7e95122848cabd236 6722
+file block/calcite/place4 fd8a2120904453bd0f411ef122abb0096f07b82c 7084
+file block/calcite/step1 f9e40e4713ecd899d3429844049bd8b275a44982 8196
+file block/calcite/step2 1df02f5cffd771f11069d4e5fca9e901cbf27610 7471
+file block/calcite/step3 8faf5fbcb4d1080241d44f2519a03b51fe92c3a9 7119
+file block/calcite/step4 c40aea24787b7cce0c7fbcf950cc00e3f4c83ae5 7304
+file block/calcite/step5 623ade16fac50f1ca883b38f67b41b02cf0c3e12 7886
+file block/calcite/step6 fd1f1fd42cd32a5b5cea52a9c340a753587fc450 8111
+file block/candle/break1 b0810a28f4e830280e26a59c40cc1bb12ba82e9b 6736
+file block/candle/break2 642f4aec0fc60f20be24669dbca6e70bb69f26bb 6035
+file block/candle/break3 1610e7eb27510c2e7afba890158d201c5f96d087 6796
+file block/candle/break4 ff70366cf4a0a96784e0b106d1fba62c55dc9bcc 6561
+file block/candle/break5 72b41d4c91dfb780106fa98639e180c86b744886 6234
+file block/candle/step1 54db8870ec9669d326e84c19507071650c92d3e3 7718
+file block/candle/step2 0db776397819a632c88fbaea936fb92133e7e527 6778
+file block/candle/step3 d049b28fc3ed2248fe64722a6c3bf804609bb306 7121
+file block/candle/step4 6ec39e921a301681ecad0e067df2ddc953d1bd4f 7369
+file block/candle/step5 008ab6dcdcac22f1dab94a5fc3ff7c3be12ecaae 7299
+file block/cave_vines/break1 2baa133f72953a7760a7c3789bb2af9b58646f3b 6700
+file block/cave_vines/break2 55898a87d714f778ca0b3f7abdc87fce75e56b7b 6325
+file block/cave_vines/break3 d5f97294ae98c752622b7fbdfc7fa32e0a141996 6520
+file block/cave_vines/break4 bd957c218a9270dd77d10b98712b995b61d010e7 7079
+file block/cave_vines/break5 14bd103e77ae1310e834f0892c7d90d0edb4d0d1 6835
+file block/chain/break1 3c24328855ccdd933fba4b3247b329456f2f1b81 7419
+file block/chain/break2 e861a169f03bd0c2cdea87172210b4de9cf9f191 8025
+file block/chain/break3 7a7df9a71e86cd87074f92fcdc2a48da01169235 7705
+file block/chain/break4 5b4904a7312be2c55a1db1b500eff30269f45e2e 8043
+file block/chain/step1 b97fba61ba4a50a873a35fe4e84b541180bf89a5 8805
+file block/chain/step2 3dafbad9dc1b4f6d362b386391f1c017508d5d42 7624
+file block/chain/step3 6f1086519f3722b7c40b5ec15ad4a3e1baefdc05 7602
+file block/chain/step4 1d4108a69bced7129b24c51b4011e0810cb76225 8135
+file block/chain/step5 52d1dc49bbfbd67a6f1870793d1b90d2120a2a9a 8620
+file block/chain/step6 f782c93d12dba8bb5985e9f94df42b60277aad09 8725
+file block/cherry_leaves/break1 e37a1cce03b4d2b0711af303ca12f385513bf525 7520
+file block/cherry_leaves/break2 73e4df44ac7d84734bbb96ca0f476c6ef2cca9a6 8212
+file block/cherry_leaves/break3 c569d892b8e71e5847c39baa1aa2f2a155d99e4e 8655
+file block/cherry_leaves/break4 22c4898315beef5371593f9093375bb867d41b65 6808
+file block/cherry_leaves/break5 03ce1d7853f2cfe8bd4b9cee68ac7fa1a08285bf 7342
+file block/cherry_leaves/step1 2da80a0e02b72466fbb3beb0258aebe37f06d2dd 7884
+file block/cherry_leaves/step2 eb8164906353f4f9077eb3d4e913440bace7c3ef 10316
+file block/cherry_leaves/step3 d7ad4cbbc2189a00cf28404d473a836b6a4c1014 7863
+file block/cherry_leaves/step4 eba4d66a97f31ea8a55730d70694463357924335 9406
+file block/cherry_leaves/step5 08f52b2a4deab55b16a4d6d2e2ae0b9c836666a3 7683
+file block/cherry_wood/break1 a5917646618282d8d2383aa58b0bbf05507606cb 5997
+file block/cherry_wood/break2 fee4387ba350fb2d9dd83a3f6c0b9c08ae40be27 6019
+file block/cherry_wood/break3 631ea6f1e64ca68e9bb49862aaab1f71ed879227 6626
+file block/cherry_wood/break4 818ecbb3788a79a72da93b8d2367000b90fdeeb7 7077
+file block/cherry_wood/break5 219dd8d77204b36d8d45367f18f978c987a157d7 6445
+file block/cherry_wood/step1 ac04f54eda90242fb93e50ca699359e452cabe37 7700
+file block/cherry_wood/step2 f80ac07fd29a87232fef38a657f5e5ab654229fb 7908
+file block/cherry_wood/step3 4147e403d6810ea5c24f856e17b42cf6806c0ac4 7661
+file block/cherry_wood/step4 3b26613786f78114f40a1078c88311e31308dd9d 8444
+file block/cherry_wood/step5 6a98537ff3698f2678f9d585c70216b15b4fe1d7 9676
+file block/cherry_wood/step6 06bc0a3761bd322d26933c7597c86acb15242151 7984
+file block/cherry_wood_hanging_sign/break1 f820f483ee022e9c8c7c64fdcc3205dfa3f57747 6698
+file block/cherry_wood_hanging_sign/break2 f1b078c5dffd1cfc4e96160a776d7788ef5e17b8 6604
+file block/cherry_wood_hanging_sign/break3 b66b02ae251364316a87c04d23ce0818818456a9 7130
+file block/cherry_wood_hanging_sign/break4 097798914f7b4de095cbf76e6d154d58fc321f22 7744
+file block/cherry_wood_hanging_sign/step1 c27d0aac4f4c7fdd2ff872f1d900f711582c2cd6 7656
+file block/cherry_wood_hanging_sign/step2 0fff04bae2e68be07342942487706b351e5bb8ed 7937
+file block/cherry_wood_hanging_sign/step3 43fd095b526ebf6f292c2d63fe28cec673707153 7632
+file block/cherry_wood_hanging_sign/step4 a92635ffeed92282a716ce1f613f00ac40a85ae7 8356
+file block/chiseled_bookshelf/break1 58f904c0c7b0502b6cde480c356cf1970dea09c5 8001
+file block/chiseled_bookshelf/break2 4ecb43cdcadf266fd37297ac795f591fdd5b169f 7840
+file block/chiseled_bookshelf/break3 a89cc74e28097546b39f393c21761e573f968603 7953
+file block/chiseled_bookshelf/break4 1bc0813bf5e481101d80c123de1d3773fb8e8649 7848
+file block/chiseled_bookshelf/break5 1cd16f0d51e7021a1910e0bdfc10b68be84d68ec 7654
+file block/chiseled_bookshelf/break6 71cb911b1991fb44d04c23358b3aca48d9b690f9 7830
+file block/chiseled_bookshelf/step1 e2cea3aecffc8383535202ac877759e54b464a77 7753
+file block/chiseled_bookshelf/step2 44bf73c4b415442ca23bf917a465c996113a08fb 8365
+file block/chiseled_bookshelf/step3 3e299e4046df5f8a660c16db5b50faefb3976cb0 8416
+file block/chiseled_bookshelf/step4 106aa8342185c13f75f8a6c44d7186603de62fce 8958
+file block/chiseled_bookshelf/step5 57291a737b71d702a8bed3fdb1df8263cb2d123a 9951
+file block/cinnabar/break1 dcb5df3e19d318f7eb684d60140083b3ce8c3ac5 8918
+file block/cinnabar/break2 f44cf42d6173d6c8aa2427cb6d3f82d15f8e882f 8463
+file block/cinnabar/break3 37bf36e09995a7b01c8cbf7aaa34051dfcf6f5cb 8457
+file block/cinnabar/break4 63998750e7e047f98d622d42dbfa5acc47101f9c 8639
+file block/cinnabar/break5 6e44b72d669ff8e66fe8f10d75cbdfc8ecc115a9 8877
+file block/cinnabar/break6 38625f82a12cfadc3d93d2fc9f6db8c1bea4181c 9107
+file block/cinnabar/break7 0343c975096df3b6e02d62f9fd013c1bbc254592 9201
+file block/cinnabar/hit1 46a91c1e3e8f7f30122b045f83325f8e8b984176 6550
+file block/cinnabar/hit2 e296f7b7e46bd21cc5f03f676bfa12293392d3b1 6553
+file block/cinnabar/hit3 0c26c8058183b1377286255fface81a3dcbe24d3 6722
+file block/cinnabar/hit4 b853de523549be1a898f37f51ca31318fb2fd90a 6722
+file block/cinnabar/hit5 01c6a3dd349c95fd4f8ef1018c0e678e371c967c 6299
+file block/cinnabar/hit6 3aebd17623af7f52bad11649500699312181eabf 8220
+file block/cinnabar/hit7 083796ab257826a9f1e81b6bdfdc32831b47ef97 6757
+file block/cinnabar/place1 6de80d92b1fc290b4eb3fec91b8b29b5f34c7bee 6043
+file block/cinnabar/place2 bf30cb773a2d782217ed0cc0d8cca7313adf45ab 5759
+file block/cinnabar/place3 23f79c4b45ef3a6b4309b625ed87c030f6d020f1 6833
+file block/cinnabar/place4 5e571c6312681b0a4ed727ff92f5bb1f9866af7e 6785
+file block/cinnabar/place5 4b14fb2c6abf1d2fec81897ff348eae3476cb164 6157
+file block/cinnabar/place6 89799f7bc16a4dced6881b21048440a85f9f41ef 7438
+file block/cinnabar/place7 2f6b35ba774c40dddef4916cfe9a36d3daf2e700 6122
+file block/cobweb/break1 e3bf0330c20e1020e23eb873ad655686d3bb2eb3 9339
+file block/cobweb/break2 d691d8b12f320c6dde1edf27eea87db82b1d8a8f 9052
+file block/cobweb/break3 2219b4e3106c3491936c82624e76faeee2dd66aa 8245
+file block/cobweb/break4 d30cb8759cd6ec4da16d2cd3703efca5b0b5b413 8652
+file block/cobweb/break5 10425642c04c50bcfd974356d9b6c70d8a104730 8859
+file block/cobweb/break6 0abd682271cda1a5513e57cea7cdbcf383893813 7823
+file block/cobweb/step1 23edec96549a8af965ce41c737bce85b5aa8b2d7 6920
+file block/cobweb/step2 487efa6238a36d1745938c30e434d5d2972c4d29 6737
+file block/cobweb/step3 bfb1049841a3595dd8118575db33de1bb482094c 5942
+file block/cobweb/step4 d7edc70a0a6af1f241c2730869a74b83ece2c34b 6486
+file block/cobweb/step5 6b85e734842e78d8284351f9c571d31f90a7da4a 7206
+file block/cobweb/step6 ccb20a2db1107737f4ba087a9047d6dddb85aae8 6494
+file block/copper/break1 0971e38c31ca3d8a73cf0c4e4f8e1181bac82cf7 8648
+file block/copper/break2 9606d4fb8a45d243704bd48e7569854526ab8590 9451
+file block/copper/break3 ad3224028a3a2b7ac7fd1df82349d4cb61a06fd1 8313
+file block/copper/break4 12c7ad583e2a0dd000c2dcd7ef4088330e0b18a2 8083
+file block/copper/step1 9ad25c61551cfb93ca37731f9e7c6aa3a6ae3908 8774
+file block/copper/step2 ab7982b9c9a0bbc6dcf38f0e0b2f3b6a911015bc 8826
+file block/copper/step3 88ea17890a302ce1c8c4f499f6c7d6022f3917a6 8224
+file block/copper/step4 eaf01859132e4f238cc2347c496016a92aaa4808 8393
+file block/copper/step5 f8dabd3f3053aa45461a7e04e4428b25795172d7 9862
+file block/copper/step6 187a79f49b69ba0d465aa4edc146808f0e04a35b 8550
+file block/copper_bulb/break1 6669a59d95aa4f21d7d5a8068b42513694508c75 9042
+file block/copper_bulb/break2 ea07abc11f8508d31b8e89386a4e2bb1bb602204 9468
+file block/copper_bulb/break3 556cab29343e57f6443848c8582d2de3ad81f64f 9045
+file block/copper_bulb/break4 4599306fb9df32b50b76012d6bd64bcb4c6bada6 8167
+file block/copper_bulb/place1 2beab2d45dca0d65368ca44e2757df67da28acfe 8394
+file block/copper_bulb/place2 92c82d5dae46a4ce7c743580d50dbb71376dc0ab 8878
+file block/copper_bulb/place3 5b195c23a0e44177ef75975b5bf29c7315934908 8781
+file block/copper_bulb/place4 5acc575e360a4f94d5a06b127b93c8c434f33247 8215
+file block/copper_bulb/step1 f71fa1d73c11f266ae4da0bb85f2bfbbd9843e26 8190
+file block/copper_bulb/step2 2c407f9ec146b242dc6b343faccbcd814a697f9b 8499
+file block/copper_bulb/step3 650523a255e0d62b2900f0b69556a176e329680e 8226
+file block/copper_bulb/step4 3d2aee74c91bf715f8cccc5d7a31fbffb27b916f 8011
+file block/copper_bulb/step5 fb36173ad2d8fa5dc3bec16bffe9ca2aa5514d6a 9836
+file block/copper_bulb/step6 9ea6c70cbb191c25a6572817339699ad88743877 7696
+file block/copper_grate/break1 5ac7f5e586f1fdb4966cdb7e39c1b5989c52de9f 8899
+file block/copper_grate/break2 029a8c21302bfd3733de3b9ef02a0b08dbd8d75d 7575
+file block/copper_grate/break3 79e8a065c5ce2c593d45190b9ad8e5ec75f4edf0 8922
+file block/copper_grate/break4 f1551be173bda7327006a3eb106bb8244fd74893 7917
+file block/copper_grate/step1 2be6e1d2d7b2ead3e934c1d0ffe22d0a9007f1ff 8884
+file block/copper_grate/step2 5ed74a344ad807ff75ea8010736a7a2277925458 9148
+file block/copper_grate/step3 bba658e4fff93192be4748de9b5780e4d77eddb6 8272
+file block/copper_grate/step4 488394809bc2c1ffe51a0694d184e7fd0437495f 9153
+file block/copper_grate/step5 03ea54a43c621c13c6d38cdb857e4bb6a76a8023 8598
+file block/copper_grate/step6 407be1e34e09022a1a175b64c7c87ac05bd1584a 6187
+file block/copper_statue/break1 e85d05a1f0d5d77355e4b401ca279a2f8f6d1a17 8664
+file block/copper_statue/break2 4c3d4706c8193f2748b88d04d607b94a46071fa3 8370
+file block/copper_statue/break3 5817670503e44b7c8ae5d6b314baa349f0f53c7c 8310
+file block/copper_statue/hit1 6b1f9a8557d2c68bacc57e59f3965ef9ce0e7ccf 8050
+file block/copper_statue/hit2 d8d9dee66e602f60f4127a20874fcd7b726a331a 8233
+file block/copper_statue/hit3 7ea7d126ea38f7aa8a331a8e2abc05ad40bfeacf 7996
+file block/copper_statue/hit4 9e479ba1adb33a98054f590739281da1beeff331 8531
+file block/copper_statue/place1 e88edf6b92fcc8a3c3db40356dd6c107f3e5a461 8143
+file block/copper_statue/place2 c5b5f593c0d8b5295fbbbe878ff785ce36862185 8984
+file block/copper_statue/place3 21c5a91ee929d40d7fe6fb67d19719c1fb161a1d 7925
+file block/copper_statue/place4 a9587f2de11c9f04e6768a296ceff44691d0ad60 8586
+file block/creaking_heart/break/creaking_heart_break 951bd24d521e7466557f50220af188f5d0d2d4c7 15980
+file block/creaking_heart/hit/creaking_heart_hit1 f04f3818a8344179ea169eb252b8ead671836f69 11189
+file block/creaking_heart/hit/creaking_heart_hit2 e4f2f698a6281c7d85f72363525655628e3d4d1b 10073
+file block/creaking_heart/hit/creaking_heart_hit3 90a690d7850c916b4aaed906be3730e761ebffa8 11351
+file block/creaking_heart/hit/creaking_heart_hit4 8a059948fa1bb11c735a212722f4243ab8cee2bb 10644
+file block/creaking_heart/hit/creaking_heart_hit5 1ce850fe67a405cd5dafe550743655ba7f5477c4 8682
+file block/creaking_heart/place/creaking_heart_place1 2157d02c910bfece3ba95ccf2b9ba4b8f15fca16 7978
+file block/creaking_heart/place/creaking_heart_place2 0df1a7fadb71ab9a8aeb0e09631cde6812f02f07 7615
+file block/creaking_heart/place/creaking_heart_place3 383d58430fbe460cf0a23adb7080bd1fd334b8a1 7271
+file block/creaking_heart/place/creaking_heart_place4 c682b6ec9d7d601ac20378a4e2340670dce350f7 7740
+file block/decorated_pot/break1 78ac79c9818b1d67229d845d5a4e3ee6e61d6d8e 5746
+file block/decorated_pot/break2 b32b5de6ce7aa2c755411f8bd2eef6f430f13713 5417
+file block/decorated_pot/break3 2eada693a9d40259e38b8e0cdbc1914d2b428560 5399
+file block/decorated_pot/break4 a9dba324533068db41ed3a469ccb47cd8059fcdc 5555
+file block/decorated_pot/step1 f01c78ac7381b67f5e3014ae5ed153417fd9acf2 6687
+file block/decorated_pot/step2 421af59b08999afa060a848a27c2d6351eb87ac6 6690
+file block/decorated_pot/step3 d488a658e985008dc1294fcac50f1b7a2f5e4344 6659
+file block/decorated_pot/step4 041e272a9b846d85fa6ea5f7b58efd8d098948ab 6692
+file block/decorated_pot/step5 8dcac0ef3f5ead77a5530f68c95c5a410a8b2cf0 6552
+file block/deepslate/break1 10ca1bd826243a68c27721cdb82ea8e6d9b77a69 8972
+file block/deepslate/break2 5bcc8f30d6b91f411a072b3d519a10e56a52bc5e 9237
+file block/deepslate/break3 9b0f5516cd2decc745c7681f5b3f763f74c016a8 11607
+file block/deepslate/break4 25f1bc69e8991e9ef0ca5bbabf9d13b7d5ccef85 11067
+file block/deepslate/place1 25afb522d285c83c3a50007289bbfe1770bebaf5 8420
+file block/deepslate/place2 53c7ade7123abe57fe72a35b855ceba543674072 7877
+file block/deepslate/place3 dfdb585d1959ed830cbccc55d10190cba64a8310 8163
+file block/deepslate/place4 e5ca13f1ea8432beda44f3d0c037015d72885043 8013
+file block/deepslate/place5 98d9b15c6eacb67c6a4854fb0d3b97de3ab30340 8459
+file block/deepslate/place6 85a926523452c262caa6f0bf3bf408a12e00f84e 8220
+file block/deepslate/step1 0cf970cda6c7911eccf7bdbfaedf8134cb0dce59 9619
+file block/deepslate/step2 1c8b0730d35a49b7460548db4f648086d64df6e0 8757
+file block/deepslate/step3 6afbb475721b805b742f7e0bfae974594c5f6ce9 9245
+file block/deepslate/step4 cae0425262afc9f1a725e632677a147025855014 8718
+file block/deepslate/step5 9422061b499393c0163531dc8a536b5459ef168f 9477
+file block/deepslate/step6 377153b349fa87703f381e4ce03dd954ec836f9d 9383
+file block/deepslate_bricks/place1 028386c3a30bacec953cfb951f6550674f08f607 8741
+file block/deepslate_bricks/place2 fff53a8f308c1fd78641188f635e01ef29eba61c 8132
+file block/deepslate_bricks/place3 f95804a9685ba71d5e365ab01ea206e620d1ad63 8353
+file block/deepslate_bricks/place4 a20add2a3031db81fe7ba732b721438db2c95889 8101
+file block/deepslate_bricks/place5 e06ac63b2fb7dfe7234d2b0536e3abc483eccb24 8494
+file block/deepslate_bricks/place6 cf7392963a13efadd11efe67f64895d44ddf03cf 8358
+file block/deepslate_bricks/step1 fcd6c4cb3bd169eaaf9f609fa143959b4e259f52 9151
+file block/deepslate_bricks/step2 2a965d409f4fb92d54d6ede7fc91cc47eea84881 7696
+file block/deepslate_bricks/step3 74e99006d462c1d27f1628e35d72d44865347ed9 8375
+file block/deepslate_bricks/step4 3a088e8aca46099f75c1a41f25c4e7f3e9db8524 8712
+file block/deepslate_bricks/step5 87d5e8d5a978b0443d23741bb88434e88d60f60f 7945
+file block/dried_ghast/break 436c6cf3c17743553c604000f6085fc89f6e9673 29354
+file block/dried_ghast/place1 c32a64f11f71d0aeab17bb772fc2cc500debbd85 7561
+file block/dried_ghast/place2 200b505176e5619306750943b05d455389aeb469 7800
+file block/dried_ghast/place3 26c6377cf15714655828cee521dcfbd819b44a3d 7743
+file block/dried_ghast/place4 5f6a9b392a748138022f70c847a15b8efd764f05 7567
+file block/dried_ghast/place5 c4355e4f9ce3a48d4a8f89aa56b1921539581cfe 7212
+file block/dried_ghast/place6 da8e4532532e6533872b4f5067a55648fc4a3bb1 7806
+file block/dripstone/break1 52c0482e727a9370374d59d8c6756d4cc828ac39 7927
+file block/dripstone/break2 671b2fd5ff27883e9f4122b85a935774aadf0563 7636
+file block/dripstone/break3 e877830582b6104352e90b35267dd91cffc8bc4e 7211
+file block/dripstone/break4 c0b0636758ec85bd68ee8f4f9c7f79cd94daf2d2 6980
+file block/dripstone/break5 6976b32e73a61a4bcaa761e51e4c4723674cf995 7700
+file block/dripstone/step1 325b3145152437b6367e5a7644a4dcf7dc5851a0 8030
+file block/dripstone/step2 2ef258042270ceae68c58a9bec9ae0a9ed0b2580 7268
+file block/dripstone/step3 e0770d777577c35b55c806473556d8c5b967c836 6987
+file block/dripstone/step4 80e109cad5a1c3556d3e7fa05023d3a5caa06a3a 7520
+file block/dripstone/step5 5b78e2daaa4bcfb7bb2158859e73f6853c0a5286 7481
+file block/dripstone/step6 874a85ad778aabf2595544b07da0197b49f24dd4 7430
+file block/froglight/break1 364ffa7952f56038bc4274415b25d2e4f3221923 8774
+file block/froglight/break2 df4143127a1beddf60415877b39b35cd82bbc47e 7694
+file block/froglight/break3 2891cb85fbd8a90ed03889d0d17c640f518b42f7 8208
+file block/froglight/break4 eeb1a037f3011c6c5b42cdcf34ae5a9cc4fa137f 8597
+file block/froglight/step1 7678f24f572b9abbcfa3fcdc3f647e70b2139c4c 7873
+file block/froglight/step2 559a02997de3175804810d3f29d567ae7d6b25dc 7592
+file block/froglight/step3 199755acda9ff8e68311691f71002dbc8c8a68e9 7337
+file block/froglight/step4 9ea0b90c978fa1fd42b432ef9ac7e90ae78be65f 5832
+file block/froglight/step5 dd88cb17c10e4e6db9f6176b55ac9a95a36e958c 6564
+file block/froglight/step6 e8a9a8c6c37f23e844a88ebcb7d8a39deb9d99e0 6898
+file block/frogspawn/break1 2f5568d492a49c0bc36a9d2711f4bd87977f88c0 9657
+file block/frogspawn/break2 f1b983140ad6a27be16a1f7079eef2f6942a1b73 8196
+file block/frogspawn/break3 89e0fcbc59d01ef3d0929afbce9db78dfae29a3e 9164
+file block/frogspawn/break4 e0bede88edb12879b3e34743f81ca5af1634c4c6 7546
+file block/frogspawn/step1 da8f6ebbc16826ff4ccf4091667f23ac62a7c710 5348
+file block/frogspawn/step2 2bad307a2e2c4880316b7a0946dd0e4c1ed753da 5792
+file block/frogspawn/step3 8ed6b6a1a08f56d5aeeb3994bb7f294a9ff342b7 5465
+file block/frogspawn/step4 2e431342cd6e0de5ed7fd397d733dae07878ce9b 5671
+file block/frogspawn/step5 fc3c5a15ca3126b41e55b14f6b93b32fae0e6ec4 5583
+file block/frogspawn/step6 73969292d8da9b3fbedcb27e3d0f4eea4ba64227 5360
+file block/fungus/break1 5617b344111456e4dbdc079b8bf3c4dfc34d9924 8966
+file block/fungus/break2 49013f794592d1c3694879a9e883e8612d7a8a0b 8310
+file block/fungus/break3 84d3ea63e3a016c4bab7e5477f3a5fa303c7ed19 8742
+file block/fungus/break4 8485b20a62a0d364fe713be63df20c8a93181406 8307
+file block/fungus/break5 cbe538f075bc65040e6c20188dec7c3cae3017be 8316
+file block/fungus/break6 4f83255b0f8a4d58969aa5bb49a0a4b599875c3e 8695
+file block/hanging_roots/break1 c09538dc271842c3662d7c60cf9cd28713203b00 7498
+file block/hanging_roots/break2 858b522acda61ab94dc9b52e75974e32b941c809 8352
+file block/hanging_roots/break3 279c5eb57f9f8e91661ec69a074ab76c316d7356 7811
+file block/hanging_roots/break4 6189d20ac2b2f05ef3e7e5485942be88d69307e4 7072
+file block/hanging_roots/step1 b9ddc9980e14d1e32e7302b2ccb7ca03e7d4a624 7961
+file block/hanging_roots/step2 f12746a79c34c36a87f0cabe7df1375e3b117743 9346
+file block/hanging_roots/step3 c58202838caf73242f039ecbcdafbc10f7bb9111 7653
+file block/hanging_roots/step4 e8a4101bf68a3a8d792919e390782c357aef4b94 9910
+file block/hanging_roots/step5 9ebce2e32ca79b91e5c1d2339d1ccfe159526279 8711
+file block/hanging_roots/step6 cb941a05cbaa57947fcca362a0d638b5d8c1e780 8284
+file block/hanging_sign/break1 33dcd77a59abcf70fef080015aa4305149a8f6d8 7801
+file block/hanging_sign/break2 1843cc603e40b465bc5e5047c74aef8a991f1e69 7742
+file block/hanging_sign/break3 296ec244acae70f236c8f1220380976b8fa9e636 8086
+file block/hanging_sign/break4 e19b634969f9f5a8e637d60be81488d86d835185 8396
+file block/hanging_sign/step1 fc7e49c67bffc811f02ea9fef1cf893a15317003 8029
+file block/hanging_sign/step2 2c2db8e64a159d526c4f0e6928ddc852c923252b 8581
+file block/hanging_sign/step3 58d49f1ee9aee1fb8c455bff3372a5685c0de8fa 8777
+file block/hanging_sign/step4 932044cf67069d4b7d651e325cbe2e47e3d9a264 9010
+file block/heavy_core/break1 8b4ac501a75c7a3f64b2a822b1f099a828ea8297 7738
+file block/heavy_core/break2 2f5ef01938e2150b020e84704f8f1d1097dc8879 8152
+file block/heavy_core/break3 9c80b75f314a4da35fe312c4455577526e0098ab 7322
+file block/heavy_core/break4 77b0b1385766ddfaf61bf952bf4bc056fb594782 8059
+file block/heavy_core/step1 3558e4e13ba3829cc69f1268581e30b962416816 6406
+file block/heavy_core/step2 c22a772466a47677068b27ce20486ce225944ae0 5837
+file block/heavy_core/step3 b2c137da3b3c4a462af349c2e12eaf54e2c6f86a 5767
+file block/heavy_core/step4 01e0a7d49b42e9544735260401c6fc23247f72f7 6119
+file block/honeyblock/break1 0867899d7b001c677a06b7cf839abe12cdb47ca5 9784
+file block/honeyblock/break2 760af46c92f93d599f3429e6f3c49795238ab603 10623
+file block/honeyblock/break3 84c1cb04d76e69d4585e5653524af3111b2b74d4 8707
+file block/honeyblock/break4 1e895627247fad9d1d0e168f2a412d657b7685a1 9466
+file block/honeyblock/break5 b221e56eb46371dc460f75e07f550042aa27776c 8572
+file block/honeyblock/step1 93bf9534ab5112b8bf4c0a923f59fd544cda72db 15347
+file block/honeyblock/step2 853943f6b6a3eeefeb973ceab6f74129e68de8e5 16390
+file block/honeyblock/step3 2409d173c2c19bff5866c74288995db5b38b8c04 8645
+file block/honeyblock/step4 c9a353bcc80f4d8ec924a7c519ccfdc62c538231 15132
+file block/honeyblock/step5 2d1c7d18f5878cd82a294ea55bb7b611c5ad5854 9634
+file block/iron/break1 b3c9e67bcaa5889bfdf0889fd09210c381c63376 6853
+file block/iron/break2 c26d0bb38d6891211eac92636de7e1cba146f6bd 6859
+file block/iron/break3 35b1c5747ba2572775d6e57f6d26a9ec46e75001 7096
+file block/iron/break4 3b383b2809b37b9eb1f4fea0d1069a55e8e8b949 7435
+file block/iron/break5 d3b58df9e4e0b0eb3ea0ec97f88594e7e43fc770 6970
+file block/iron/break6 7d53daef2a4fe526f9819c528a18403583511e3c 7153
+file block/iron/break7 b1db1090e77c094084f47776189e5bc849c77e12 7144
+file block/iron/break8 6918498830e94c2a54abd8a0168c5d81bb98e9a9 7076
+file block/iron/step1 4c2d24d500c67e4cb7a2aa82bb1c1964bb23091e 7648
+file block/iron/step2 79bbfd39280e2802b2b5718b301c203aad1910c7 6826
+file block/iron/step3 40e3afa69dacc9eeec0f4e39a02e8c67b70f1e0b 7128
+file block/iron/step4 68f712dbc12f3708a156f9bc56904cce1d02257f 8064
+file block/lantern/break1 c7ee586c92e10e7edca3750eaf12c847722c27b6 6660
+file block/lantern/break2 b0dbd07cf2dba8792a57e8c1930fdfbc13498496 7047
+file block/lantern/break3 5056c670acb0cd350de812cf8cc1f7e7926e5d41 6822
+file block/lantern/break4 8ea7441d6e84805615159a7d87f2aa01d9f4c1f1 7047
+file block/lantern/break5 7009ad9e386de37fdf4c7fa56f0a0a1ba138e736 6766
+file block/lantern/break6 07c4db76bf5dff677866d9317e7c8ee41e7f3e3a 7058
+file block/lantern/place1 707692f15758fa8c84235d2007e0c00259df2ff2 7636
+file block/lantern/place2 26531bcbcd4296469f610ff66b6b7261ad073cfd 7363
+file block/lantern/place3 4c84011d7576f1a0dbdf0691ab8a4d102f8ba98e 7563
+file block/lantern/place4 36e2b40419e68e1afd1ad19acd4828064d7c70ce 7157
+file block/lantern/place5 d98b20e6d3dc4b39be27376af785f5098a7eeb8d 8629
+file block/lantern/place6 26e04754e24ef912e08387423bd096b0d7d08815 7301
+file block/leaf_litter/break1 5340d653099dcccd01062c6ee453f28a7b5684bc 8138
+file block/leaf_litter/break2 9a079fc614f1b5ea6ce4dd57a408d591a05447ef 8358
+file block/leaf_litter/break3 c45746a7f413659883173ca80d588c42992cf7f2 8918
+file block/leaf_litter/break4 2fe735984961470b6f3edff20ccc34bc90a35ffa 8427
+file block/leaf_litter/break5 a2c420c177d06113c82183298507a01bd5f30192 8417
+file block/leaf_litter/place1 abf654cf295153c579021d4936ea496453cd46fa 9727
+file block/leaf_litter/place2 aa8dea7b0f0654cecfa03d9aa50de638fb7a70a9 7797
+file block/leaf_litter/place3 50705bafa6ea7a7762df77040f52425db3280574 8649
+file block/leaf_litter/place4 0d40d1ae1c24f1e4f8c93aeeaf56204d8274e4b0 8373
+file block/leaf_litter/place5 841c8ce0aab798fd3a351df5d4dbd7d33d93cc86 8571
+file block/leaf_litter/step1 fcc5c11ceb862e1fc2d50244dba66c7fe9d929bf 9259
+file block/leaf_litter/step2 0fdd2efdbf69b5d373294f16246408bd187442bf 11052
+file block/leaf_litter/step3 19a5baec8f25afdc2c69d2fcbc8ba1539c6654de 9856
+file block/leaf_litter/step4 34045a5f85387fa6592e6466435e95825e171c25 12695
+file block/leaf_litter/step5 c8bb74a4365de2128cb42c52f261f6e260c5db0d 11045
+file block/leaf_litter/step6 bb3cdd562b205b4dd1f9a8e961fb5786006493fd 11644
+file block/lodestone/place1 935d8fc1072c11c04d986f3a24dd59eb69bf28f7 13925
+file block/lodestone/place2 e1e49df3d3f8c96746d5424104648e3ab4eb24fc 10297
+file block/lodestone/place3 9616fac7e99fda83764ab9cf39d522ee7930b33d 10991
+file block/lodestone/place4 435d823c6302e6f50d55a1af43cff06945ed452a 14860
+file block/mangrove_roots/break1 96314f3d851ca570a0f167121963d7c53f61c60f 10194
+file block/mangrove_roots/break2 28c1c3858c3ca4cc6f7a8fc2de3c4864ba54e204 9356
+file block/mangrove_roots/break3 f2fcb54f88e85b5cc704358208395451c106ad1a 10167
+file block/mangrove_roots/break4 d419da1a4dfa239ea298171abc8d367a0a58a56d 9003
+file block/mangrove_roots/break5 dcbb4157877fbe0ba458fce5331441e593b68a71 11300
+file block/mangrove_roots/break6 ce7bcce2a58673654f76816af6c73f24823b5d2e 9989
+file block/mangrove_roots/step1 dc0d35cfa96ebf706de43d062418305b7e287a83 8343
+file block/mangrove_roots/step2 1b0a2d0b7c8bc639fef77964b83ad646ea63a08a 8477
+file block/mangrove_roots/step3 507f8145163897693125ca7886f954823f53a107 8697
+file block/mangrove_roots/step4 1e92199e014633778dd7090c06fc2e04ed810f9c 8798
+file block/mangrove_roots/step5 e3c1133e11b01dbf63afed83e5e1d63f7fcb23d2 9302
+file block/mangrove_roots/step6 1113dae1e5f7e715941d089d77f97e789531918b 8626
+file block/moss/break1 a0f85922a40f928d450f846340e63071d3c65293 7268
+file block/moss/break2 c135cc7d343007fd57558f70c787f708d49bd268 7754
+file block/moss/break3 2d84a21b5d925497558acce92b7448e37a7bea11 8662
+file block/moss/break4 ae3e9a8a423c4928f74b0e45cf57e95fec81dcbe 7257
+file block/moss/break5 e36dc802e3e9b499fe37b0663e3ea6e3b55850a2 7780
+file block/moss/step1 771cae5478daa79c850470d8bd06cf880fab04a9 8525
+file block/moss/step2 539290770406876dd05593efada83ff5db358ed6 8167
+file block/moss/step3 b2faf0571510850c8ca3471181b6ec7a1abc83f0 8105
+file block/moss/step4 f7afa9f94ab6e8f64d3fb45d0b848a56931c0462 7512
+file block/moss/step5 012237aa6dd50c9fc43bf5f53cb4a49ddefdb2b9 8496
+file block/moss/step6 c8ab43d9d879323c65366ff56387d9c29cf3d64e 7997
+file block/mud/break1 4b63d4da2bea032e4573b985ab3908a8b99a98de 6622
+file block/mud/break2 940857260315b22485252b6c29f9bd2328559d84 7677
+file block/mud/break3 5b086af7cfd4394a770076ad6d4cf2e60afc89a4 8329
+file block/mud/break4 bfe4b85a831fccf945b8e4b4349b0299e42ce3a4 6416
+file block/mud/break5 19aa39f803bfb0092ed47a7e096fe726662bbb3a 7794
+file block/mud/break6 dddf0943e0b94ecaa09670cb9f1d51f0d68a719f 6825
+file block/mud/step1 85539a26d936aa5cbbd328f98a16d9cdebab2d01 6306
+file block/mud/step2 1f5c45e15d90873197142e61cc7bffd2c0be82f7 5944
+file block/mud/step3 892b2053c7272c2a2f14f63c78b908a08b25adff 6658
+file block/mud/step4 9f8d9380de46bf37ecb6c000663c40b176e62948 6420
+file block/mud/step5 42429ae14b45439a7017145063b2cceea99ab2fc 6570
+file block/mud/step6 18b3d3903494179868173d1f1dd0dc03f8de637a 5986
+file block/mud_bricks/break1 6af06471f5896500f067b0e7a27e54d7a8cbc8e9 7628
+file block/mud_bricks/break2 e28ea96f8a617dd17576718af898ba2c2a7d0c69 7841
+file block/mud_bricks/break3 09283c5992e529526c1665ac36a3cd03f32e18ab 7445
+file block/mud_bricks/break4 c5f10ae239087e3e036a1db50111b0d44d6ccf76 6933
+file block/mud_bricks/break5 f105728be2be6022abc58f4b341964bcc5315246 7019
+file block/mud_bricks/break6 b47e7e08ac51bfb3e0a51f9539e3661cf82b417c 7146
+file block/mud_bricks/step1 67acf728cd0279728fc1704c58ab1a2f6e1cdb67 7233
+file block/mud_bricks/step2 c67f469ee3d43a440ea5da854f4a3a52fd13f91a 7234
+file block/mud_bricks/step3 1d78d4afb5fcc5f1029658db91b3fd1779f30155 6992
+file block/mud_bricks/step4 248d09d3f4cb85c4dff2ba0c927b60de9fc44ec2 6896
+file block/mud_bricks/step5 56944ee7c95b870515401e6d7d9505fe0653fd9e 7100
+file block/mud_bricks/step6 44abacadab7273a1869e204101dcb2cf467b9d01 7480
+file block/muddy_mangrove_roots/break1 663cd15b439f9aeb7a0959866e2aa879bd8d563a 8416
+file block/muddy_mangrove_roots/break2 2280c8deb0c509f638d02bad1d0b1b3cb8d1e112 10407
+file block/muddy_mangrove_roots/break3 fd9f79c0bf153332df5edf59b3fadb5f93539a30 10683
+file block/muddy_mangrove_roots/break4 a9db0b7188ecc48d833866cb9612e3214b1854e3 9386
+file block/muddy_mangrove_roots/break5 7b9be3ea905d57289b91510612b11f50264e1367 10197
+file block/muddy_mangrove_roots/break6 5efd47f4bde0841741418d8ec3a1268b78a6d94c 10040
+file block/muddy_mangrove_roots/step1 d2be579e57ef1e500b5435abd83ee7fdf8c261c8 8735
+file block/muddy_mangrove_roots/step2 2059d7595f1873146adf2235a9a754880aa7655e 8424
+file block/muddy_mangrove_roots/step3 64725912f2fa1fdd70cbf774fb0d2763483074e3 9110
+file block/muddy_mangrove_roots/step4 7be87ed58c69281103a4bed34737f6058a2d31d7 9319
+file block/muddy_mangrove_roots/step5 26c4d57246aef249c4b5548e8c938b393a45a97a 8848
+file block/muddy_mangrove_roots/step6 c326c225c104b675adf31bb5536a23ac7f2cd862 8479
+file block/nether_bricks/break1 455eb202c42b52ea55893d9e5b74ec100a2efb67 8402
+file block/nether_bricks/break2 b99e052c58dd8a95606292a1dc252c2a824dbf40 7710
+file block/nether_bricks/break3 47ed66641523134ad5f07e41e8fef27000c88454 8755
+file block/nether_bricks/break4 672de5ad67eabcc62f2a71cb19d3bceb60e5fc4a 8489
+file block/nether_bricks/break5 83cf0ff6d3ff09f0c4209a91325c5525e10848e8 9119
+file block/nether_bricks/break6 2bc9a4fb9201db00c68cb85e28b22c788b8b478d 8114
+file block/nether_bricks/step1 2b3d0e7b0b2c47cd500b15697dbb20d6da4c6576 9458
+file block/nether_bricks/step2 362da2df9f0b4d43d7c09767314e3b9df9f280da 7334
+file block/nether_bricks/step3 de538718f248c4ef4e94a7d84e3ef691c1d4c80f 7346
+file block/nether_bricks/step4 ba7e3fd432297b977d426bd4a36d7d66b6cbaffc 6659
+file block/nether_bricks/step5 e8f38c7550086025456c11fd99d57fece0f4f79b 6224
+file block/nether_bricks/step6 14109863585f1de53d9bb7957089bfde8ea69f7b 7832
+file block/nether_ore/break1 2534f9f86a48b18bfbedaba1796221b0fd12779f 8979
+file block/nether_ore/break2 40ab5638b37fea5a71010d619bd8cad3771e4ea9 8577
+file block/nether_ore/break3 507a087f3c73af46f5cdcd229f75f36c53ee043f 8456
+file block/nether_ore/break4 ae6106cfedda9b9d250fd193f0487e1b3531d6ae 8541
+file block/nether_ore/step1 32665c2824be59c76034e08bf6ec1c02c67de441 12386
+file block/nether_ore/step2 cca7bcc6a8a9bc0ee9218bfa9a8471cacb8b0148 13302
+file block/nether_ore/step3 595574dfa22c18712dbddd9f609d2bee2a1b9032 10254
+file block/nether_ore/step4 404350219666d9ba40343896d071a00697dacbb9 12753
+file block/nether_ore/step5 2facb0995b98997033ad5fea8fdd501b388ad8cd 12158
+file block/nether_sprouts/break1 806fabe0425d34d9953f148ffe47cbd6dbedc500 9133
+file block/nether_sprouts/break2 309f360ea3ad1fb4b6ef78e5bb209d6cb415dd5c 10095
+file block/nether_sprouts/break3 afcad12625ae39469e9e2053d12030e90d3da360 7954
+file block/nether_sprouts/break4 edaa44ef0bc25bcf62d529329fc8feac4c27e52d 10355
+file block/nether_sprouts/step1 f02183adf26fec7f79ae5b18ff6715cde7dd7f04 8361
+file block/nether_sprouts/step2 4c7e2706d6840e1466cf056ae047ce947852cb09 9260
+file block/nether_sprouts/step3 701c9f5d1a05b7f1db7b78ca2149dc5d236cca8b 8536
+file block/nether_sprouts/step4 88625ae1dfaf75726e37d23a0111429ad9ea5e56 7834
+file block/nether_sprouts/step5 563f15f03500de05007a1283b906234b9e74b934 8343
+file block/nether_wood/break1 08c7eb4906bb0c2464f137092656336da53759d1 8576
+file block/nether_wood/break2 3109ae0a1d33b78d564824292222cad6966608a6 8150
+file block/nether_wood/break3 26b3a3050da842e651ab271fb2522cf248ede82d 8771
+file block/nether_wood/break4 1e68a44f65699cedc9b0b60f67a67ca1e71e5507 7896
+file block/nether_wood/step1 2b4f4deceec8620529a32804c002807e1ec4341e 10080
+file block/nether_wood/step2 23996bf437578860d46c2b1e12c46ce6554456a5 10558
+file block/nether_wood/step3 01365c7ce1d328129648a910a9413d8d59d7b831 10626
+file block/nether_wood/step4 9792ced2042dc6765b08e47df9ec14ed7422461a 10194
+file block/nether_wood/step5 9d3e89d6d1e14810523b335ee3eb06685284808b 10008
+file block/nether_wood_hanging_sign/break1 f32d15105885aa1a9956caa8032cc0b1e42cdd39 8401
+file block/nether_wood_hanging_sign/break2 d83668d3039380fa037aed5095044a06fef7a035 7210
+file block/nether_wood_hanging_sign/break3 517a67bab994f6605fe10596da833b6185695dfe 8413
+file block/nether_wood_hanging_sign/break4 f7115c7f46d066c30fb62e85a9957e7d3c16b82f 7550
+file block/nether_wood_hanging_sign/step1 808f9db277e7e6a7a0061bd283d85a229dabb1bc 10235
+file block/nether_wood_hanging_sign/step2 ec1ba06efabc9960bb37c14791d494bfc6f8f5e8 8283
+file block/nether_wood_hanging_sign/step3 0cff2cfc2ed0fe8607eabc98ee971c79c1a8c611 9035
+file block/nether_wood_hanging_sign/step4 c08f6bfa8c0008932a3ebbd73f7fa32964802b50 8205
+file block/netherite/break1 3773c5cbc781cea28dc05da324310db9e872830d 8104
+file block/netherite/break2 06491fc8f45f858876f05cd1ac71742f3a86f1e4 7717
+file block/netherite/break3 c5899fcf465776f0037779a16fdf1854fc8463ab 7830
+file block/netherite/break4 a7d1972892b6af701d00185354b4a2b94a370bcd 8898
+file block/netherite/step1 f16edd2531f260ab12ce55d6d68433f1dece9390 8844
+file block/netherite/step2 3967b91cfd2cdd497654fb1a30cdea3542bcacc7 7869
+file block/netherite/step3 2531bbaea203726d65d8aed31da576e2cec4fc74 7892
+file block/netherite/step4 9955e190530db9fbbf2f527b0d60ac738b6a77ca 9329
+file block/netherite/step5 48c42f377d9120924b658330e152bb872b9a8dad 8059
+file block/netherite/step6 cd547d26573ab127a2cd668893dc85abb06fe84f 6636
+file block/netherrack/break1 79565814c833a9a3161ddbda0ded8a9e015a67b6 9358
+file block/netherrack/break2 324fdeb4e7ff88141d0bfe9b0d4558d59f0daf5c 9494
+file block/netherrack/break3 acaab88f2be1efe9880b5698381432fb57be9c85 8211
+file block/netherrack/break4 d753c2a6d9690523d51eec325ad97eee58b32706 8274
+file block/netherrack/break5 d43c0400858983fd3d6d5cc4243f6a532961ca79 9335
+file block/netherrack/break6 dea7b51e9a3c6f6caa547622cbd7c4c62e1540ca 8818
+file block/netherrack/step1 d3c9081f7b79e5402a7060419173d889e59d297d 12421
+file block/netherrack/step2 539444ea45e17cf39db2363068952eee74c0623d 13440
+file block/netherrack/step3 49d29b0b9c9b39c7c99998f528e7e13923e11260 10569
+file block/netherrack/step4 c43c957559b9b464807d5f16009015ff774480cd 13234
+file block/netherrack/step5 8a65f8b0dbf5509455f2d211c416df9dd4379ada 12811
+file block/netherrack/step6 a09924e4fb66c6c1669d4b8669e55132e38f586b 11180
+file block/netherwart/break1 86f495c4d08c6e4441759d58fcea059943fece1c 9395
+file block/netherwart/break2 5eec2047e7ef4aeda077e448768e9d1cb528050b 9885
+file block/netherwart/break3 deae116c5e906108ccedb6650f167ed4cfb0af78 9889
+file block/netherwart/break4 011aa5653f55c61f33db064b0e356e7d9e498cda 9002
+file block/netherwart/break5 48be42bf39686e758bf872b1ff6044dee06a8676 8471
+file block/netherwart/break6 127b46924330c96a1001c550084d2ce873526dc1 8509
+file block/netherwart/step1 4450225471acf6c3ecbd2ee86f21a8c58bb18a75 9679
+file block/netherwart/step2 7dd9b7c4d8ea50a0f1320f316ea69aaa3b4a6ebf 9989
+file block/netherwart/step3 bf6337ce53c58d489fc2be8bd8681b109338fb7a 8246
+file block/netherwart/step4 d060341da2eb62bbbff0f5d12be555b3404a5238 8510
+file block/netherwart/step5 33a598eac9b8af70ccc8fbc8d7256c3fe08d5966 9300
+file block/nylium/break1 62681ba4773e4825769bc16169847b7b160822bb 8498
+file block/nylium/break2 e97672693d77c49e36c492be162b5dcba2a35998 8390
+file block/nylium/break3 c70e4711a8ea34ab1e6f96382974be21fa612fa1 9126
+file block/nylium/break4 6c89a8af10895729f1e774bee734013722e8299d 8598
+file block/nylium/break5 4ab9e7d182a9a2a6a5d800764cf0b174343ecf92 8140
+file block/nylium/break6 d393e350b4f3aeac47789f5d310811a878da8382 8088
+file block/nylium/step1 0463c52f9e7b425006810c8146736416dd2b9231 9772
+file block/nylium/step2 378d419f70b50e539947c300041ee22d5f0be9e5 8778
+file block/nylium/step3 48b4d2735290187a7302048789a155a2939b5cf0 9515
+file block/nylium/step4 2252358c51750cfc65ee27f8217384ccbe55171e 9041
+file block/nylium/step5 e6b75086107f28c2648c62cd3a0b52150190d1ed 8601
+file block/nylium/step6 abcedf57588b2ea2fe3fcbd1032e3ab35f23a499 9363
+file block/packed_mud/break1 72280ef8562002f2cbe79cecf91f8391b92d80c3 6978
+file block/packed_mud/break2 be1ee4c88215a9d0890ff9d7e1a0474cd0cf334f 6372
+file block/packed_mud/break3 050b58b93370995f984309c705e11b890e11a2d0 6877
+file block/packed_mud/break4 b5b4a83e60e890473ec3cb997b645ebb8c9780d6 6770
+file block/packed_mud/break5 621c8e363ed571a9ece044cb05a6970414bc9d7b 7112
+file block/packed_mud/break6 7b1d2ddf09008d1e49adeb1d0251272549ebecd3 6713
+file block/packed_mud/step1 452af45b1729ff634fb30662366616e0b5924001 5988
+file block/packed_mud/step2 377d376bf459b1f039e42df8510b7aaab037ea60 6029
+file block/packed_mud/step3 a8008b64edce79bba47f0bee031d61e8cf993517 6090
+file block/packed_mud/step4 87325e36738d7e7dadbddf82c06ec307ec4c1f10 6167
+file block/packed_mud/step5 902fba3f16593df6c4df433af4f210d060d2bb8f 6130
+file block/packed_mud/step6 5244bc92929a6e50c79e1dbe1b51a602c3454d07 6116
+file block/potent_sulfur/break1 4c4eddf5e1e9630c26a8aa939289288883a74ad2 8444
+file block/potent_sulfur/break2 f430eec1962423718072a4fdc201823514c85ba8 8129
+file block/potent_sulfur/break3 bfc31c2a88cccccf16f050ed8ee9770d4cf986e2 7528
+file block/potent_sulfur/break4 947e25bbecab52df2386c01a63cdae63f6e54bda 8143
+file block/potent_sulfur/break5 a50e05422fdde4e4df40bf17fa2e71196b9d3616 7910
+file block/potent_sulfur/break6 50c16f42a957277c5c457a7c0852dc9b421ab5bb 8229
+file block/potent_sulfur/break7 641e887bc5a45378eef305ee397bd6a2af28e18a 7285
+file block/potent_sulfur/hit1 355bad61e6a8f1486f76aeaea252f2d8abada8a0 6812
+file block/potent_sulfur/hit2 eae2cf8082fa9494c3dddefc58f3cb4aee0f941e 7066
+file block/potent_sulfur/hit3 278dceeda137fe7935a687ac2579ff921680c87a 9039
+file block/potent_sulfur/hit4 3ac4fa1eb64339e85057fcc956d5ee72bd52b1e5 7811
+file block/potent_sulfur/hit5 f334c1f9b13bcd20ac52f8355a5f67dade878149 8109
+file block/potent_sulfur/hit6 b84a6e53718bea422780fa06786c9668c196a3b0 8441
+file block/potent_sulfur/hit7 5fb5796d3441e5f0f85acfaacc62826534adad15 7406
+file block/potent_sulfur/place1 334ac4827f86863a450e455a39c5083da6e923d4 6509
+file block/potent_sulfur/place2 73d654bdfc647239510454a3ee6c0714597475f4 7204
+file block/potent_sulfur/place3 d98348a95a42b5a01cd6d9038bb7ed9b9356b835 8977
+file block/potent_sulfur/place4 3c079808ca679c0fe83f11ec276ce8cee1001562 7531
+file block/potent_sulfur/place5 f247071e6fb4002127b5fdc3a084bc291b5d1abf 8676
+file block/potent_sulfur/place6 f24bc876021ab892db662d3023accd3a6fa4d6f8 8068
+file block/potent_sulfur/place7 3d4122a158931444fb931e38cbf79676c1b4a160 6727
+file block/potent_sulfur/place8 33605519042f731068da132d01502359190ccbbe 7817
+file block/powder_snow/break1 f5f420385ffc93dfb1a07b0d8d1fc9a237be23b3 7325
+file block/powder_snow/break2 bc3a4e3c4151d4719f5e8de7e2d58a523b70afa7 7394
+file block/powder_snow/break3 0e8d1366458c1b6bc16c4bc5ce0e9992af5fd9e2 8635
+file block/powder_snow/break4 85fd72d44ccbf8fc1e0b8aa714c37e0b5835cdc8 8387
+file block/powder_snow/break5 1511afcb61d33d9b69e1c56da933cfcba53d6231 7758
+file block/powder_snow/break6 cbe13b230d4275f4bfa29b9cd1d4fb359b3f0cdc 8179
+file block/powder_snow/break7 e8e7230c42a623b988c64462a2c2c390face9d61 8226
+file block/powder_snow/step1 04b2c0edc7128fcd1f414e34541f6fa675871cac 9561
+file block/powder_snow/step10 8e0e61ae27476b55386152940245fc309ac1b11e 12337
+file block/powder_snow/step2 8038df5285a51003d716016a725bfdd9b6643d42 8197
+file block/powder_snow/step3 06983b3fc40c6770ccad2d85f0083d955a22f848 8879
+file block/powder_snow/step4 f4d76fc18ff37d4caf3ee7d56628d11fbdcfb58b 9936
+file block/powder_snow/step5 5237fcc3ff0a03c7ae59f1d55cf926e501d0d59b 10333
+file block/powder_snow/step6 368bcd157f8768ccd56e479e44e3a6ea91e75d8b 9620
+file block/powder_snow/step7 7cccdfdd8fb3b0655f04f7884c6c0f408a935407 9628
+file block/powder_snow/step8 3dc37b550892aad4c165c3f23214e3ccabeabb53 9646
+file block/powder_snow/step9 24f7783a45c3e3306db5ddf41fd1f7f3409cc551 10275
+file block/resin/resin_break1 71a03ccde88a5c440ce60afef906f19c4dfbc2ee 7986
+file block/resin/resin_break2 1e59394b78c6dccb6f428c5b70dbf67802afc866 8135
+file block/resin/resin_break3 f169c2bd7d40b3075e8e27c379904c3629f49452 8500
+file block/resin/resin_break4 69796b6a75b37d44654dc128f4bd8cd1e8f57621 8230
+file block/resin/resin_break5 a9e7ab86a266a8d4bc24c22f70b952edcf44f2c4 7774
+file block/resin/resin_place1 f7e80dace4e4ea97585e44a422b24ea968bbe1fe 6425
+file block/resin/resin_place2 d1455631dcd25a5c4d036ebc6d52a94ee5488aff 6525
+file block/resin/resin_place3 eb12399aa4ee8d0f494496ef2fbcdefff19b8598 6310
+file block/resin/resin_place4 8198e784bde4f991fadb07cd8a140c10172d0e58 7179
+file block/resin_bricks/resin_brick_break e875411d29501160a7321d0b27bc85bd1b86d1c0 7575
+file block/resin_bricks/resin_brick_hit1 943c4b9ecdc317e2b1607ea180dca174dcb2c75d 6474
+file block/resin_bricks/resin_brick_hit2 5897178066f58be63ccd8b9df42dff2760b73a95 6864
+file block/resin_bricks/resin_brick_hit3 27aea996b107206c2e0938f441b722a727248fe4 6235
+file block/resin_bricks/resin_brick_hit4 43b98ec31e91d01637f00376ba8a747bd0c316d7 6427
+file block/resin_bricks/resin_brick_hit5 6ea2f56d5ff9c2dd6f6e2b0e6743c59863543f1a 6555
+file block/resin_bricks/resin_brick_place1 1f34b0827dc6de72edac0befa329ca6377961558 6367
+file block/resin_bricks/resin_brick_place2 b2d4fe875f5a729c8eb07eafd7ab77ea51b890f2 6676
+file block/resin_bricks/resin_brick_place3 1f6a703221da3f3a2b2a45c0ee6636e3109ba6ff 6526
+file block/resin_bricks/resin_brick_place4 5de7eb14bb1a4da831cc46c743471dcf56f477f9 7369
+file block/resin_bricks/resin_brick_place5 6bd9dca08ccd2281e86e5d3c61f5a2376e7dbe12 5789
+file block/rooted_dirt/break1 5c42d1ae39df50bcdfe714db876148720a069efd 8262
+file block/rooted_dirt/break2 00d7b6cb90bbe6552d8b23650f6da1cab68993fa 9044
+file block/rooted_dirt/break3 23006984a98b3fd36acb05998fb95fde42ee5e93 7796
+file block/rooted_dirt/break4 8defa6e305571b092e691a90712c9cc8001fb661 7434
+file block/rooted_dirt/step1 678a8fc38db841b7c5c66cd8486f30031e3a7c8b 9242
+file block/rooted_dirt/step2 7ac608958fbdffa90dd9cd4d9e518ef30260b6ea 9163
+file block/rooted_dirt/step3 2ccfb856440fe00f1862e1292ca87a2168f924a0 8680
+file block/rooted_dirt/step4 3c636ebfa3a1540c450e3b16bd8ddd25cc086723 8777
+file block/rooted_dirt/step5 552218e330c62eb7f84420dcae85a816b2163c04 8267
+file block/rooted_dirt/step6 1d38d387f662e11899756c5c41db05edf2eb241d 8239
+file block/roots/break1 074bf1f2406289d81e600c80862c0267550e4a8e 11923
+file block/roots/break2 381bd8590b65134d8c2f31a443cb37752145d353 8990
+file block/roots/break3 9bc2d810f802f87c64287edb6f3257c78e10ecae 9841
+file block/roots/break4 0c1bb4bac0a42c0c444238a0a89da29dc459aa27 8384
+file block/roots/break5 b12d1119fb5401538fd56ea7aeba89c80546a2ec 7951
+file block/roots/break6 bafb15c3d188e1425c0b6428551a14d16b320d9c 9017
+file block/roots/step1 0a11f0f24ea5c41821023ec829100194cc6c8ae0 7387
+file block/roots/step2 11a807d88209d0f4f2e81763c9369c093923fad7 7029
+file block/roots/step3 4540a415cc3e1413a09b54fbfcf9cb1c3c48a357 7838
+file block/roots/step4 2a3535b318a9132b00a1ecb2a3216c8bf237f279 7712
+file block/roots/step5 8711b18848546a66c88aa8d92400ee9e7ee861c1 7022
+file block/scaffold/place1 7a286cc442a5e57c1affe56d03efca5a28d42d3b 7230
+file block/scaffold/place2 e3103a151f27376d8584aeb342c49d1eb71ef12b 6597
+file block/scaffold/place3 7206e030a8bb50f75a88306a361e829cf8e065d0 6995
+file block/scaffold/place4 c35ae74e4d097c52687f23e6badf2b2e69eb5d2e 6593
+file block/sculk/break1 2f76af471d19058770d322704e2ae0b00537d4ac 17629
+file block/sculk/break10 935038c6a2ce4547ea8e8deea051e57b9975024b 15359
+file block/sculk/break11 341c5c89f16883188250f5f62e809eae68206234 19422
+file block/sculk/break12 9529ec6496b7178e1da810e458cc9093e6ee84ed 16479
+file block/sculk/break13 d9609b4a85d83ca70fb1ec0140437ed1c5539f50 15587
+file block/sculk/break14 047de78010b7c20397f6df4509bfaa39b188da2e 19884
+file block/sculk/break2 ea5959c5dfd8e0217aa2b9d9ba5d5d33f65d840a 15113
+file block/sculk/break3 aa8f9b3b48a5e5698e351603e88195a4bbf4e038 16621
+file block/sculk/break4 23cf697afb231117c4a2d6e01e40b6e9a0d497f7 17104
+file block/sculk/break5 5f66affa1bb143794e97aba6b2e7e600e61d0b4c 17124
+file block/sculk/break6 3f7ccc87f31b5307ebff3347596a35fc0c3f11c1 16664
+file block/sculk/break7 58a7fc3f3c3396357f3a1386b8f25c428d6e7655 18993
+file block/sculk/break8 8a456c979ae648793e0bc67ff93df0a9a6834131 15427
+file block/sculk/break9 589fff28d3590774738d0da812a631d265724318 14620
+file block/sculk/place1 f67c848272ef2cf16983e7e959bfe675d4258cc5 14652
+file block/sculk/place2 f9ff2b9241e8f39d99852969896358502023b02b 13233
+file block/sculk/place3 ed62d68890b991e04345aaa0a95b56cd506afac8 13905
+file block/sculk/place4 061daab0fb148906aaa50e9c7c8e81da06fe427f 12717
+file block/sculk/place5 1ea4892f78e9522c99664631d181ddb48da24217 13399
+file block/sculk/step1 f24ac8947717a1ea52d6bc35f686767082df62aa 11421
+file block/sculk/step2 357797503b925c9139b166cd31a48d9260f7ee61 14641
+file block/sculk/step3 94d61b2f28dcbb8e635657b831545d4cc241fb52 13081
+file block/sculk/step4 677f59ed8b7946e34cd99ce7192bd11c1afdc27a 17178
+file block/sculk/step5 e32ac8d5f874a5654be012c88148a87975261d1c 15231
+file block/sculk/step6 7ccc3bd2ba2f89aaaa903f10e8174f12dd50c727 13340
+file block/sculk_catalyst/break1 ec94a5ec38f2cd5b440619734b21f86de6c93992 13662
+file block/sculk_catalyst/break10 3e33597db3a9c2d00ea63ef5f06fd8c300117285 16560
+file block/sculk_catalyst/break2 970879f2cb6cce9ce072c28b3c475535d88bc5a5 13705
+file block/sculk_catalyst/break3 c31b0dd62eaec2708e791e4e04c48813b1cdd895 14181
+file block/sculk_catalyst/break4 ed0ea7a1d2549cb25b6cd6c3f2af23b3abc2a2de 17681
+file block/sculk_catalyst/break5 c9c3290f4e0033e9ba2c91ef800824a6696da710 16851
+file block/sculk_catalyst/break6 b66a833fb3975e5febfecd09a25400c1d57e1fe3 13381
+file block/sculk_catalyst/break7 1e7d056e556fd40270e92a187164d27f60fc04b3 13477
+file block/sculk_catalyst/break8 b305daa318fa7db0097813d10bce1b1114ffd62d 14345
+file block/sculk_catalyst/break9 555df6c41d133feea389a48ba76f00f37460b5f0 17381
+file block/sculk_catalyst/place1 df24463e66a88d2fc9f85922cdc32045ada9d10c 10644
+file block/sculk_catalyst/place2 8ae8cb06b4ddbf9a2c79c44fee5fabf4bb3d0421 10482
+file block/sculk_catalyst/place3 f61739d682a1edca93a90cff1e3c3cbdf2269000 10337
+file block/sculk_catalyst/place4 6f05a249a3f6db896122f82de58b30e8f3ec71a7 10574
+file block/sculk_catalyst/place5 68bae150ce7321de9150b6f0b60711e25251e844 11313
+file block/sculk_catalyst/step1 54151fe9a4bc01de2a3647d8e8f8babcb2c725d8 13536
+file block/sculk_catalyst/step2 17e416c1edb242639b5582dee23f1e82f024e8f2 13169
+file block/sculk_catalyst/step3 039ffe61b98008ab3a9abf930a7d0d994e2fc10a 11726
+file block/sculk_catalyst/step4 17f1204d0875e4bbd46240a9339411a3c667ea03 14523
+file block/sculk_catalyst/step5 33b5165a6883700a99cf2061a9801f65ce28620c 15301
+file block/sculk_catalyst/step6 46e0afc72cebc57aafec235d6e2b28d6335662bb 17892
+file block/sculk_sensor/break1 e6d3911f803110236587e652b5cbc990e4f22ba9 18726
+file block/sculk_sensor/break2 1ce1fd11070653071311ed2abd8a50e25c0543ec 15465
+file block/sculk_sensor/break3 568d1b99a5a8133c6b0686791b4d5fa55d7d64f6 17070
+file block/sculk_sensor/break4 63aaab4b1c60dcb6f97c8b78db7791e3ab5353ee 17023
+file block/sculk_sensor/break5 c0135de2f265a4303a542d8edd21933642077e01 17041
+file block/sculk_sensor/place1 17555ee1014945e896df557e7d83bc6073cad363 14291
+file block/sculk_sensor/place2 69c92fb62d8a7711f2c81db1fafb46b36d126f99 13149
+file block/sculk_sensor/place3 c0696332cde4faacaaf2f827c0112221f4f6cc14 13687
+file block/sculk_sensor/place4 8e3c151725219a0c9dd16be100b43a9a7faf5a82 12626
+file block/sculk_sensor/place5 90a1ad51df9224dd1c0f9b45797d08c80ef88c9d 13393
+file block/sculk_shrieker/break1 1c8c17a8e9f1cc1496a25bfd2fd2711e67ad6b20 20777
+file block/sculk_shrieker/break2 25349bf71bc382c8168b7a6ec110cc982e1b0e70 18187
+file block/sculk_shrieker/break3 5bbea888cd1f9266630d8668a5e0eac0d3e534d8 17664
+file block/sculk_shrieker/break4 ca1eb376b8921d99953a48c1c5aee03e986d9996 19506
+file block/sculk_shrieker/break5 213cea011c25db98a5f98978ce93ed4d690d4122 18689
+file block/sculk_shrieker/break6 62ce4ae83e9872a3c3febff4a98fc226282fb112 20209
+file block/sculk_shrieker/place1 4c4ea0c08ca3de147713fc7a526a4923affb9585 16381
+file block/sculk_shrieker/place2 1557a78f14fc2b0428ceb71c732e418097211114 16354
+file block/sculk_shrieker/place3 c1d4af3dcc869abd8ed39ac1d5eb59e3678971d6 16565
+file block/sculk_shrieker/place4 1b2a82de1c311fbca1ac0a114bd50f66186552ad 15034
+file block/sculk_shrieker/place5 962f5a528dd2a5beaf80233b88fc412acc517aeb 17948
+file block/sculk_vein/break1 bc98be2424e6d38791e6bbbab6f33272147baa82 13127
+file block/sculk_vein/break2 2801f7043382da42c00e35340a863acdb6d295bd 11583
+file block/sculk_vein/break3 6bf5fb2f1dc2c5697d944d124642a4aa5aba7b36 12159
+file block/sculk_vein/break4 1942e678da7394668deb796dcea4782ef3ec0f47 10431
+file block/sculk_vein/break5 16a795a416c461ba132f4aebd63c207fccecaf0c 12926
+file block/shroomlight/break1 4d756cc6dee2679587cf572580e82e70d3c47033 11442
+file block/shroomlight/break2 febd527db3b25563c613c8c86bcfca56a51881d9 10583
+file block/shroomlight/break3 d6dcb6cd453a54decac9df9b6bad6e58e7b2e929 10318
+file block/shroomlight/break4 d850f5f8d60bc937de205e6642b8e54c659c4596 11219
+file block/shroomlight/break5 b7c85be9fd490e33bdad516b08d9b13bc2021e5b 11088
+file block/shroomlight/step1 a02ee345cc7a7cc2afb6ea0a368b097e3e477608 12346
+file block/shroomlight/step2 faddf6a4f633983c0582b3434bd5edc14fcdc648 14229
+file block/shroomlight/step3 f418af29b5bcd1cfcb7351db09d8b419be68d628 10319
+file block/shroomlight/step4 e7a439e6fe0d1ec8712e002a00b3f655d2ef9660 12545
+file block/shroomlight/step5 e3f115735569f60ad88dda390105cc3e142c8d37 12038
+file block/shroomlight/step6 6e3522c6dfd94911fab8b194f2ac3250c7465cae 11039
+file block/soul_sand/break1 34b6976a1e91d76ae76d7bfd0aaae51134310199 11570
+file block/soul_sand/break2 47030d3d124dd545ab6f6e8da482ad4c2b96add3 10034
+file block/soul_sand/break3 434f9df33b0d402b7094c36f463f52e3cb3762f3 9575
+file block/soul_sand/break4 96f2fcce73cba1c2f56eb9ae6b1c311cd0817bd8 9766
+file block/soul_sand/break5 b98bc9a1058d07a2c978dda367c43e37b649ad12 9330
+file block/soul_sand/break6 ee2176e57cdc64434c2bd71249d283a6356cfe70 11347
+file block/soul_sand/break7 afc9fac5422fd61cb56180a712953332ec0918e7 13139
+file block/soul_sand/break8 ba2ba79529033573f178e585e77c44c513a8f579 11717
+file block/soul_sand/break9 fe1de3c384b47f8ea46120a90c020adbfe913819 10995
+file block/soul_sand/step1 3591ce4debaac9064c44043a3034cdafd77c2533 8871
+file block/soul_sand/step2 d1d06273f32c192232342d42c37eb44df42ccb39 7939
+file block/soul_sand/step3 ca096eeb4efdebcd12b704cd7d99f1bb7163e8d9 8386
+file block/soul_sand/step4 a9fa12e80ae506b7f7982a2868f1c2a40f6abebf 8511
+file block/soul_sand/step5 c5a16dd2e2e184a4cbb1dff2eae8ac5eab110f2b 10315
+file block/soul_soil/break1 3bbb9dc8987ea084ed200fc419b6fb60454c6e13 11731
+file block/soul_soil/break2 5489c44a4fbedfb800d3d3ba978ae6e1b5eaee5e 11446
+file block/soul_soil/break3 8210d2353fbd6b0b1c9bfd7fdf3232f5866bf729 13535
+file block/soul_soil/break4 104403b1df4f2aaa53cd6c8a91ce1be8c874ff5c 11553
+file block/soul_soil/break5 bfcdaf1edfe6d62d9ce49f150cf847bec99136ac 12616
+file block/soul_soil/break6 86767d3c08a06dc2440463a05f5a505e05454ab9 12096
+file block/soul_soil/step1 38be8858400ff9f27f276b3d162d4d469dcceff7 6799
+file block/soul_soil/step2 5d48455ed9dcb058b5ae5d246294223e858c8113 8345
+file block/soul_soil/step3 a16c9407a782197eae018ab8c9b254948c5b80f8 8528
+file block/soul_soil/step4 4a208cddefe51a2b1fd81a3de82b3e8c1977e299 8884
+file block/soul_soil/step5 a01705000011bfcb8786351ab4a2d4dbebf8d132 10254
+file block/spawner/break1 ccf2a5a264bb58795f6475d5c61e2ea295964528 10226
+file block/spawner/break2 4e52f7136f1c64a57d85f5a3d4f6d00009c1bca8 10039
+file block/spawner/break3 6b0c7eb3f22a33d07d4226d26153fe060ae762e5 9453
+file block/spawner/break4 ae03ecde88fa08a7ad611f4a795677ae60ace9db 10668
+file block/spawner/step1 13c0edd0a66e783fbdc67d9a95ad2868f99d19dd 8372
+file block/spawner/step2 2f3436fae7a108cb5f4731fd3cbe31b0621fa725 7546
+file block/spawner/step3 612f3d2f815f646d336d90ec223e8561a0f658d5 7185
+file block/spawner/step4 6210466ea3b85499767bd003a7c0a091d46d6cf0 7537
+file block/spawner/step5 d52edd118f8cc81023fdfa4de28a79ceaaf01ec1 8079
+file block/sponge/break1 eb8f0b060718f3b74eb991f85023bc5d5c21ee59 10364
+file block/sponge/break2 febbe68cf8ee59dad874785d4316b9eea1168163 10496
+file block/sponge/break3 95d201f92ddfba80febb175d051a10073cfd629a 9344
+file block/sponge/break4 db03ffd082f64ebfbe318d1c92dc1f2ad26f3c3d 11666
+file block/sponge/step1 58a16a9ad86e31d7681d35749c926c410da90e71 10647
+file block/sponge/step2 1b3ba9a6a14e99ce3b9c1b832ed3e5a9d7c12379 11530
+file block/sponge/step3 d93adf271c6f8b00aa7d1338033d22e5cb1a2259 8579
+file block/sponge/step4 2c71430f0cf03dfc9b8d6c72e3d36477210ef6fd 12185
+file block/sponge/step5 ea3cc7187d7c5b51c58bf3a6ffa70637901b7b98 10375
+file block/sponge/step6 160dbeaa819ab4151692b736beeee12094a633ba 11181
+file block/sponge/wet_sponge/break1 4cc99bd425886ee0692da0cc91f680828010a884 9935
+file block/sponge/wet_sponge/break2 8de22c03536fb625a4652e06e4cf75b83485fc0c 9107
+file block/sponge/wet_sponge/break3 5117536be57b6df3e49b2a6ad9730b8096a65c2b 8545
+file block/sponge/wet_sponge/break4 357995f8d51884f14e5fa979c3f1e875eb6949c7 9758
+file block/sponge/wet_sponge/step1 66ad1d35e8e3d5f063346dbb2ee00f51aff6625b 7826
+file block/sponge/wet_sponge/step2 6cdf620249c506b80bd7c781ec69ec3e332d2bf8 8226
+file block/sponge/wet_sponge/step3 74e8bb9c8c47da4916b971027dd78a2efe51430e 7721
+file block/sponge/wet_sponge/step4 c9b9082b0a2085bad5636eb01a89298428b588bf 7222
+file block/spore_blossom/break1 68ada49c61d305b3fff50762cc87b964fadbb2e3 8205
+file block/spore_blossom/break2 0720d3b4819f8626286004e5b96d5de9c945ce86 8159
+file block/spore_blossom/break3 20d6daa862da95996fdeb5036b95a4918895305f 7048
+file block/spore_blossom/break4 0477daf851cba253d4c909ad3245b6cde4ea4937 6431
+file block/spore_blossom/break5 2e505c6bd1a299c567e0f20f28fd8a3ddf3072a9 6939
+file block/spore_blossom/step1 f2cb1052d3dfb30bdf60a387bc197578d63b1264 8257
+file block/spore_blossom/step2 b841029b8b8f260f0f5fe6032e5e163330bf80ab 7803
+file block/spore_blossom/step3 68c941413914e16a8564b5fb58c97540a5db771f 7388
+file block/spore_blossom/step4 2e2a3fbb0fa73bfa638b5c3619be174661e75e5c 7705
+file block/spore_blossom/step5 dc041680e0e84defdc9af9546d54aa1dc99c8263 7574
+file block/spore_blossom/step6 303ed1b5a9e84adbb5edcaec6de03706c8bd5fa3 7731
+file block/stem/break1 c0fe37367ec8507b7b8edafad6a4ba066b0b97f0 9532
+file block/stem/break2 cffa70fded6b305ef635e917e08fdb3170a231e5 8494
+file block/stem/break3 8dbf96aa7208979d2b97f7906d2f46a0be1d9bf4 9644
+file block/stem/break4 ce0ed48ea0723cb2df3b1379ef5d66b7d916aceb 8373
+file block/stem/break5 54bb5eeb26f5028b371212d2e708bef056b2ab6e 9030
+file block/stem/break6 88837df52ff6ee8f6c5f406a3d3f022733341369 8083
+file block/stem/step1 bdffa80cb8875b1b71cd80d07d05aa642630211a 11860
+file block/stem/step2 f3f31701219ad15323ecbc13041be88c7bde103a 8881
+file block/stem/step3 e443b124baab6ce502b079268f3025e07dbff6d6 10845
+file block/stem/step4 72e89b6a9ca8f72c1f5f67c09c8d3dbc6d6f2ae2 10427
+file block/stem/step5 94097d3a1ca59a7e2d2ab9b4c948eb5393e50592 11455
+file block/stem/step6 e04f8abb9df2de85ddad179aa71a006648c20a31 9294
+file block/sulfur/break1 c365d86e23e891136f345e3dd4029e26f0ca2ba0 8444
+file block/sulfur/break2 4b47574ccb504e6bbe4352005edff41b3a9068a2 8129
+file block/sulfur/break3 075de0938e907f8aff9c4bab7e76d689140b2077 7528
+file block/sulfur/break4 c519599c565e5f3639ac2cec3844e486df1644c3 8143
+file block/sulfur/break5 e2ecdf6e4d4de20d4f6cb4b73af35b2b8c668dd4 7910
+file block/sulfur/break6 bc9b64af3764a39a2c6ee35153663a8a8185f4db 8229
+file block/sulfur/break7 5826b12eeb79658d56eae80ef266b7bb74f10997 7285
+file block/sulfur/hit1 9aeea4bb4634b9e9768245c653794146c0738cff 6812
+file block/sulfur/hit2 029f0fdee244ee667f539cc84387ab6f1fd97a43 7066
+file block/sulfur/hit3 87fabb8b65cfb2c4db19ccb777ad00fbaf9a5283 9039
+file block/sulfur/hit4 04c88cddf762e79143ed150d0ccbdf7d5e71e2e9 7811
+file block/sulfur/hit5 b3065b3eaf5860ae29ed4d12e2c14e0ba06b4627 8109
+file block/sulfur/hit6 18151e446f137b632579575372ec578c5dbd26ca 8441
+file block/sulfur/hit7 6c1c5e524f75efe440b2227f54a2a0f9c889e03d 7406
+file block/sulfur/place1 8a8c77d209cf51cbba0c1dc1f7ad43544d8d82ed 6509
+file block/sulfur/place2 6de1b0613a138c63810beb8b5a7fbe71902510fd 7204
+file block/sulfur/place3 3360f545ef00e70cf70c73723b1cedb7b67c263e 8977
+file block/sulfur/place4 64815dedf8a61ca6070f873a746ec41c87e9dc94 7531
+file block/sulfur/place5 49539c2842098d94ae8301972bbaac48acf1d449 8676
+file block/sulfur/place6 dd4fbd71119d50f90e0ac3f597231cca58a22bc2 8068
+file block/sulfur/place7 80d80f5c245e5dacb1d1cef44fb5dd78f3e2acb7 6727
+file block/sulfur/place8 9cbb6b02b1ca2003d91cdd7b48209987d896afaa 7817
+file block/suspicious_gravel/break1 54a19edefba480d7985c8da05c35340d0db9cb0e 10002
+file block/suspicious_gravel/break2 380fe0f9580a7ab619e3d754c619c9b57a4e95b7 12905
+file block/suspicious_gravel/break3 4223968073a67175ee913c256f18f8e808fdece2 10189
+file block/suspicious_gravel/break4 db3a7cd1eb984b163f8c545a5eeb8ff8ace44e79 10236
+file block/suspicious_gravel/break5 a66f76a8dbe2e6dc1f9205597bdae1362a2b5cf9 9970
+file block/suspicious_gravel/break6 8fdb4080b274671e8634bee9c32e3e08cff95b92 10487
+file block/suspicious_gravel/place1 fe185fa59f21659207064439e17039bb39fbd73a 7959
+file block/suspicious_gravel/place2 13a974b130eaa184a6ad276308ad8ba32ba06e66 8136
+file block/suspicious_gravel/place3 d5ad8cea62f912013b0b1634077cfe85e2c68931 8484
+file block/suspicious_gravel/place4 8fb273a29573dc71202949abbbda0eb84a18327d 8288
+file block/suspicious_gravel/step1 a9e03b9f5f11663bcaf413014f16a394c067514c 8997
+file block/suspicious_gravel/step2 859a02ca8ab17a21bd05bc05f1f66811b6e03444 9011
+file block/suspicious_gravel/step3 e0269c5d612057cd820cd73822caaed30a0a1a73 8624
+file block/suspicious_gravel/step4 7bf0b305e76d86071003474114ff211e2e9a581f 9021
+file block/suspicious_sand/break1 50225fbfb904caa6ddfd2816609e34e390f45f9e 10139
+file block/suspicious_sand/break2 eb56e6fb3e29a18846d134972eec9db1ad65b5fd 12795
+file block/suspicious_sand/break3 89684131070403ea2d3babd119de32a456452984 10058
+file block/suspicious_sand/break4 39dac60d9d79b33739eed95b7e30080ce2e75d10 10055
+file block/suspicious_sand/break5 c167b27c258d1c19bc098ab30fbc66222821ff93 9852
+file block/suspicious_sand/break6 1571a21fdbae57cfc1d9e1742cb9f511ab99c636 10619
+file block/suspicious_sand/place1 265a4f766be77ae9a035f09e146a64be8c073ae5 7166
+file block/suspicious_sand/place2 052706580c2512db6ffe36d37ede67dd7900016a 7108
+file block/suspicious_sand/place3 8bbc42b4c5773ed082d30dde9506ecac45a26cf9 7554
+file block/suspicious_sand/place4 e8567c5cff70491d49cbdfd2f9b3df3a3d7a6076 8269
+file block/suspicious_sand/place5 4e8f8a6dbdff95795d25bd7bd0e460aed28f01c4 7854
+file block/suspicious_sand/step1 1691218e5ce6ee66ef01cd947f6fbb68fd0a4123 12390
+file block/suspicious_sand/step2 3a5e4bef6baaa603578055b2555499720e8f1b75 11896
+file block/suspicious_sand/step3 98a086f97728ae57a4552ef3c812f6fd9576c888 12423
+file block/suspicious_sand/step4 f1fe33e67908c15871f210350d549474c5c26648 11413
+file block/suspicious_sand/step5 8e4c8fd5eb7e1f339e87ceb3d6f92b62fca717a5 12295
+file block/sweet_berry_bush/break1 5e70eed559dac551cc7e0493793628e7b55a44d0 8115
+file block/sweet_berry_bush/break2 622fb127130bc09030d8662c16b5e2743defa03b 8031
+file block/sweet_berry_bush/break3 98f36fa7518bce840b14b1cc9b48e9baa9ff9bad 7490
+file block/sweet_berry_bush/break4 e1620e03cf52aaa8d046a9b54f8eddfb6059f694 8101
+file block/sweet_berry_bush/place1 5d7690eecfec6ee9ebd6e2731374747ae6b57c2f 6768
+file block/sweet_berry_bush/place2 3fca17f8df0a59b97686b8601a34faed92e9a323 7030
+file block/sweet_berry_bush/place3 2c7a5a4388dae71dd5100f6e6c5423189e4062ad 7413
+file block/sweet_berry_bush/place4 efc20a63cc14535bfdf616f90b3596e07a6b10ee 7055
+file block/sweet_berry_bush/place5 3b99ac91d9c17e6d4542ccc4fcfeaf2fe715b2d9 7344
+file block/sweet_berry_bush/place6 d3a1213d23d0669b296afeaef52f72eb32b866f1 6916
+file block/trial_spawner/break1 4d89f4dce1ef82cdd930f10f9dcbc3f1e3cf24a6 17015
+file block/trial_spawner/break2 d181fa75f01a291979f9103d7cd7473631fb5e8c 17513
+file block/trial_spawner/break3 a6cc7f68228c91f8e692144464f48ece318e9a11 18689
+file block/trial_spawner/place1 3e56f0d658620d97b10cc9a7e5483eb940ed2e08 14932
+file block/trial_spawner/place2 5b13f3f71578e30012b3f30cc0057f8c846118c2 15747
+file block/trial_spawner/place3 89bbd7da47d332ed514e65631bcea79fcfa32efc 13593
+file block/trial_spawner/step1 b20c57049e28e3c972ed280532f021440e91fa42 6590
+file block/trial_spawner/step2 1618d8c9a2d0b3afe5d244aa0c4a3123ce9bb0fb 6488
+file block/trial_spawner/step3 cfe9c216f6d2c028106bbadd6fee985f896fa771 6435
+file block/trial_spawner/step4 0fb1c24c2ac7866392f1a2d441cd4416d41723eb 6380
+file block/trial_spawner/step5 58930c612add179d3954cdeabdf6894d11eec1c6 6675
+file block/tuff/break1 b7b9a8feb18573e4ee4f34f81b72339ce1846050 7174
+file block/tuff/break2 fb4a558d5e26a519aaf79f0ca351690ca55cc867 6905
+file block/tuff/break3 4e0df873385a1ff16081134f00b01658382267a2 6680
+file block/tuff/break4 f2a9abf36b6b67eecc9260a9d7b0005892e448e5 6708
+file block/tuff/break5 7dd06959ed85aa66822640c8aac47d941fb1768a 7213
+file block/tuff/step1 a2f02c5e19d877adf6675f641b71f49b1becd8ab 7639
+file block/tuff/step2 e1e1d133b900bdf3484b2c0bb0f745e6ecb338ba 6670
+file block/tuff/step3 fdc7b34ca4e848c6230a8601c873ba06104b6ec3 6269
+file block/tuff/step4 c75b3bd6889c6bd7cf8d6717cdfbaf711c1e4ee7 7265
+file block/tuff/step5 6b2ac5e67c159b91f29cc8ce9388e1c4bc4ce84a 7016
+file block/tuff/step6 2b63cb8b075639c741d798e9db9fead6b1dacdb2 7002
+file block/tuff_bricks/place1 605d64b2d1dbc275dbd95d4c27e46ab5cf33052f 7614
+file block/tuff_bricks/place2 0529f4425e6066a1628fdc7b89142216c4a27f7c 7077
+file block/tuff_bricks/place3 9db12c7ad3c9cc47607e75eb2fbb0476cf583a40 7258
+file block/tuff_bricks/place4 8e1b5ac91c37eede382a2240a808a8c2766462be 7182
+file block/tuff_bricks/place5 e900c4254dc640e95576b13e6890d70e38eda88f 7156
+file block/tuff_bricks/step1 b99f0a6c3e186e4a1e5d023d930fc811bf8f9c74 8574
+file block/tuff_bricks/step2 41fef90488ed0aa65bd83e123a6bcd20360bdb83 6770
+file block/tuff_bricks/step3 1a2de0f1eabea06f144265b1c09e11463202c026 6745
+file block/tuff_bricks/step4 cef7fe4475a9a6943c408bae69291d61fbe2a5cf 7523
+file block/tuff_bricks/step5 ebf5d5933fb1461b8f714335b98efe00bfb36e0a 8101
+file block/tuff_bricks/step6 64c5ef9ce717fe8c9b2ceb6fd2e0632bcce5d51b 7169
+file block/vault/break1 9175b581230b552217fe55f19830d359a435ced6 15402
+file block/vault/break2 92e6c376ee2745b5e05d3ac1820bedfa417f2ee4 16564
+file block/vault/break3 8c515ed4795bb3d7aed1b86849ba65703edf1306 15178
+file block/vault/break4 e1940bfcf38822799cd81279f642e0ec13920923 14507
+file block/vault/place1 4470661621cf0e95abdac0b099ece7d8bb308020 8298
+file block/vault/place2 8e6265fa36f3494f01c87c7de1d5be3ce3f4255b 7854
+file block/vault/place3 64daa28cc72b76a3516f8291fa929e5c2702f4dc 7202
+file block/vault/place4 2ed55ab3b9df49cb57662b483a9fa40403d380a5 7499
+file block/vault/step1 d25f44424805b208ce77aad6a1898d55831d47ab 10389
+file block/vault/step2 0828348eb05a0e1b232f6b091b8598e2123f9a43 8951
+file block/vault/step3 bc490285ee3c28a5ad8dfadd42a2b6974690a430 8921
+file block/vault/step4 ea3c8dba058142c1ff38d7dd49895f5b8b037baa 9196
+file block/vault/step5 88378c5a24a6cd1f8c543ddaa08988bab2ac2eb9 10008
+file block/vault/step6 614d534c219fe77929fe81d642dc783f3ed7e6c1 10132
+file block/vault/step7 eb500c65f1c33130ab0f29a8b7432a4bfe2187e0 9940
+file block/vault/step8 1aa54bf9d3ce024643a7dea98d5d82ffe4ca4e6e 9823
+file block/vine/break1 b448b8755fbb96a437a626fcf5d98e2d690255e2 7048
+file block/vine/break2 2f2223b7dbd52a91055bd780184f6881e5db0bb8 6824
+file block/vine/break3 d37ac7023b6b04d17dd809e95a17069befaffca3 6984
+file block/vine/break4 4016f27dc128015be0ff8732e5bff569da3146ca 7162
+file block/vine/climb1 4e2b84745b8b544d6adfa0ffe774b2e4fa04c55c 7700
+file block/vine/climb2 674af8ae97eb617cd3fece7c22db24d37c2333ae 7358
+file block/vine/climb3 b7ba45026cfcc13c7bba3a7f11ae8c1164d77af9 7123
+file block/vine/climb4 ecbd493a02ae4def0aaa9a00957738796c3a6896 7561
+file block/vine/climb5 8d0c2f3eae53fe7fa1f9b55b9088c75d601c712c 8081
+file block/waterlily/place1 a836d78166d52951fe5aa76cf4a9bfc582e07907 5569
+file block/waterlily/place2 176d2f7cec51bf54d1702230d038de817912659e 5333
+file block/waterlily/place3 8b5a04fbaf70e8526752e7cdf4e915eeb76a2bc0 5624
+file block/waterlily/place4 44fe93631e6cb71ac33c8902cc1ad74219e9b527 5623
+file dig/cloth1 311ef8b58ab266c5a5d903dd758a062532e33f3b 5289
+file dig/cloth2 7eb276f23a2f4ef72e77a4876f78b141488b77f3 5640
+file dig/cloth3 965177ba822cee3f7cd1c82cf4ee0a956cbf62bd 5472
+file dig/cloth4 2cc660a4ab39a14a29ecb79265684901cbaf90fe 5607
+file dig/coral1 e717312f23b16407ffba767e236da64fde668e7b 8549
+file dig/coral2 02b6bcbd9c941183a6ebff340c10e4b7c3c5eb4c 8215
+file dig/coral3 fa373b2d51876345ba5ac309fcc3f2536398caf0 9597
+file dig/coral4 affbfd1a44bb29795b914c1f7dafbaae7b652194 8161
+file dig/grass1 f970f8e68b06d60603af52120056ff2eb66ac75d 7706
+file dig/grass2 918c409795350a885b1d0a9b6390885f5695fdfa 8146
+file dig/grass3 b8e34bdc18ed5ddad772a8f5b2017d89dbee6c02 7744
+file dig/grass4 751373e07aae51ea3eaa53b5b38dc293b6b504d9 7716
+file dig/gravel1 6993351945532093490fe7d1e62ada30c290c52e 7783
+file dig/gravel2 158b241c3e807d4f6e6595cf7ed1f7cf9c55a993 7496
+file dig/gravel3 287464814e0b4c8588ab9671108382642b103993 8111
+file dig/gravel4 d65ce565fe31279f6c624e823a496ca58dc32262 7946
+file dig/sand1 fbb8115856475678b59b9c923a17bb3c1c685629 6058
+file dig/sand2 faa54c39b08b83ed77c3ea076737778e7f92ead8 6082
+file dig/sand3 7ef725e8974a636a63cfd438c5829dc2bdbba354 6056
+file dig/sand4 4945ba65b8429e8ecb7e37a1fbcce386931accb7 6024
+file dig/snow1 f59e759247f1b73ea74670495d4716f7c0736f6e 7179
+file dig/snow2 07dea5606e9449e3c9e9cd5d4a6439b9a10d35b5 7219
+file dig/snow3 c07e7288103269b18dd00d2d701bf627c6d8127d 7145
+file dig/snow4 14d15c2b2e9310027d3fc9cdfd131b56acca8029 7127
+file dig/stone1 4ec831592ae2bcbac1b4047a9f9f72a2de5ca834 7434
+file dig/stone2 7afc0a50da1e1f92499c9c45c7ea912808d9a9ea 7635
+file dig/stone3 dc61bcd12bea28fc6a3427b62e458c4d1922f3fc 7381
+file dig/stone4 d8bfc754f9ced2f50521f7bb94503ec456887ddc 7288
+file dig/wet_grass1 91a8543456e06dea5fc066db5ba7986c8783fac5 6689
+file dig/wet_grass2 70c0cf4b40effff39602153f909828a63667e74d 7469
+file dig/wet_grass3 8be3509f63277ee94d5a3027eac6db2e645831ad 8022
+file dig/wet_grass4 1a616c4727e64a4e9710ec4a8abcbc070d5ff057 7258
+file dig/wood1 ef59a7ee4163d8b06fcda67e356ffe717756adda 7283
+file dig/wood2 e6c0a8a18eb9c866042b44595ba9f40e3a691153 7110
+file dig/wood3 8e7b1f82f4d68c04e8fdd43fb631079e4e36badc 7371
+file dig/wood4 be74b375d7adfe9470afec83707cda6f35275fa1 7497
+file item/plant/crop1 2d01aa86f7a45e27cc61f6875c39f1f844aa7fd6 8337
+file item/plant/crop2 107c9f66683a7c7d2fefc74dca1fb82117107831 9512
+file item/plant/crop3 442f78be85189bb938e703b19aad7d4823914a7b 8026
+file item/plant/crop4 0fba25df72d77f0434e0db24dce97aa7a98020ce 9046
+file item/plant/crop5 0524d6385119aa8478e5b9610bbcb06db6266f24 9438
+file item/plant/crop6 0e28e932a15ad310b652f070a7f0bc2edb9da141 9751
+file item/plant/netherwart1 8136a8c6e0ea3eb99377689d2652d41013731958 8222
+file item/plant/netherwart2 12fbc8ee4634f9f751d8d63d634ab441eac5e595 8545
+file item/plant/netherwart3 3b318c399b11e0adc81653a8372fd5ddf4daa14a 9293
+file item/plant/netherwart4 701f3e0a598b56cb35c691db5f0b17c2dc3d0368 7638
+file item/plant/netherwart5 83598a7d1de171a739adb97539d387707030e5f6 7427
+file item/plant/netherwart6 bcdb1977793eda739217da89aa7fef1cc9846115 7704
+file mob/slime/big1 eff4b27c4de6d4e6c8fd88adfaf2a7d486ce7886 11663
+file mob/slime/big2 791edfe35bc72bb3d836ae1ecd5270d441777844 8739
+file mob/slime/big3 5cde6592ea7457b2bc11169b996cc491790608fd 10113
+file mob/slime/big4 96fd44f6a57b46075ad2553d2b68263aa5800f31 10701
+file mob/slime/small1 b8dac8173742660aa660232450f635945f3fdc1f 6894
+file mob/slime/small2 16797c4ad9d87a3ff939a4816d29acb189590dca 6215
+file mob/slime/small3 78c8e3e8fc96d3b576eddf850c010b97e5959de4 5907
+file mob/slime/small4 98c23d73be7bd53350cd4b1b830705f98465fa03 5987
+file mob/slime/small5 e46d37992739a282c1aee677fa874bb5646e947e 5583
+file random/anvil_land 781d4bfc6ee0aff2a61b0d78f0da34610a28aa62 11646
+file random/glass1 fa35a51bb74a4a6cf0c48161342db5a8577f13e5 9937
+file random/glass2 f1b8e424aa0559952b08651d792f96381d2fb132 9712
+file random/glass3 3be3cf9a5c8534bf6548ba89c699a3b2abf9e074 9364
+file step/cloth1 f66cb283d78f7192d14033617cfd1a5f129f08a0 5289
+file step/cloth2 97886d7ba109c2dc48ac0088fb4ab464268a1528 5640
+file step/cloth3 b4a3ad988379b9e11f55fabe16066cf28f682d90 5472
+file step/cloth4 5108c24b6b55cb2eb5cccdf3f28f82359ea4d7df 5607
+file step/coral1 b8bc43affc8c05c158c98502904005b2d876cbb7 9437
+file step/coral2 4fe9374c1d2f4277aa45fa6610d33a384dd7134f 7989
+file step/coral3 a2467aa307af205f714f3cb30868e176b584da3d 8894
+file step/coral4 286294cdcd4f87d8eecd6b7544e5a215ba7cfa3e 8498
+file step/coral5 c5b42cadf05e186fbc144dbb25eadf55fbbf8d9a 9174
+file step/coral6 82d92c79fb45bd5e068c8b03062662534c23b692 9435
+file step/grass1 6d68d66730c285e0c866c71b0cfcdf065ad96e42 8002
+file step/grass2 269587652f4143877ba240bba36fadd3fccbe603 8763
+file step/grass3 29d3254f2a82d15916991e90a608db68178586a4 7687
+file step/grass4 938a23d03c5a72deb69bf0abcf2c072063ffe524 8063
+file step/grass5 8c97b6d40a58ec71caa53098ce65f53e45e316f7 8709
+file step/grass6 49fccf7d54780bae55dbda7351afcf884ba97c51 8336
+file step/gravel1 2cb1b36b8660308e06256e2e18b92205ab9abed1 8402
+file step/gravel2 1e9bf585117985f40a1e2c580231cdc36987854c 8284
+file step/gravel3 d7b294c94e41e8f8425e5e4aa50bd9600125e653 8500
+file step/gravel4 7539beb68238ebd44096de96956e310d111bbca3 7947
+file step/ladder1 3fdd5aa55541d43545c6f0a32a46bcfcbddb5275 6571
+file step/ladder2 12735079a45c835d19ca8bd415fc76027b525973 6692
+file step/ladder3 d1c7aa522ea479249af889356d5a3166fc08a407 6879
+file step/ladder4 3ffc1f0a10482ab25ef24d0a618aba0289dbb827 6885
+file step/ladder5 929a486c3d4b8c67cde7a04c6a9f1966864c772d 6923
+file step/sand1 6831f2025b403ae7b7db7d535872f74e900167d7 5945
+file step/sand2 2138c6ea8c39713386a3d1e08c612e2840d8bb56 5639
+file step/sand3 e7aa24565ec25896722f8756a73a554edaed8175 5731
+file step/sand4 b1c1cb788fdba32f1326e79ad1deb3e863e544f8 5773
+file step/sand5 098c6ffcdebbc12e18c84d2729e9b06377dc7c95 5702
+file step/scaffold1 9de5631d30cb894420d62f699448dcb0b63d550c 8572
+file step/scaffold2 ad32f51bad7a68289bcc7270c73f109bf551f651 7583
+file step/scaffold3 6c824498e5ccedf219400b36cd05b95524342251 8104
+file step/scaffold4 e3a14e3022607d0f48bc3b17d3f72b015d54ed2b 7674
+file step/scaffold5 0a34f2dfbba42968c98bdad1926ec2f4a0226944 8539
+file step/scaffold6 7938494a1174a99d39cdcb0da28aaa06c562df0d 7204
+file step/scaffold7 367a21ebbf3314f456500fb62eba65cb5c75bcdc 8381
+file step/snow1 0ac6bdc2d85025531e84145a64e04b287dabc51a 7179
+file step/snow2 db2cf4f4cbab91745a4f887cfe5f053d8770398c 7219
+file step/snow3 8d931d4ee6b9228390ebefa6a3f41304143d0e45 7145
+file step/snow4 c40e688556920a67cf8a412b61f3627bcc082586 7127
+file step/stone1 ef859078b24917d4a9d12e84c2a63d08bef04d97 8657
+file step/stone2 be927139e2936139d4608b8a7645578f95d75dc4 7689
+file step/stone3 feaf23df11048587e92792a7afbbeb560c4556f7 7428
+file step/stone4 0e800e8471613ac1d4e75367c9278879115956af 8062
+file step/stone5 66267eada65930c654b94de8876c15f630b097e3 8414
+file step/stone6 580e9bb670b8a684f32ae25ef2e9e3c4281e36a9 8895
+file step/wet_grass1 48b434d0ad59f5975a173d23ef60480eb08fa6fb 8570
+file step/wet_grass2 9a9bcfb00e0a416a09abf0b1064baa1fdddd2b3d 8607
+file step/wet_grass3 bd6bd427d755c0c9df7a342aef28f160aac36fb1 8506
+file step/wet_grass4 c4177c5fd31775441aba7d25b863fa138aafa191 7590
+file step/wet_grass5 1c49fe28c9708000e6cc38d4140efd9ad944393f 9196
+file step/wet_grass6 b6077580d5acce058bfb8127b83a2e7d7a45253e 8584
+file step/wood1 a120746451672bfebaf36c8dcf8844c13138fa80 8202
+file step/wood2 57eeddaae9d56b728be998abe56c43222620518c 8578
+file step/wood3 41488c54c1481440d911510405e7353717e06d5d 8597
+file step/wood4 d59466f80baac2b72fc3176709fdf3f370ecf71c 8929
+file step/wood5 3b706e6a8836326e165cbb24feed4dfde3bf5656 10428
+file step/wood6 c3ccd01c24a20096ac82f97e563f0192e3c58917 8389

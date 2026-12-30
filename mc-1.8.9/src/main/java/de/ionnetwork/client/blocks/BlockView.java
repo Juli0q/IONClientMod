@@ -86,6 +86,7 @@ public final class BlockView {
         TallWorld.reset();
         ModernOverlay.clear();
         ModernPlacing.clear();
+        ModernSounds.clear();
         changed();
     }
 

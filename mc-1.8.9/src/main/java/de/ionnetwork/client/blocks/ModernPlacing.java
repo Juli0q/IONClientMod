@@ -79,6 +79,8 @@ public final class ModernPlacing {
         Map<BlockPos, IBlockState> old = before;
         before = null;
         String item = ModernItems.nameOf(held);
+        BlockPos placedAt = null;
+        String placed = null;
         for (Map.Entry<BlockPos, IBlockState> entry : old.entrySet()) {
             BlockPos pos = entry.getKey();
             IBlockState now = world.getBlockState(pos);
@@ -99,11 +101,19 @@ public final class ModernPlacing {
                         && entry.getValue().getValue(BlockLiquid.LEVEL) == 0;
                 state = PlacedState.placed(item, properties(world, pos, now), side.getName(), player.getHorizontalFacing().getName(),
                         BlockPistonBase.getFacingFromEntity(world, pos, player).getName(), inWater);
+                if (placedAt == null || pos.getY() < placedAt.getY()) {
+                    // A door is two blocks but one sound, at the lower one.
+                    placedAt = pos;
+                    placed = state;
+                }
             }
             if (state != null) {
                 GUESSES.put(pos, new Guess(state, entry.getValue()));
                 show(world, pos, state);
             }
+        }
+        if (placed != null) {
+            ModernSounds.placed(placedAt, new ModernStateName(placed).block);
         }
     }
 

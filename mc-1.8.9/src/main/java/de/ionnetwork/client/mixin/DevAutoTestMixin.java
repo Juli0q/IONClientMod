@@ -17,6 +17,7 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.IChatComponent;
 import java.util.UUID;
 import de.ionnetwork.client.blocks.ModernBlocksAutoTest;
+import de.ionnetwork.client.blocks.ModernSoundsAutoTest;
 import de.ionnetwork.client.blocks.TallWorldAutoTest;
 import de.ionnetwork.client.gui.IonSettingsScreen;
 import net.minecraft.client.Minecraft;
@@ -79,7 +80,7 @@ import java.io.File;
  * capability bits and saves {@code ionclient-autotest-hud.png}.
  *
  * <p>{@code IONCLIENT_AUTOTEST=modernblocks} is {@link ModernBlocksAutoTest}, {@code tallworld} is
- * {@link TallWorldAutoTest}.
+ * {@link TallWorldAutoTest}, {@code modernsounds} is {@link ModernSoundsAutoTest}.
  *
  * <p>{@code IONCLIENT_AUTOTEST=screenshots} opens the screenshot viewer from the main menu, then
  * the newest screenshot in the full view, and copies it to the clipboard, saving
@@ -151,6 +152,12 @@ public abstract class DevAutoTestMixin {
     private TallWorldAutoTest ionclient$tallTest;
 
     @Unique
+    private static final boolean ionclient$SOUNDS_TEST = "modernsounds".equals(System.getenv("IONCLIENT_AUTOTEST"));
+
+    @Unique
+    private ModernSoundsAutoTest ionclient$soundsTest;
+
+    @Unique
     private static final boolean ionclient$SHOTS_TEST = "screenshots".equals(System.getenv("IONCLIENT_AUTOTEST"));
 
     @Unique
@@ -187,6 +194,15 @@ public abstract class DevAutoTestMixin {
                 ionclient$tallTest = new TallWorldAutoTest((Minecraft) (Object) this);
             }
             if (ionclient$tallTest.tick()) {
+                shutdown();
+            }
+            return;
+        }
+        if (ionclient$SOUNDS_TEST) {
+            if (ionclient$soundsTest == null) {
+                ionclient$soundsTest = new ModernSoundsAutoTest((Minecraft) (Object) this);
+            }
+            if (ionclient$soundsTest.tick()) {
                 shutdown();
             }
             return;

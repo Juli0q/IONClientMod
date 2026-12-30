@@ -3,6 +3,7 @@ package de.ionnetwork.client.mixin;
 import de.ionnetwork.client.blocks.ModernBlockState;
 import de.ionnetwork.client.blocks.ModernOverlay;
 import de.ionnetwork.client.blocks.ModernPlacing;
+import de.ionnetwork.client.blocks.ModernSounds;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.multiplayer.WorldClient;
@@ -21,6 +22,11 @@ import java.util.Random;
 @Mixin(WorldClient.class)
 public abstract class ModernBlocksWorldMixin {
 
+    @Inject(method = "invalidateRegionAndSetBlock", at = @At("HEAD"))
+    private void ionclient$rememberReplacedBlock(BlockPos pos, IBlockState state, CallbackInfoReturnable<Boolean> cir) {
+        ModernSounds.replacing((WorldClient) (Object) this, pos, state);
+    }
+
     @Inject(method = "invalidateRegionAndSetBlock", at = @At("RETURN"))
     private void ionclient$keepPlacedBlock(BlockPos pos, IBlockState state, CallbackInfoReturnable<Boolean> cir) {
         ModernPlacing.serverSet((World) (Object) this, pos, state);
@@ -29,6 +35,7 @@ public abstract class ModernBlocksWorldMixin {
     @Inject(method = "tick", at = @At("HEAD"))
     private void ionclient$tickPlacedBlocks(CallbackInfo ci) {
         ModernPlacing.tick((World) (Object) this);
+        ModernSounds.tick((WorldClient) (Object) this);
     }
 
     @Inject(method = "doPreChunk", at = @At("HEAD"))

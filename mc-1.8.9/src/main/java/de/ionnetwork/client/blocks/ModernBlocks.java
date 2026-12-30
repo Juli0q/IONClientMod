@@ -1,7 +1,9 @@
 package de.ionnetwork.client.blocks;
 
 import de.ionnetwork.client.IonClient;
+import de.ionnetwork.client.mixin.MinecraftAssetsAccessor;
 import de.ionnetwork.client.textures.ModernTextureSource;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureMap;
 
 import java.io.File;
@@ -50,6 +52,11 @@ public final class ModernBlocks {
             IonClient.LOGGER.warn("Cannot open {} for the modern blocks", jar, e);
         }
         return assets != null;
+    }
+
+    /** Gets the modern blocks' sounds, in the background. */
+    public static void startSounds(File gameDir) {
+        ModernSoundFiles.start(gameDir, ((MinecraftAssetsAccessor) Minecraft.getMinecraft()).ionclient$assets());
     }
 
     /** Whether modern blocks can be drawn: the jar is open and its textures are on the block atlas. */
