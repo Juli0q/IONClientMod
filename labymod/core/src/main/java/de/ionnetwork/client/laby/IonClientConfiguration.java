@@ -22,6 +22,10 @@ public class IonClientConfiguration extends AddonConfig {
   @SwitchSetting
   private final ConfigProperty<Boolean> modernTextures = new ConfigProperty<>(true);
 
+  /** Says on the main menu when a newer version of the addon is out. */
+  @SwitchSetting
+  private final ConfigProperty<Boolean> updateNotice = new ConfigProperty<>(true);
+
   /** Whether ION was put into the server list; it is added once and then left to the player. */
   private final ConfigProperty<Boolean> pinnedServerAdded = new ConfigProperty<>(false);
 
@@ -40,6 +44,10 @@ public class IonClientConfiguration extends AddonConfig {
 
   public ConfigProperty<Boolean> modernTextures() {
     return this.modernTextures;
+  }
+
+  public ConfigProperty<Boolean> updateNotice() {
+    return this.updateNotice;
   }
 
   public ConfigProperty<Boolean> pinnedServerAdded() {

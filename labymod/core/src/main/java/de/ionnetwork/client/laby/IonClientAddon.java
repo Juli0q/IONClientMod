@@ -17,6 +17,7 @@ public class IonClientAddon extends LabyAddon<IonClientConfiguration> {
   protected void enable() {
     this.registerSettingCategory();
     this.registerListener(new CoinsBadge(this));
+    this.registerListener(new UpdateNotice(this));
 
     // Modern Textures lives in IONClient's own settings file (the Resource Packs screen changes it
     // too), so the switch shows that value and writes it back.

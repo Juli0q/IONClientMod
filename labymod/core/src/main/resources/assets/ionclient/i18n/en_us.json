@@ -13,7 +13,15 @@
       },
       "modernTextures": {
         "name": "Modern Textures (1.8.9)"
+      },
+      "updateNotice": {
+        "name": "Update Notice"
       }
+    },
+    "update": {
+      "title": "ION Client update",
+      "text": "Version %s is available. ION Launcher installs it for you; restart LabyMod afterwards.",
+      "button": "Open ION Launcher"
     }
   }
 }
