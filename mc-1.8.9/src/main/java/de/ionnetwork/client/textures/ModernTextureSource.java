@@ -23,7 +23,7 @@ import java.security.NoSuchAlgorithmException;
  * <ol>
  *   <li>{@code -Dionclient.modernTextures.jar=<path>};</li>
  *   <li>{@code <gameDir>/ionclient/modern-textures/client-<version>.jar}, the cache, which is also
- *       where a launcher can put it before the game starts (see the README);</li>
+ *       where a launcher can put it before the game starts (see docs/DEVELOPMENT.md);</li>
  *   <li>{@code <gameDir>/versions/<version>/<version>.jar}, a vanilla launcher's copy.</li>
  * </ol>
  * Every candidate is checked against the pinned size and SHA-1; a corrupt cached copy is deleted.
